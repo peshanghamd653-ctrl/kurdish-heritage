@@ -3,7 +3,6 @@
  * lit by the same sunrise the page's sky shows while you scroll. Loaded only where WebGL 2 works;
  * the drawn SVG mountains stay as the fallback everywhere else. */
 import * as THREE from 'three';
-import { createStill } from './hero-still.js';
 
 const HEIGHTMAP = '/terrain/zagros.png'; // 512×512; metres as uint16: R = high byte, G = low byte; row 0 = north
 const SIZE = 100;        // world units across (the area is about 180 km wide, so 1 unit ≈ 1.8 km)
@@ -19,9 +18,6 @@ const END = { pos: new THREE.Vector3(-10, 17, -7), look: new THREE.Vector3(-28.2
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };
-// The last shot: the camera flies into a bank of glowing dawn mist, and the painted summit scene emerges from it.
-const SWITCH = 0.8; // hero progress where the mist is thickest (the CSS .mist peaks here too)
-const MIST = new THREE.Color(1.0, 0.86, 0.68);
 const DAWN = { sky: [0.19, 0.16, 0.31], ground: [0.06, 0.04, 0.07], sun: [2.1, 1.2, 0.55], fog: [0.50, 0.19, 0.28], glow: [1.0, 0.62, 0.38] };
 
 const vertexShader = /* glsl */ `
@@ -133,7 +129,6 @@ export async function startHero(stage, { reduce }) {
   canvas.className = 'terrain';
   canvas.setAttribute('aria-hidden', 'true');
   stage.querySelector('.sun-wrap').after(canvas); // behind the text, in front of the CSS sky and sun
-  const still = reduce ? null : createStill(); // reduced motion keeps the still dawn over the land
 
   const look = new THREE.Vector3(), nudge = new THREE.Vector3();
   const update = (p, px, py) => {
@@ -148,10 +143,6 @@ export async function startHero(stage, { reduce }) {
     mixRGB(uniforms.uFog.value, NIGHT.fog, DAWN.fog, dawn);
     mixRGB(uniforms.uGlow.value, NIGHT.glow, DAWN.glow, dawn);
     uniforms.uContour.value = 0.2 * dawn;
-    const mist = smooth(0.7, SWITCH, p); // into the cloud
-    uniforms.uFogDensity.value = 0.026 + mist * 0.11;
-    uniforms.uFog.value.lerp(MIST, mist);
-    uniforms.uGlow.value.lerp(MIST, mist);
   };
 
   // Render only when something changed: scroll, pointer, resize.
@@ -165,12 +156,6 @@ export async function startHero(stage, { reduce }) {
     raf = 0;
     px += (tx - px) * 0.08;
     py += (ty - py) * 0.08;
-    if (still && progress >= SWITCH) { // the painted shot, with its own camera; the flag keeps moving
-      still.update((progress - SWITCH) / (1 - SWITCH), performance.now() / 1000);
-      renderer.render(still.scene, still.camera);
-      request();
-      return;
-    }
     update(progress, px, py);
     renderer.render(scene, camera);
     if (Math.abs(tx - px) + Math.abs(ty - py) > 0.002) request();
@@ -182,7 +167,6 @@ export async function startHero(stage, { reduce }) {
     camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 58 : 42; // phones: a wider lens keeps the ranges in frame
     camera.updateProjectionMatrix();
-    still?.resize(w, h);
     request();
   };
 

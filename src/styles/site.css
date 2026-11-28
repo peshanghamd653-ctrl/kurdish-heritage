@@ -91,12 +91,9 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 /* the 3D terrain is one part of the Zagros, not a map of Kurdistan */
 .terrain-note { display: none; position: absolute; z-index: 2; left: var(--gut); right: var(--gut); top: clamp(78px, 11vh, 120px); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .has-3d .terrain-note { display: block; }
-/* the mist the camera flies through into the last shot (a painting given depth in hero-still.js), and its credit */
-.mist { display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(110% 80% at 68% 58%, #fff1d6, #f6b37a 45%, #b0607a 85%, #5a2f52); }
-.still-credit { display: none; position: absolute; z-index: 2; right: var(--gut); bottom: 18px; font: 500 .6rem var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #f4ead899; }
 @media (max-width: 700px) {
   .hero .sun-wrap { left: 66%; top: 64%; width: 50vw; }
-  .terrain-note .where { display: none; } /* keeps the note to two lines above the title */ /* would sit behind the hero text; the finale flag still shows */
+  .terrain-note .where { display: none; } /* keeps the note to two lines above the title */
 }
 
 /* 3D Zagros: hero3d.js adds the canvas when WebGL is available; the drawn ranges stay as the fallback */
@@ -547,7 +544,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes grow { from { scale: 0 1; } }
 
     /* hero: pinned sunrise */
-    .hero { height: 300vh; view-timeline: --hero block; } /* room for the march at the end */
+    .hero { height: 240vh; view-timeline: --hero block; }
     .stage { position: sticky; top: 0; }
     .night, .stars { animation: to-day linear both; animation-timeline: --hero; animation-range: contain 0% contain 55%; }
     @keyframes to-day { from { opacity: 1; } }      .hero .sun-wrap { animation: sunrise linear both; animation-timeline: --hero; animation-range: contain 0% contain 70%; }
@@ -568,15 +565,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes away { to { opacity: 0; visibility: hidden; } }
     .stage::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, var(--bg) 80%); pointer-events: none; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 84% contain 100%; }
     .land { box-shadow: 0 -3px 0 var(--bg); } /* covers the half-pixel of sky that shows at the faded stage's bottom edge */
-    /* into the mist and out into the last shot: thickest at 80%, where hero3d.js switches to the painted scene */
-    .has-3d .mist { display: block; animation: mist-pass linear both; animation-timeline: --hero; animation-range: contain 70% contain 90%; }
-    @keyframes mist-pass { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
-    .has-3d .still-credit { display: block; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 84% contain 90%; }
-    .terrain-note { animation: away linear both; animation-timeline: --hero; animation-range: contain 70% contain 76%; }
-    @media (max-width: 700px) {
-      .hero { height: 200vh; } /* a shorter flight on phones */
-      .hero-copy { animation: away linear both; animation-timeline: --hero; animation-range: contain 76% contain 84%; } /* the narrow last shot needs the whole screen */
-    }
+    @media (max-width: 700px) { .hero { height: 180vh; } } /* a shorter flight on phones */
 
     .big .word { animation: lit linear both; animation-timeline: view(); animation-range: cover 20% cover 42%; }
     @keyframes lit { from { opacity: .14; } }
