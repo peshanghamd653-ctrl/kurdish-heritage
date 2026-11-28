@@ -299,9 +299,15 @@ footer b { display: block; margin-bottom: 6px; color: var(--cream); font-weight:
   background: var(--flag) calc(var(--i) / (var(--n) - 1) * 100%) 0 / calc(var(--n) * 100%) 100% no-repeat;
 }
 .pole { flex: none; border-radius: 3px; background: linear-gradient(90deg, #6d6d6d, #f1f1f1 45%, #8a8a8a); }
-.hero-flag { --fw: clamp(46px, 5.5vw, 84px); position: absolute; left: 66.67%; top: 26%; /* a peak of the drawn r1 range, under the sun */ display: flex; align-items: flex-start; translate: -50% -90%; } /* the rock ledge sinks into the peak */
+.hero-flag { --fw: clamp(46px, 5.5vw, 84px); position: absolute; left: 66.67%; top: 26%; /* a peak of the drawn r1 range, under the sun */ translate: -75% -82%; } /* the top of the rock they climb sits on the peak */
 /* Peshmerga standing guard on the summit: dark silhouettes, rim-lit by the sunrise */
-.hero-flag .pesh { width: calc(var(--fw) * 2.6); height: auto; fill: #140b12; color: #140b12; filter: drop-shadow(0 0 1px #ffc76a) drop-shadow(0 0 10px #ff8a3d80); }
+/* Peshmerga climbing the last ridge, the lead one carrying the flag: dark silhouettes, rim-lit by the sunrise */
+.hero-flag { width: clamp(170px, 21vw, 330px); }
+.hero-flag .pesh { display: block; width: 100%; height: auto; overflow: visible; color: #140b12; filter: drop-shadow(0 0 1px #ffc76a) drop-shadow(0 0 10px #ff8a3d80); }
+.hero-flag .flag { position: absolute; left: 88%; top: 2.5%; width: 78%; filter: drop-shadow(0 6px 14px #0008); }
+.hero-flag .leg { fill: none; transform-box: fill-box; }
+.hero-flag .leg-f { transform-origin: 0 0; } .hero-flag .leg-b { transform-origin: 100% 0; }
+@media (max-width: 700px) { .hero-flag { --climb-x: -92%; width: 140px; translate: -92% -82%; } .hero-flag .flag { width: 56%; } } /* the flag stays on screen */
 .close-flag { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: center; width: min(86vw, 720px); margin: clamp(48px, 8vh, 96px) auto 0; }
 .close-flag .pole { width: 8px; height: calc(min(86vw, 720px) * .78); }
 .close-flag .pole::before { content: ""; display: block; width: 18px; aspect-ratio: 1; margin: -12px 0 0 -5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6d0, var(--gold) 50%, #8a5a00); }
@@ -653,8 +659,15 @@ html.lenis, html.lenis body { height: auto; }
     .close { view-timeline: --close block; }
     .close-flag { animation: hoist linear both; animation-timeline: --close; animation-range: entry 10% entry 90%; }
     @keyframes hoist { from { opacity: 0; translate: 0 18vh; rotate: x 55deg; } }
-    .hero-flag { animation: flag-arrive linear both; animation-timeline: --hero; animation-range: contain 74% contain 92%; } /* the destination */
-    @keyframes flag-arrive { from { opacity: 0; translate: -50% -60%; } }
+    .hero-flag { animation: flag-arrive linear both; animation-timeline: --hero; animation-range: contain 56% contain 92%; } /* the climb to the destination */
+    @keyframes flag-arrive { 0% { opacity: 0; translate: var(--climb-x, -75%) 0%; } 15% { opacity: 1; } } /* up from below the peak, clear of the title */
+    /* they stride only while you scroll: each step is one iteration of the scroll range */
+    .hero-flag .leg { animation: stride linear both alternate 8; animation-timeline: --hero; animation-range: contain calc(56% + var(--ph, 0%)) contain 92%; }
+    .hero-flag .leg-b { animation-name: stride-back; }
+    @keyframes stride { from { rotate: -24deg; } to { rotate: 16deg; } }
+    @keyframes stride-back { from { rotate: 20deg; } to { rotate: -20deg; } }
+    .hero-flag .tail { animation: flutter .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 0; }
+    @keyframes flutter { to { rotate: 14deg; } }
 
     /* moon: the night opens outward from the moon */
     .moon { height: 260vh; view-timeline: --moon block; }
