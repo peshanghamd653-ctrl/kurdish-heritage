@@ -193,7 +193,7 @@ export async function startHero(stage, { reduce }) {
     const halfWidth = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
     SUN_HEADING.copy(END_FORWARD).addScaledVector(END_RIGHT, Math.tan(Math.min(0.4, halfWidth * 0.6))).normalize();
     const narrow = camera.aspect < 0.8;
-    sunTop = narrow ? 0.03 : 0.1;
+    sunTop = narrow ? 0.03 : 0.065;
     sun.setScale(narrow ? 0.72 : 1);
     request();
   };
