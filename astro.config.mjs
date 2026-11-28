@@ -6,6 +6,10 @@ export default defineConfig({
     build: {
       // The 3D hero chunk (Three.js, ~130 KB gzipped) loads after the page and only where WebGL 2 works.
       chunkSizeWarningLimit: 600,
+      // No CSS minifying: lightningcss folds animation-timeline into the animation shorthand
+      // ("animation: linear both away --hero"), which browsers reject (Chrome 157 included), so every
+      // scroll-driven animation vanished from the built site. Gzipped, the CSS grows by about 4 KB.
+      cssMinify: false,
     },
   },
 });
