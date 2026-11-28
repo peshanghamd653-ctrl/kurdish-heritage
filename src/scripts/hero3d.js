@@ -13,11 +13,11 @@ const SEG = 255;         // grid cells per side
 const Y_PER_M = 0.0026;  // world units per metre: about 4.7× the real relief, so the folds read
 const CONTOUR_M = 100;   // a gold contour line every 100 m
 
-// Camera flight: low in the southern foothills at night, gliding north-west over the ranges, settling about 60 km
-// from the highest peak in view. END.look puts that summit right of centre and below the CSS sun (left 70%, top 50%),
-// clear of the title on the left; solved for a 16:10 screen.
-const START = { pos: new THREE.Vector3(10, 7.5, 40), look: new THREE.Vector3(2, 5.5, -10) };
-const END = { pos: new THREE.Vector3(-10, 17, -7), look: new THREE.Vector3(-28.21, 12.42, -36.1) };
+// Camera flight: low in the southern foothills at night, gliding north-west over the ranges, settling about 30 km
+// from the highest peak, where the flag flies. Both aims keep that summit right of the title for the whole flight
+// (on a 16:10 screen and on phones); END.look puts it at 65% across, a little below the middle.
+const START = { pos: new THREE.Vector3(10, 7.5, 40), look: new THREE.Vector3(-20, 7.5, -10) };
+const END = { pos: new THREE.Vector3(-17, 12.5, -23), look: new THREE.Vector3(-26.84, 10.31, -36.12) };
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };
@@ -27,18 +27,42 @@ const END_FORWARD = END.look.clone().sub(END.pos).setY(0).normalize();
 const END_RIGHT = new THREE.Vector3(-END_FORWARD.z, 0, END_FORWARD.x);
 const SUN_HEADING = new THREE.Vector3(); // set in resize(): far enough right to clear the title, never off a narrow screen
 let sunTop = 0.1; // the sun's final height in radians; lower on phones, below the title
-const DAWN = { sky: [0.19, 0.16, 0.31], ground: [0.06, 0.04, 0.07], sun: [2.1, 1.2, 0.55], fog: [0.50, 0.19, 0.28], glow: [1.0, 0.62, 0.38] };
+const DAWN = { sky: [0.27, 0.21, 0.38], ground: [0.09, 0.06, 0.09], // sky light fills the shadows, as at real dawn
+                sun: [2.1, 1.2, 0.55], fog: [0.50, 0.19, 0.28], glow: [1.0, 0.62, 0.38] };
 
 const vertexShader = /* glsl */ `
   attribute float metres;
+  uniform vec3 uSunDir;
+  uniform sampler2D uHeight;   // the terrain's heights, 0–1 of the highest point, for shadows
+  uniform float uMaxY;         // that highest point, in world units
   varying vec3 vWorld;
   varying vec3 vNormal;
   varying float vMetres;
+  varying float vLit;          // 0 in a ridge's shadow, 1 in the sun
+
+  // march from this point toward the sun over the heightmap; any ridge above the ray casts a (soft) shadow
+  float sunLit(vec3 p0) {
+    if (uSunDir.y <= 0.0) return 0.0;
+    float lit = 1.0, t = 0.25;
+    for (int i = 0; i < 40; i++) {
+      vec3 p = p0 + uSunDir * t;
+      if (p.y > uMaxY) break;
+      vec2 uv = (p.xz + ${(SIZE / 2).toFixed(1)}) / ${SIZE.toFixed(1)};
+      if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) break;
+      uv = (uv * ${SEG.toFixed(1)} + 0.5) / ${(SEG + 1).toFixed(1)}; // texel centres
+      float h = texture2D(uHeight, uv).r * uMaxY;
+      lit = min(lit, clamp(6.0 * (p.y - h) / t + 0.5, 0.0, 1.0));
+      t *= 1.12;
+    }
+    return lit;
+  }
+
   void main() {
     vMetres = metres;
     vNormal = normalize(mat3(modelMatrix) * normal);
     vec4 world = modelMatrix * vec4(position, 1.0);
     vWorld = world.xyz;
+    vLit = sunLit(world.xyz + vNormal * 0.03);
     gl_Position = projectionMatrix * viewMatrix * world;
   }`;
 
@@ -49,6 +73,7 @@ const fragmentShader = /* glsl */ `
   varying vec3 vWorld;
   varying vec3 vNormal;
   varying float vMetres;
+  varying float vLit;
 
   // valley plum, rose slopes, warm rock, snow on the highest peaks: the site's palette, by altitude
   vec3 ramp(float t) {
@@ -80,7 +105,7 @@ const fragmentShader = /* glsl */ `
     // fine grain, faded with distance so it never shimmers
     float grain = vnoise(vWorld.xz * 7.0) * 0.6 + vnoise(vWorld.xz * 23.0) * 0.4;
     base *= 1.0 + (grain - 0.5) * 0.24 * (1.0 - smoothstep(14.0, 55.0, dist));
-    vec3 col = light(base, n) + rim(n, vWorld);
+    vec3 col = lightShadowed(base, n, vLit) + rim(n, vWorld) * vLit;
 
     // contour lines, one pixel wide at any distance; faded where they would crowd together
     float h = vMetres / ${CONTOUR_M.toFixed(1)};
@@ -136,8 +161,15 @@ export async function startHero(stage, { reduce }) {
     uSky: { value: new THREE.Color() }, uGround: { value: new THREE.Color() }, uFog: { value: new THREE.Color() }, uGlow: { value: new THREE.Color() },
     uFogDensity: { value: 0.026 }, uMaxMetres: { value: metres[peak] }, uContour: { value: 0 },
   };
+  // the heights as a texture, for the shadows
+  const heights = new Uint8Array(metres.length);
+  for (let i = 0; i < metres.length; i++) heights[i] = Math.round(metres[i] / metres[peak] * 255);
+  const heightTexture = new THREE.DataTexture(heights, SEG + 1, SEG + 1, THREE.RedFormat, THREE.UnsignedByteType);
+  heightTexture.magFilter = heightTexture.minFilter = THREE.LinearFilter;
+  heightTexture.needsUpdate = true;
+  const terrainUniforms = { ...uniforms, uHeight: { value: heightTexture }, uMaxY: { value: metres[peak] * Y_PER_M } };
   const scene = new THREE.Scene();
-  scene.add(new THREE.Mesh(geometry, new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader })));
+  scene.add(new THREE.Mesh(geometry, new THREE.ShaderMaterial({ uniforms: terrainUniforms, vertexShader, fragmentShader })));
   const summit = new THREE.Vector3().fromBufferAttribute(pos, peak); // Helgurd / Cheekha Dar
   const sun = addSun(scene);
   const detail = addDetail(scene, { uniforms, summit, faceFrom: END.pos, reduce });
@@ -179,7 +211,7 @@ export async function startHero(stage, { reduce }) {
     px += (tx - px) * 0.08;
     py += (ty - py) * 0.08;
     update(progress, px, py);
-    const waving = detail.update(performance.now() / 1000, smooth(0.72, 0.9, progress)); // hoisted as the sun clears the ridges
+    const waving = detail.update(performance.now() / 1000);
     renderer.render(scene, camera);
     if (waving || Math.abs(tx - px) + Math.abs(ty - py) > 0.002) request(); // the flag keeps flying while the hero is on screen
   };

@@ -13,10 +13,11 @@ export const LIGHT_GLSL = /* glsl */ `
   uniform vec3 uFog;
   uniform vec3 uGlow;
   uniform float uFogDensity;
-  vec3 light(vec3 base, vec3 n) {
+  vec3 lightShadowed(vec3 base, vec3 n, float lit) {
     vec3 ambient = mix(uGround, uSky, 0.5 + 0.5 * n.y);
-    return base * (ambient + uSunColor * max(dot(n, uSunDir), 0.0));
+    return base * (ambient + uSunColor * max(dot(n, uSunDir), 0.0) * lit);
   }
+  vec3 light(vec3 base, vec3 n) { return lightShadowed(base, n, 1.0); }
   // backlight: edges seen against the sun catch a warm rim, as ridges do at sunrise
   vec3 rim(vec3 n, vec3 world) {
     vec3 v = normalize(cameraPosition - world);
@@ -92,11 +93,12 @@ const flagFragment = /* glsl */ `
   void main() {
     vec3 n = normalize(vNormal);
     if (!gl_FrontFacing) n = -n;
-    vec3 cloth = texture2D(uMap, vUv).rgb * 0.85;   // dyed cloth, a little brighter than sunlit rock
-    // light through the cloth when the sun is behind it
-    float through = max(dot(-n, uSunDir), 0.0) * 0.35;
+    vec3 cloth = texture2D(uMap, vUv).rgb * 0.95;
+    // sunlight glowing through the cloth when the sun is behind it, strongest looking toward the sun
+    vec3 v = normalize(cameraPosition - vWorld);
+    float through = max(dot(-n, uSunDir), 0.0) * (0.22 + 0.4 * pow(max(dot(-v, uSunDir), 0.0), 4.0));
     vec3 lit = light(cloth, n) + cloth * uSunColor * through;
-    gl_FragColor = vec4(mix(lit, haze(lit, vWorld), 0.3), 1.0);
+    gl_FragColor = vec4(mix(lit, haze(lit, vWorld), 0.15), 1.0);
   }`;
 
 // The Kurdish flag, 2:3: three equal stripes, red, white, green, and the golden sun with 21 rays in the centre
@@ -129,7 +131,7 @@ export function addDetail(scene, { uniforms, summit, faceFrom, reduce }) {
   rockGeo.computeVertexNormals();
 
   // the flag on the highest peak, turned so it flies across the view from where the camera comes to rest
-  const W = 2.8, H = W * 2 / 3, POLE = 4.4; // the flag's proportions are 2:3
+  const W = 3.0, H = W * 2 / 3, POLE = 4.8; // the flag's proportions are 2:3
   const flag = new THREE.Group();
   flag.position.set(summit.x, summit.y - 0.15, summit.z);
   const toCam = faceFrom.clone().sub(summit).setY(0).normalize();
@@ -140,8 +142,7 @@ export function addDetail(scene, { uniforms, summit, faceFrom, reduce }) {
   const flagUniforms = { ...uniforms, uMap: { value: flagTexture() }, uTime: { value: 0 }, uWidth: { value: W } };
   const cloth = new THREE.Mesh(new THREE.PlaneGeometry(W, H, 40, 26).translate(W / 2, -H / 2, 0),
     new THREE.ShaderMaterial({ uniforms: flagUniforms, vertexShader: flagVertex, fragmentShader: flagFragment, side: THREE.DoubleSide }));
-  const top = POLE - 0.04;
-  cloth.position.set(0.03, top, 0);
+  cloth.position.set(0.03, POLE - 0.04, 0);
   // a cairn of stones around the foot of the pole
   const cairn = new THREE.InstancedMesh(rockGeo, material([0.6, 0.54, 0.5]), 9);
   for (let i = 0; i < 9; i++) {
@@ -152,12 +153,10 @@ export function addDetail(scene, { uniforms, summit, faceFrom, reduce }) {
   scene.add(flag);
 
   return {
-    // t: seconds, for the wind; hoist: 0–1 up the pole. Returns true while the flag needs new frames.
-    update(t, hoist) {
+    // t: seconds, for the wind. Returns true while the flag needs new frames.
+    update(t) {
       flagUniforms.uTime.value = reduce ? 0 : t;
-      flag.visible = cloth.visible = hoist > 0; // the pole appears with the hoist, not behind the title mid-flight
-      cloth.position.y = H + 0.1 + (top - H - 0.1) * hoist;
-      return !reduce && cloth.visible;
+      return !reduce;
     },
   };
 }
