@@ -107,7 +107,7 @@ export function addMarch(scene, { heightAt, summit, heading }) {
     length,
     // p: hero scroll progress (0–1); t: seconds, for the wind
     update(p, t) {
-      const march = Math.min(1, Math.max(0, (p - 0.78) / 0.2)); // once the camera has settled: 78–98% of the hero
+      const march = Math.min(1, Math.max(0, (p - 0.83) / 0.15)); // once the camera has settled, clear of the title: 83–98%
       column.forEach((m, i) => {
         const s = march * length - i * GAP;
         m.root.visible = s > 0;
