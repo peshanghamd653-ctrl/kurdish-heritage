@@ -18,6 +18,7 @@ import coupleTea from '../assets/photos/couple-tea.webp';
 import govendWomen from '../assets/photos/govend-women.webp';
 import kurdiElders from '../assets/photos/kurdi-elders.webp';
 import traditionalDress from '../assets/photos/traditional-dress.webp';
+import heroStill from '../assets/hero/zagros-dawn-march.webp';
 
 const moonBg = await getImage({ src: citadelNight, width: 640, format: 'webp' }); // blurred backdrop: small is enough
 const roman = (n: number) => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]
@@ -121,10 +122,16 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
       <div class="stars"></div>
       <div class="sun-wrap"><svg data-sun viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
       <svg class="range r1" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 250 90 205l80 23 110-78 80 46 90-36 110-68 90 58 90-32 110 58 110-72 90 46 90-22 110 54 90-42 100 32V400H0Z"/></svg>
-      <div class="range r1 summit" aria-hidden="true"><div class="hero-flag"><svg class="pesh" viewBox="0 0 200 240" aria-hidden="true"><g stroke="currentColor" fill="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M0 240L40 228 90 214 132 200 150 196 170 202 200 210V240Z" stroke="none"/><path d="M134 158L176 6" stroke="#cdbf9f" stroke-width="3.2"/><g transform="translate(52 225) scale(0.9)" style="--ph:4%"><path class="leg leg-b" d="M0-50L-9-27-15-3-7 0" stroke-width="9"/><path class="leg leg-f" d="M0-50L11-30 9-5 17-3" stroke-width="9"/><g transform="rotate(26 0 -50)"><path d="M0-48V-84" stroke-width="17"/><path d="M-1-58h2" stroke-width="21"/><circle cy="-95" r="7.5" stroke="none"/><ellipse cy="-100" rx="9.5" ry="4.5" stroke="none"/><path class="tail" d="M-7-100q-9 1-15 8" stroke-width="3"/><path d="M2-80L14-68 22-56" stroke-width="6"/><path d="M-9-58L9-102" stroke-width="2.6"/></g></g><g transform="translate(100 211) scale(0.95)" style="--ph:9%"><path class="leg leg-b" d="M0-50L-9-27-15-3-7 0" stroke-width="9"/><path class="leg leg-f" d="M0-50L11-30 9-5 17-3" stroke-width="9"/><g transform="rotate(22 0 -50)"><path d="M0-48V-84" stroke-width="17"/><path d="M-1-58h2" stroke-width="21"/><circle cy="-95" r="7.5" stroke="none"/><ellipse cy="-100" rx="9.5" ry="4.5" stroke="none"/><path class="tail" d="M-7-100q-9 1-15 8" stroke-width="3"/><path d="M2-80L16-78 30-86M0-76L14-70 28-76" stroke-width="6"/></g></g><g transform="translate(132 200) scale(1.05)" style="--ph:0%"><path class="leg leg-b" d="M0-50L-9-27-15-3-7 0" stroke-width="9"/><path class="leg leg-f" d="M0-50L11-30 9-5 17-3" stroke-width="9"/><g transform="rotate(10 0 -50)"><path d="M0-48V-84" stroke-width="17"/><path d="M-1-58h2" stroke-width="21"/><circle cy="-95" r="7.5" stroke="none"/><ellipse cy="-100" rx="9.5" ry="4.5" stroke="none"/><path class="tail" d="M-7-100q-9 1-15 8" stroke-width="3"/><path d="M2-80L12-90 16-106M-2-78L8-82 13-94" stroke-width="6"/></g></g></g></svg><div class="flag" data-strips="18"></div></div></div>
       <svg class="range r2" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="m0 292 110-52 100 36 110-62 100 48 100-36 120 44 120-64 120 50 110-28 110 42 110-54 110 42 120-26V400H0Z"/></svg>
       <svg class="range r3" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="m0 330 130-42 130 34 120-46 120 36 120-22 120 38 120-44 130 34 120-26 120 38 120-30 90 18V400H0Z"/></svg>
-      <svg class="range r4" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="m0 368 170-34 150 26 150-34 170 32 160-20 160 28 160-34 170 28 150-18V400H0Z"/></svg>      <div class="hero-copy">
+      <svg class="range r4" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="m0 368 170-34 150 26 150-34 170 32 160-20 160 28 160-34 170 28 150-18V400H0Z"/></svg>      <div class="still">
+        <div class="still-frame">
+          <Picture src={heroStill} alt="Illustration: Peshmerga in traditional dress climb a Zagros ridge at sunrise; the leader raises the Kurdish flag on the summit." formats={['avif']} fallbackFormat="webp" widths={[960, 1536]} sizes="max(100vw, 150svh)" loading="lazy" decoding="async" />
+          <div class="flag" data-strips="22"></div>
+        </div>
+        <p class="still-credit">Illustration · AI-generated</p>
+      </div>
+      <div class="hero-copy">
         <h1 id="title">
           <span class="w"><span style="--i:0">Kurdish</span></span>
           <span class="w"><span style="--i:1"><em>Heritage</em></span></span>
@@ -464,6 +471,7 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
 <footer>
   <div><b>Kurdish Heritage</b>A university project by [Your name]. Designed and built with AI assistance. Every illustration on this page is drawn in code. The 3D mountains use real elevation data from the AWS Terrain Tiles dataset (SRTM and others).</div>
   <div><b>Further reading</b>UNESCO World Heritage Centre · Encyclopaedia Britannica · Encyclopædia Iranica · Kurdish Heritage Institute, Silêmanî</div>
+  <div><b>Hero illustration</b>The last shot of the opening, Peshmerga climbing a Zagros ridge at sunrise: an AI-generated illustration (ChatGPT). The waving flag is drawn by the site. It shows no real person.</div>
   <div><b>Photographs</b>Traditional dress: ANEI Photography · “Kurdî” artwork: twanbaaa · Citadel at night, bazaar, govend and tea photographs: [add photographer credits]</div>
 </footer>
 

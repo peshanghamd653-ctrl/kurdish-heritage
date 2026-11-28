@@ -91,16 +91,23 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 /* the 3D terrain is one part of the Zagros, not a map of Kurdistan */
 .terrain-note { display: none; position: absolute; z-index: 2; left: var(--gut); right: var(--gut); top: clamp(78px, 11vh, 120px); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .has-3d .terrain-note { display: block; }
+/* the opening's last shot: a film still of Peshmerga climbing to the summit at sunrise (AI illustration, credited),
+   with the site's own waving flag on the leader's pole. Shown only where the scroll story runs. */
+.still { display: none; position: absolute; inset: 0; z-index: 1; overflow: clip; container-type: size; }
+.still-frame { position: absolute; left: 50%; top: 50%; width: max(100cqw, 150cqh); aspect-ratio: 3 / 2; translate: var(--focus, -50%) -50%; transform-origin: 75% 40%; }
+.still-frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* hangs from the pole top (84.6%, 12.4% of the picture) and flies to the left: mirrored so the pole side is the right */
+.still .flag { position: absolute; right: 14.7%; top: 12.9%; width: 12%; scale: -1 1; filter: drop-shadow(0 4px 10px #0007) saturate(.9) brightness(.92); }
+.still-credit { position: absolute; right: var(--gut); bottom: 18px; font: 500 .6rem var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #f4ead899; }
+@media (max-width: 700px) { .still-frame { --focus: -76%; } } /* phones: centre on the climbers */
 @media (max-width: 700px) {
   .hero .sun-wrap { left: 66%; top: 64%; width: 50vw; }
-  .summit { display: none; }
   .terrain-note .where { display: none; } /* keeps the note to two lines above the title */ /* would sit behind the hero text; the finale flag still shows */
 }
 
 /* 3D Zagros: hero3d.js adds the canvas when WebGL is available; the drawn ranges stay as the fallback */
 .terrain { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .has-3d .range { display: none; }
-.has-3d .hero-flag { display: none; } /* in 3D the Peshmerga march on the terrain itself */
 @media (max-width: 700px) {
   .has-3d .sun-wrap { top: 44%; } /* above the 3D horizon */
 }
@@ -300,15 +307,6 @@ footer b { display: block; margin-bottom: 6px; color: var(--cream); font-weight:
   background: var(--flag) calc(var(--i) / (var(--n) - 1) * 100%) 0 / calc(var(--n) * 100%) 100% no-repeat;
 }
 .pole { flex: none; border-radius: 3px; background: linear-gradient(90deg, #6d6d6d, #f1f1f1 45%, #8a8a8a); }
-.hero-flag { --fw: clamp(46px, 5.5vw, 84px); position: absolute; left: 66.67%; top: 26%; /* a peak of the drawn r1 range, under the sun */ translate: -75% -82%; } /* the top of the rock they climb sits on the peak */
-/* Peshmerga standing guard on the summit: dark silhouettes, rim-lit by the sunrise */
-/* Peshmerga climbing the last ridge, the lead one carrying the flag: dark silhouettes, rim-lit by the sunrise */
-.hero-flag { width: clamp(170px, 21vw, 330px); }
-.hero-flag .pesh { display: block; width: 100%; height: auto; overflow: visible; color: #140b12; filter: drop-shadow(0 0 1px #ffc76a) drop-shadow(0 0 10px #ff8a3d80); }
-.hero-flag .flag { position: absolute; left: 88%; top: 2.5%; width: 78%; filter: drop-shadow(0 6px 14px #0008); }
-.hero-flag .leg { fill: none; transform-box: fill-box; }
-.hero-flag .leg-f { transform-origin: 0 0; } .hero-flag .leg-b { transform-origin: 100% 0; }
-@media (max-width: 700px) { .hero-flag { --climb-x: -92%; width: 140px; translate: -92% -82%; } .hero-flag .flag { width: 56%; } } /* the flag stays on screen */
 .close-flag { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: center; width: min(86vw, 720px); margin: clamp(48px, 8vh, 96px) auto 0; }
 .close-flag .pole { width: 8px; height: calc(min(86vw, 720px) * .78); }
 .close-flag .pole::before { content: ""; display: block; width: 18px; aspect-ratio: 1; margin: -12px 0 0 -5px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff6d0, var(--gold) 50%, #8a5a00); }
@@ -576,7 +574,15 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes away { to { opacity: 0; visibility: hidden; } }
     .stage::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, var(--bg) 80%); pointer-events: none; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 84% contain 100%; }
     .land { box-shadow: 0 -3px 0 var(--bg); } /* covers the half-pixel of sky that shows at the faded stage's bottom edge */
-    @media (max-width: 700px) { .hero { height: 180vh; } } /* a shorter flight on phones */
+    /* the last shot: the still fades in over the land and slowly settles; the terrain caption steps aside */
+    .still { display: block; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 76% contain 88%; }
+    .still-frame { animation: settle-in linear both; animation-timeline: --hero; animation-range: contain 76% contain 100%; }
+    @keyframes settle-in { from { scale: 1.14; } }
+    .terrain-note { animation: away linear both; animation-timeline: --hero; animation-range: contain 70% contain 76%; }
+    @media (max-width: 700px) {
+      .hero { height: 200vh; } /* a shorter flight on phones */
+      .hero-copy { animation: away linear both; animation-timeline: --hero; animation-range: contain 76% contain 84%; } /* the narrow last shot needs the whole screen */
+    }
 
     .big .word { animation: lit linear both; animation-timeline: view(); animation-range: cover 20% cover 42%; }
     @keyframes lit { from { opacity: .14; } }
@@ -660,15 +666,6 @@ html.lenis, html.lenis body { height: auto; }
     .close { view-timeline: --close block; }
     .close-flag { animation: hoist linear both; animation-timeline: --close; animation-range: entry 10% entry 90%; }
     @keyframes hoist { from { opacity: 0; translate: 0 18vh; rotate: x 55deg; } }
-    .hero-flag { animation: flag-arrive linear both; animation-timeline: --hero; animation-range: contain 56% contain 92%; } /* the climb to the destination */
-    @keyframes flag-arrive { 0% { opacity: 0; translate: var(--climb-x, -75%) 0%; } 15% { opacity: 1; } } /* up from below the peak, clear of the title */
-    /* they stride only while you scroll: each step is one iteration of the scroll range */
-    .hero-flag .leg { animation: stride linear both alternate 8; animation-timeline: --hero; animation-range: contain calc(56% + var(--ph, 0%)) contain 92%; }
-    .hero-flag .leg-b { animation-name: stride-back; }
-    @keyframes stride { from { rotate: -24deg; } to { rotate: 16deg; } }
-    @keyframes stride-back { from { rotate: 20deg; } to { rotate: -20deg; } }
-    .hero-flag .tail { animation: flutter .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 100% 0; }
-    @keyframes flutter { to { rotate: 14deg; } }
 
     /* moon: the night opens outward from the moon */
     .moon { height: 260vh; view-timeline: --moon block; }
