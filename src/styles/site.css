@@ -91,15 +91,9 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 /* the 3D terrain is one part of the Zagros, not a map of Kurdistan */
 .terrain-note { display: none; position: absolute; z-index: 2; left: var(--gut); right: var(--gut); top: clamp(78px, 11vh, 120px); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .has-3d .terrain-note { display: block; }
-/* the opening's last shot: a film still of Peshmerga climbing to the summit at sunrise (AI illustration, credited),
-   with the site's own waving flag on the leader's pole. Shown only where the scroll story runs. */
-.still { display: none; position: absolute; inset: 0; z-index: 1; overflow: clip; container-type: size; }
-.still-frame { position: absolute; left: 50%; top: 50%; width: max(100cqw, 150cqh); aspect-ratio: 3 / 2; translate: var(--focus, -50%) -50%; transform-origin: 75% 40%; }
-.still-frame img { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* hangs from the pole top (84.6%, 12.4% of the picture) and flies to the left: mirrored so the pole side is the right */
-.still .flag { position: absolute; right: 14.7%; top: 12.9%; width: 12%; scale: -1 1; filter: drop-shadow(0 4px 10px #0007) saturate(.9) brightness(.92); }
-.still-credit { position: absolute; right: var(--gut); bottom: 18px; font: 500 .6rem var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #f4ead899; }
-@media (max-width: 700px) { .still-frame { --focus: -76%; } } /* phones: centre on the climbers */
+/* the mist the camera flies through into the last shot (a painting given depth in hero-still.js), and its credit */
+.mist { display: none; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(110% 80% at 68% 58%, #fff1d6, #f6b37a 45%, #b0607a 85%, #5a2f52); }
+.still-credit { display: none; position: absolute; z-index: 2; right: var(--gut); bottom: 18px; font: 500 .6rem var(--sans); letter-spacing: .14em; text-transform: uppercase; color: #f4ead899; }
 @media (max-width: 700px) {
   .hero .sun-wrap { left: 66%; top: 64%; width: 50vw; }
   .terrain-note .where { display: none; } /* keeps the note to two lines above the title */ /* would sit behind the hero text; the finale flag still shows */
@@ -574,10 +568,10 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes away { to { opacity: 0; visibility: hidden; } }
     .stage::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, var(--bg) 80%); pointer-events: none; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 84% contain 100%; }
     .land { box-shadow: 0 -3px 0 var(--bg); } /* covers the half-pixel of sky that shows at the faded stage's bottom edge */
-    /* the last shot: the still fades in over the land and slowly settles; the terrain caption steps aside */
-    .still { display: block; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 76% contain 88%; }
-    .still-frame { animation: settle-in linear both; animation-timeline: --hero; animation-range: contain 76% contain 100%; }
-    @keyframes settle-in { from { scale: 1.14; } }
+    /* into the mist and out into the last shot: thickest at 80%, where hero3d.js switches to the painted scene */
+    .has-3d .mist { display: block; animation: mist-pass linear both; animation-timeline: --hero; animation-range: contain 70% contain 90%; }
+    @keyframes mist-pass { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
+    .has-3d .still-credit { display: block; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 84% contain 90%; }
     .terrain-note { animation: away linear both; animation-timeline: --hero; animation-range: contain 70% contain 76%; }
     @media (max-width: 700px) {
       .hero { height: 200vh; } /* a shorter flight on phones */
