@@ -3,6 +3,7 @@
  * lit by the same sunrise the page's sky shows while you scroll. Loaded only where WebGL 2 works;
  * the drawn SVG mountains stay as the fallback everywhere else. */
 import * as THREE from 'three';
+import { addMarch } from './peshmerga.js';
 
 const HEIGHTMAP = '/terrain/zagros.png'; // 512×512; metres as uint16: R = high byte, G = low byte; row 0 = north
 const SIZE = 100;        // world units across (the area is about 180 km wide, so 1 unit ≈ 1.8 km)
@@ -10,11 +11,11 @@ const SEG = 255;         // grid cells per side
 const Y_PER_M = 0.0026;  // world units per metre: about 4.7× the real relief, so the folds read
 const CONTOUR_M = 100;   // a gold contour line every 100 m
 
-// Camera flight: low in the southern foothills at night, gliding north-west over the ranges, settling about 60 km
-// from the highest peak in view. END.look puts that summit right of centre and below the CSS sun (left 70%, top 50%),
-// clear of the title on the left; solved for a 16:10 screen.
+// Camera flight: low in the southern foothills at night, gliding north-west over the ranges, settling about 30 km
+// from the highest peak in view, close enough to watch the Peshmerga climb it. END.look puts that summit right of
+// centre, below the CSS sun (left 70%, top 50%) and clear of the title on the left; solved for a 16:10 screen.
 const START = { pos: new THREE.Vector3(10, 7.5, 40), look: new THREE.Vector3(2, 5.5, -10) };
-const END = { pos: new THREE.Vector3(-10, 17, -7), look: new THREE.Vector3(-28.21, 12.42, -36.1) };
+const END = { pos: new THREE.Vector3(-17, 12.5, -23), look: new THREE.Vector3(-25.26, 9.99, -37.01) };
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };
@@ -121,7 +122,20 @@ export async function startHero(stage, { reduce }) {
   };
   const scene = new THREE.Scene();
   scene.add(new THREE.Mesh(geometry, new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader })));
-  const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 300);
+  const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
+
+  // Ground height anywhere on the terrain (bilinear on the heightmap grid), for the marchers' feet.
+  const heightAt = (x, z) => {
+    const g = v => Math.min(SEG - 1e-4, Math.max(0, (v + SIZE / 2) / SIZE * SEG));
+    const gx = g(x), gz = g(z), i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j, n = SEG + 1;
+    const m = (a, b) => metres[b * n + a];
+    return ((m(i, j) * (1 - u) + m(i + 1, j) * u) * (1 - v) + (m(i, j + 1) * (1 - u) + m(i + 1, j + 1) * u) * v) * Y_PER_M;
+  };
+  // Peshmerga climb the ridge to the summit (src/scripts/peshmerga.js), lit by the same sunrise and haze as the land.
+  const march = addMarch(scene, { heightAt, summit, heading: new THREE.Vector3(-0.63, 0, 0.52) });
+  const sky = new THREE.HemisphereLight(), sun = new THREE.DirectionalLight();
+  scene.add(sky, sun);
+  scene.fog = new THREE.FogExp2(0x000000, uniforms.uFogDensity.value);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
@@ -130,18 +144,6 @@ export async function startHero(stage, { reduce }) {
   canvas.className = 'terrain';
   canvas.setAttribute('aria-hidden', 'true');
   stage.querySelector('.sun-wrap').after(canvas); // behind the text, in front of the CSS sky and sun
-
-  // The summit flag now stands on the real highest peak, wherever the camera puts it on screen.
-  const flag = stage.querySelector('.hero-flag');
-  if (flag) stage.append(flag);
-  const onScreen = new THREE.Vector3();
-  const placeFlag = () => {
-    if (!flag) return;
-    onScreen.copy(summit).project(camera);
-    flag.style.visibility = onScreen.z < 1 && Math.abs(onScreen.x) < 1.05 && Math.abs(onScreen.y) < 1.05 ? '' : 'hidden';
-    flag.style.left = `${(onScreen.x + 1) / 2 * stage.clientWidth}px`;
-    flag.style.top = `${(1 - onScreen.y) / 2 * stage.clientHeight}px`;
-  };
 
   const look = new THREE.Vector3(), nudge = new THREE.Vector3();
   const update = (p, px, py) => {
@@ -156,6 +158,11 @@ export async function startHero(stage, { reduce }) {
     mixRGB(uniforms.uFog.value, NIGHT.fog, DAWN.fog, dawn);
     mixRGB(uniforms.uGlow.value, NIGHT.glow, DAWN.glow, dawn);
     uniforms.uContour.value = 0.2 * dawn;
+    sky.color.copy(uniforms.uSky.value).multiplyScalar(1.8);
+    sky.groundColor.copy(uniforms.uGround.value);
+    sun.color.copy(uniforms.uSunColor.value).multiplyScalar(0.7);
+    sun.position.copy(uniforms.uSunDir.value).multiplyScalar(10);
+    scene.fog.color.copy(uniforms.uFog.value);
   };
 
   // Render only when something changed: scroll, pointer, resize.
@@ -170,9 +177,9 @@ export async function startHero(stage, { reduce }) {
     px += (tx - px) * 0.08;
     py += (ty - py) * 0.08;
     update(progress, px, py);
+    const marching = march.update(progress, reduce ? 0 : performance.now() / 1000);
     renderer.render(scene, camera);
-    placeFlag();
-    if (Math.abs(tx - px) + Math.abs(ty - py) > 0.002) request();
+    if (Math.abs(tx - px) + Math.abs(ty - py) > 0.002 || (marching && !reduce)) request(); // the flag keeps waving
   };
   const request = () => { if (!raf && visible) raf = requestAnimationFrame(draw); };
   const resize = () => {
