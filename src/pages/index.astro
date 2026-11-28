@@ -31,6 +31,40 @@ for (const f of FIGURES) {
   if (f.portrait && !(f.portraitAlt && f.portraitCredit && f.portraitSource)) throw new Error(`${f.name}: a portrait needs portraitAlt, portraitCredit and portraitSource`);
   if (f.portraitKind && f.portraitKind !== 'interpretation') throw new Error(`${f.name}: portraitKind can only be 'interpretation'`);
 }
+// II. Through time, as an excavation: the newest layer on top, each one down older. Texts as before, years ago from the build year.
+const NOW = new Date().getFullYear();
+const LAYERS = [
+  { when: '1932', ago: `${NOW - 1932} years ago`, art: 'letters', title: 'Hawar', sub: 'Celadet Alî Bedirxan', lang: 'ku', soil: '#211a15',
+    text: 'In Damascus, the journal Hawar publishes the Latin Kurdish alphabet, still used by millions today.' },
+  { when: '1898', ago: `${NOW - 1898} years ago`, art: 'paper', title: 'Kurdistan', sub: 'the first Kurdish newspaper', soil: '#2a1e15',
+    text: 'Printed in Cairo on 22 April. The date is now marked every year as Kurdish Journalism Day.' },
+  { when: '1692', ago: `${NOW - 1692} years ago`, art: 'book', title: 'Mem û Zîn', sub: 'Ehmedê Xanî', lang: 'ku', soil: '#34241a',
+    text: 'Xanî completes his epic of two lovers kept apart, the great classic of Kurdish literature.' },
+  { when: '1597', ago: `${NOW - 1597} years ago`, art: 'page', title: 'Şerefname', sub: 'Şerefxanê Bedlîsî', lang: 'ku', soil: '#2b1c13',
+    text: 'The prince of Bitlis writes the first known history of the Kurds, their dynasties and their principalities.' },
+  { when: '6,000+', ago: 'years of people living here', art: 'citadel', title: 'Hewlêr Citadel', sub: 'قەڵای هەولێر', lang: 'ckb', soil: '#3a2516',
+    text: 'Rising above Erbil, one of the oldest continuously inhabited places in the world. A UNESCO World Heritage Site since 2014.' },
+  { when: 'c. 7000 BCE', ago: 'about 9,000 years ago', art: 'wheat', title: 'Jarmo', sub: 'near Çemçemal', soil: '#30251a',
+    text: 'One of the earliest farming villages ever found: wheat, barley, and the first steps from foraging to settled life.' },
+  { when: 'c. 9600 BCE', ago: 'about 11,600 years ago', art: 'pillar', title: 'Göbekli Tepe', sub: 'near Riha (Şanlıurfa)', soil: '#37302a',
+    text: 'Hunter-gatherers raised giant carved stone pillars here, among the oldest monumental structures known anywhere on Earth.' },
+  { when: 'Paleolithic', ago: 'tens of thousands of years ago', art: 'cave', title: 'Shanidar Cave', sub: 'Şaneder', lang: 'ku', soil: '#181412',
+    text: 'Tens of thousands of years ago, Neanderthals lived and buried their dead in this cave in the Bradost mountains. Its excavations changed how the world understands them.' },
+];
+// Each layer's find, drawn in gold line art (pathLength="1" lets the lines draw themselves as the layer is uncovered).
+const svg = (body: string, text = '') => `<svg viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</g>${text}</svg>`;
+const ART: Record<string, string> = {
+  letters: ['Ç', 'Ê', 'Î', 'Ş', 'Û'].map((l, i) => `<span style="--i:${i}">${l}</span>`).join(''),
+  paper: svg('<path pathLength="1" d="M48 28h104v150H48z"/><path pathLength="1" d="M58 64h84M58 69h84"/><path pathLength="1" d="M58 82h38M58 92h38M58 102h38M58 112h38M58 122h28M104 82h38M104 92h38M104 102h38M104 112h38M104 122h38M104 132h22M58 142h84M58 152h84M58 162h56"/>',
+    '<text x="100" y="54" text-anchor="middle" font-size="22" fill="currentColor" font-family="Noto Naskh Arabic Variable, serif">کوردستان</text>'),
+  book: svg('<path pathLength="1" d="M100 62C82 50 52 50 28 58v96c24-8 54-8 72 4 18-12 48-12 72-4V58c-24-8-54-8-72 4zM100 62v96"/><path pathLength="1" d="M40 80c16-5 34-5 48 0M40 95c16-5 34-5 48 0M40 110c16-5 34-5 48 0M112 80c16-5 32-5 48 0M112 95c16-5 32-5 48 0M112 110c16-5 32-5 48 0"/>',
+    '<text x="64" y="138" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor" font-family="Fraunces Variable, serif">Mem</text><text x="136" y="138" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor" font-family="Fraunces Variable, serif">Zîn</text>'),
+  page: svg('<path pathLength="1" d="M52 30h96v142H52z"/><path pathLength="1" d="M64 74c10-24 62-24 72 0M64 74h72"/><circle pathLength="1" cx="100" cy="58" r="6"/><path pathLength="1" d="M66 92h68M66 102h68M66 112h68M66 122h68M66 132h68M66 142h68M66 152h44"/>'),
+  citadel: svg('<path pathLength="1" d="M4 168c36 0 46-58 76-62h40c30 4 40 62 76 62"/><path pathLength="1" d="M80 106V86h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v20"/><path pathLength="1" d="M96 106V96a5 5 0 0 1 10 0v10"/><path pathLength="1" d="M42 156h116M60 138h80M72 122h56"/>'),
+  wheat: svg('<path pathLength="1" d="M100 184C100 140 98 96 100 34"/><path pathLength="1" d="M100 52c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22zm0 24c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22zm0 24c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22zm0 24c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22z"/><path pathLength="1" d="M100 34l-3-20M89 30l-9-15M111 30l9-15"/><path pathLength="1" d="M100 154c-20-6-34-20-40-36 18 4 32 16 40 36z"/>'),
+  pillar: svg('<path pathLength="1" d="M62 34h76v28h-20v118H82V62H62z"/><path pathLength="1" d="M84 76c8 6 10 22 6 38h20c-4-16-2-32 6-38"/><path pathLength="1" d="M82 124h36M82 130h36"/><path pathLength="1" d="M100 140c5 4-5 8 0 12s-5 8 0 12"/>'),
+  cave: svg('<path pathLength="1" d="M6 172l46-88 22 26 30-56 34 50 18-18 38 86M0 172h200"/><path pathLength="1" d="M84 172c0-30 10-46 24-46s24 16 24 46"/><path pathLength="1" d="M101 168l7-20 7 20-7 6zM108 148v26"/>'),
+};
 const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src: portraitOf(f), width: 160, format: 'webp' }) : null));
 ---
 <!doctype html>
@@ -130,64 +164,32 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
   </section>
 
   <section class="time" id="time" aria-labelledby="time-h">
-    <div class="pin">
-      <div class="track">
-        <div class="time-title">
-          <p class="eyebrow"><span class="n">II</span> <span lang="ku">Dîrok</span> <span lang="ckb" dir="rtl">مێژوو</span></p>
-          <h2 id="time-h">Through <em>time</em></h2>
-          <p>From the first people of these mountains to the first Kurdish alphabet in Latin letters. Keep scrolling.</p>
-        </div>
-        <article class="era tilt">
-          <p class="when">Paleolithic</p>
-          <h3>Shanidar Cave</h3>
-          <p class="ku" lang="ku">Şaneder</p>
-          <p>Tens of thousands of years ago, Neanderthals lived and buried their dead in this cave in the Bradost mountains. Its excavations changed how the world understands them.</p>
-        </article>
-        <article class="era tilt">
-          <p class="when">c. 9600 BCE</p>
-          <h3>Göbekli Tepe</h3>
-          <p class="ku">near Riha (Şanlıurfa)</p>
-          <p>Hunter-gatherers raised giant carved stone pillars here, among the oldest monumental structures known anywhere on Earth.</p>
-        </article>
-        <article class="era tilt">
-          <p class="when">c. 7000 BCE</p>
-          <h3>Jarmo</h3>
-          <p class="ku">near Çemçemal</p>
-          <p>One of the earliest farming villages ever found: wheat, barley, and the first steps from foraging to settled life.</p>
-        </article>
-        <article class="era tilt">
-          <p class="when">6,000+ years</p>
-          <h3>Hewlêr Citadel</h3>
-          <p class="ku" lang="ckb" dir="rtl">قەڵای هەولێر</p>
-          <p>Rising above Erbil, one of the oldest continuously inhabited places in the world. A UNESCO World Heritage Site since 2014.</p>
-        </article>
-        <article class="era tilt">
-          <p class="when">1597</p>
-          <h3>Şerefname</h3>
-          <p class="ku" lang="ku">Şerefxanê Bedlîsî</p>
-          <p>The prince of Bitlis writes the first known history of the Kurds, their dynasties and their principalities.</p>
-        </article>
-        <article class="era tilt">
-          <p class="when">1692</p>
-          <h3>Mem û Zîn</h3>
-          <p class="ku" lang="ku">Ehmedê Xanî</p>
-          <p>Xanî completes his epic of two lovers kept apart, the great classic of Kurdish literature.</p>
-        </article>
-        <article class="era tilt">
-          <p class="when">1898</p>
-          <h3>Kurdistan</h3>
-          <p class="ku">the first Kurdish newspaper</p>
-          <p>Printed in Cairo on 22 April. The date is now marked every year as Kurdish Journalism Day.</p>
-        </article>
-        <article class="era tilt">
-          <p class="when">1932</p>
-          <h3>Hawar</h3>
-          <p class="ku" lang="ku">Celadet Alî Bedirxan</p>
-          <p>In Damascus, the journal Hawar publishes the Latin Kurdish alphabet, still used by millions today.</p>
-        </article>
-      </div>
-      <div class="time-bar" aria-hidden="true"></div>
+    <div class="dig-head">
+      <p class="eyebrow"><span class="n">II</span> <span lang="ku">Dîrok</span> <span lang="ckb" dir="rtl">مێژوو</span></p>
+      <h2 id="time-h">Through <em>time</em></h2>
+      <p class="dig-lede">Dig down. Every layer is older than the one above it, from the first Kurdish alphabet in Latin letters to the first people of these mountains.</p>
+      <p class="dig-cue" aria-hidden="true">Start digging</p>
     </div>
+    <ol class="strata">
+      {LAYERS.map((l, i) => (
+        <li class="layer" style={`--soil: ${l.soil}; --c: var(--${['gold', 'red', 'green'][i % 3]})`}>
+          <article>
+            <div class="depth">
+              <p class="when">{l.when}</p>
+              <p class="ago">{l.ago}</p>
+            </div>
+            <div class="find">
+              <div class={l.art === 'letters' ? 'art letters' : 'art'} aria-hidden="true" lang={l.art === 'letters' ? 'ku' : undefined} set:html={ART[l.art]} />
+              <div class="find-text">
+                <h3>{l.title}</h3>
+                <p class="ku" lang={l.lang} dir={l.lang === 'ckb' ? 'rtl' : undefined}>{l.sub}</p>
+                <p class="txt">{l.text}</p>
+              </div>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
   </section>
 
   <section class="lang pad" id="language" aria-labelledby="lang-h">

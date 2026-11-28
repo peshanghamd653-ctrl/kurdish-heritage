@@ -113,26 +113,46 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 .quarters b { font: 700 clamp(1.6rem, 2.6vw, 2.3rem) var(--serif); }
 .quarters span { color: var(--muted); font-size: .9rem; }
 
-/* II. time: native sideways scroller by default, pinned scroll-scrub when supported */
-.time .pin { padding: clamp(64px, 12vh, 120px) 0; }
-.track { display: flex; gap: clamp(14px, 2vw, 28px); padding-inline: var(--gut); overflow-x: auto; scroll-snap-type: x mandatory; }
-.track > * { flex: none; scroll-snap-align: start; }
-.time-title { width: clamp(280px, 32vw, 480px); display: flex; flex-direction: column; justify-content: center; }
-.time-title p:last-child { color: var(--muted); max-width: 30ch; }
-.era {
-  --c: var(--gold); position: relative; width: clamp(260px, 28vw, 400px); min-height: min(60svh, 540px); padding: 40px 28px 28px;
-  display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 6px; overflow: clip;
-  background: linear-gradient(170deg, #1e1713, #130f0d 70%);
+/* II. time: an excavation. The newest layer is on top and each one down is older; every layer's find is drawn in gold line art */
+.dig-head { max-width: 900px; padding: clamp(96px, 16vh, 180px) var(--gut) clamp(56px, 10vh, 96px); }
+.dig-lede { max-width: 46ch; margin-top: 18px; color: var(--muted); font-size: clamp(1rem, 1.4vw, 1.2rem); }
+.dig-cue { display: grid; justify-items: start; gap: 12px; margin-top: 32px; font: 600 .74rem var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.dig-cue::after { content: ""; width: 1px; height: 48px; margin-left: 2px; background: linear-gradient(var(--gold), transparent); }
+.strata { position: relative; margin: 0; padding: 0; list-style: none; }
+/* a measuring rod down the side of the dig; it fills as you go deeper */
+.strata::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; left: calc(var(--gut) * .45); width: 1px; background: repeating-linear-gradient(#f2b63280 0 1px, transparent 1px 40px), #f2b63226; }
+.layer {
+  --wave: 46px; position: relative;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .85 0 0 0 0 .6 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
+    radial-gradient(3px 2px at 12% 30%, #ffffff14, #0000), radial-gradient(4px 3px at 64% 70%, #ffffff10, #0000), radial-gradient(2px 2px at 38% 84%, #ffffff12, #0000),
+    var(--soil);
+  background-size: auto, 230px 170px, 310px 260px, 190px 210px, auto;
 }
-.era:nth-of-type(3n+2) { --c: var(--red); }
-.era:nth-of-type(3n) { --c: var(--green); }
-.era::before { content: ""; position: absolute; inset: 0 0 auto; height: 12px; background: conic-gradient(from -45deg at 50% 100%, var(--c) 90deg, #0000 0) 0 0 / 16px 12px; }
-.era::after { content: ""; position: absolute; right: -50px; bottom: -50px; width: 190px; aspect-ratio: 1; background: var(--c); opacity: .07; rotate: 45deg; }
-.when { font: 800 clamp(2rem, 3.4vw, 3.2rem)/1 var(--serif); color: var(--c); }
-.era h3 { font: 600 1.6rem/1.15 var(--serif); margin-top: 8px; }
-.era .ku { color: var(--muted); font-style: italic; text-align: left; }
-.era p:last-child { margin-top: auto; color: #d8cdb9; font-size: .98rem; }
-.time-bar { display: none; }
+.layer:nth-child(even) { --wave: 64px; }
+/* the scalloped edge where this layer meets the one above */
+.layer::before { content: ""; position: absolute; left: 0; right: 0; top: -18px; height: 18px; background: var(--soil); mask: radial-gradient(calc(var(--wave) / 2) 18px at 50% 100%, #000 98%, #0000) 0 0 / var(--wave) 100% repeat-x; }
+.layer > article { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 80px); max-width: 1320px; min-height: 76svh; margin-inline: auto; padding: clamp(64px, 11vh, 120px) var(--gut); }
+/* the date stays beside its layer while you dig through it */
+.depth { position: sticky; top: 20vh; align-self: start; }
+.when { font: 800 clamp(3rem, 8vw, 7.6rem)/.92 var(--serif); letter-spacing: -.03em; color: var(--c); text-wrap: balance; }
+.ago { display: flex; gap: 12px; align-items: center; margin-top: 14px; font: 600 .74rem var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.ago::before { content: ""; flex: none; width: 28px; height: 1px; background: var(--c); }
+.find { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px clamp(24px, 4vw, 56px); align-items: center; align-self: center; }
+.art { color: var(--c); filter: drop-shadow(0 0 18px #00000080); }
+.art svg { display: block; width: 100%; height: auto; }
+.letters { display: flex; gap: .1em; font: 700 clamp(2.6rem, 4.4vw, 4.4rem)/1.1 var(--serif); }
+.letters span { display: inline-block; }
+.find h3 { font: 600 clamp(1.8rem, 3vw, 2.6rem)/1.1 var(--serif); }
+.find .ku { margin-top: 6px; color: var(--muted); font-style: italic; text-align: left; }
+.find .txt { max-width: 44ch; margin-top: 16px; color: #e3d8c5; font-size: clamp(1rem, 1.2vw, 1.1rem); line-height: 1.7; }
+@media (max-width: 760px) {
+  .layer > article { grid-template-columns: 1fr; min-height: 0; }
+  .depth { position: static; }
+  .find { grid-template-columns: 1fr; }
+  .art { width: min(56%, 200px); }
+  .strata::after { display: none; }
+}
 
 /* III. language */
 .morph { position: relative; height: 1.4em; font: 800 clamp(3rem, 12vw, 11rem)/1.25 var(--serif); letter-spacing: -.03em; margin: .1em 0 .4em; }
@@ -553,13 +573,20 @@ html.lenis, html.lenis body { height: auto; }
     .big .word { animation: lit linear both; animation-timeline: view(); animation-range: cover 20% cover 42%; }
     @keyframes lit { from { opacity: .14; } }
 
-    /* time: pinned sideways scroll */
-    .time { height: 560vh; view-timeline: --time block; }
-    .time .pin { position: sticky; top: 0; height: 100svh; overflow: clip; display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 72px 0 32px; }
-    .time .track { overflow: visible; width: max-content; animation: slide linear both; animation-timeline: --time; animation-range: contain 0% contain 100%; }
-    @keyframes slide { to { translate: calc(-100% + 100vw) 0; } }
-    .time-bar { display: block; height: 2px; margin-inline: var(--gut); background: var(--line); }
-    .time-bar::after { content: ""; display: block; height: 100%; background: var(--gold); transform-origin: left; animation: grow linear both; animation-timeline: --time; animation-range: contain 0% contain 100%; }
+    /* time: each find is uncovered as its layer comes into view: the date settles, the lines draw, the words rise */
+    .layer { view-timeline: --layer block; }
+    .strata { view-timeline: --dig block; }
+    .strata::after { background: linear-gradient(var(--gold), var(--gold)) 0 0 / 100% var(--dug, 0%) no-repeat, repeating-linear-gradient(#f2b63280 0 1px, transparent 1px 40px), #f2b63226; animation: dig-rod linear both; animation-timeline: --dig; animation-range: contain 0% contain 100%; }
+    @property --dug { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+    @keyframes dig-rod { to { --dug: 100%; } }
+    .layer .when { animation: settle linear both; animation-timeline: --layer; animation-range: entry 5% cover 30%; }
+    @keyframes settle { from { opacity: 0; translate: 0 -40px; filter: blur(8px); } }
+    .art [pathLength] { stroke-dasharray: 1; animation: unearth linear both; animation-timeline: --layer; animation-range: entry 25% cover 50%; }
+    @keyframes unearth { from { stroke-dashoffset: 1; } }
+    .art text { animation: fade-up linear both; animation-timeline: --layer; animation-range: cover 35% cover 50%; }
+    @keyframes fade-up { from { opacity: 0; } }
+    .letters span { animation: rise-in linear both; animation-timeline: --layer; animation-range: entry calc(20% + var(--i) * 7%) cover calc(30% + var(--i) * 5%); }
+    .find-text > * { animation: rise-in linear both; animation-timeline: --layer; animation-range: entry 30% cover 45%; }
 
     .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 10% cover 30%; }
     @keyframes reveal { from { opacity: 0; transform: perspective(900px) rotateX(35deg) translateY(50px); } }
