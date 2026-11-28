@@ -22,10 +22,10 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 - `src/pages/index.astro`: all page markup. Sections in order: hero, land, moon, time, language, figures, newroz, music, craft, bazaar, table, memory, close.
 - `src/styles/site.css`: all page styles. Design tokens are in `:root` at the top. Base styles that work everywhere come first; scroll-driven animations come later, inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: view())`.
 - `src/styles/life-map.css`: the life map dialog and its entry buttons.
-- `src/scripts/site.js`: page behaviour (smooth scroll, the figures book, songs, portraits, section rail).
+- `src/scripts/site.js`: page behaviour (smooth scroll, the figures gallery, songs, section rail).
 - `src/scripts/hero3d.js`: the 3D Zagros hero, built from real elevation data in `public/terrain/zagros.png`.
 - `src/scripts/life-map.js`: the interactive life map dialog.
-- `src/data/figures.js`: the figures in the book (the "Navdar" section).
+- `src/data/figures.js`: the figures in the "Navdar" gallery (a timeline rail of names and one featured figure).
 - `src/data/life-stories.js`: places, dates, certainty and sources for each life map.
 - `src/assets/photos/`: photos, served through Astro `<Picture>` as AVIF with WebP fallback.
 - `public/songs/`, `public/figures/`: empty slots for songs and portraits; see the README in each.
@@ -49,4 +49,4 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 
 - `[Your name]` and the missing photographer credits in the footer of `src/pages/index.astro`.
 - Songs: list them in `SONGS` in `src/scripts/site.js` and put the files in `public/songs/`.
-- Portraits: set `portrait` on a figure in `src/data/figures.js` and put the file in `public/figures/`.
+- Portraits: authentic likenesses only. Put the file in `public/figures/` and set `portrait`, `portraitAlt` and `portraitCredit` on the figure in `src/data/figures.js`.

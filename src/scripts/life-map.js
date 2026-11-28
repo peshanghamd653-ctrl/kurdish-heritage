@@ -1,5 +1,5 @@
 /* Life map: a figure's life told as places on a map, chapters in a panel and a year timeline.
- * Opened from the figures book (any [data-story] element). Content: src/data/life-stories.js.
+ * Opened from the figures gallery (any [data-story] element). Content: src/data/life-stories.js.
  * Leaflet is a separate chunk loaded the first time a map opens, so the page itself stays light. */
 import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
 
@@ -349,7 +349,7 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
     setTimeout(() => go(first), reduce ? 0 : 450); // a beat on the whole life, then into the first place
   };
 
-  // ---------- entry points: figure pages and index rows ([data-story]) ----------
+  // ---------- entry points: each figure's years line in the gallery ([data-story]) ----------
   document.querySelectorAll('[data-story]').forEach(card => {
     const s = STORIES[card.dataset.story];
     if (!s) return;

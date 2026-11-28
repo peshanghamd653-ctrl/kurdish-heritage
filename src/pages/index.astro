@@ -22,11 +22,10 @@ import traditionalDress from '../assets/photos/traditional-dress.webp';
 const moonBg = await getImage({ src: citadelNight, width: 640, format: 'webp' }); // blurred backdrop: small is enough
 const roman = (n: number) => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]
   .reduce((s, [v, r]) => { while (n >= (v as number)) { s += r; n -= v as number; } return s; }, '');
-// The book: a cover leaf, then one leaf per figure (its page in front, the next figure's calligraphy behind).
-const leaves = [
-  { front: 'cover', back: 0 },
-  ...FIGURES.map((_, i) => ({ front: i, back: i + 1 < FIGURES.length ? i + 1 : 'colophon' })),
-] as { front: 'cover' | number; back: 'colophon' | number }[];
+// A portrait must say what it shows and where it comes from (see src/data/figures.js).
+for (const f of FIGURES) {
+  if (f.portrait && !(f.portraitAlt && f.portraitCredit)) throw new Error(`${f.name}: a portrait needs portraitAlt and portraitCredit`);
+}
 ---
 <!doctype html>
 <html lang="en">
@@ -219,61 +218,47 @@ const leaves = [
     </div>
   </section>
 
-  <section class="figures" id="figures" aria-labelledby="figs-h">
-    <div class="book-stage">
-      <div class="figs-head">
-        <p class="eyebrow"><span class="n">IV</span> <span lang="ku">Navdar</span> <span lang="ckb" dir="rtl">ناودار</span></p>
-        <h2 id="figs-h">The people who <em>carried it</em></h2>
-        <p class="fig-count" aria-hidden="true"></p>
+  <section class="figures pad" id="figures" aria-labelledby="figs-h">
+    <div class="figs-head">
+      <p class="eyebrow"><span class="n">IV</span> <span lang="ku">Navdar</span> <span lang="ckb" dir="rtl">ناودار</span></p>
+      <h2 id="figs-h">The people who <em>carried it</em></h2>
+    </div>
+    <div class="gallery">
+      <div class="fig-rail" role="tablist" focusgroup="tablist nomemory" aria-label="Figures, in order of birth">
+        {FIGURES.map((f, i) => (
+          <button type="button" role="tab" id={`fig-tab-${i}`} aria-selected={i === 0 ? 'true' : 'false'} focusgroupstart={i === 0}>
+            <span class="r-yr">{f.years.split('–')[0]}</span>
+            <span class="r-name">{f.name}</span>
+          </button>
+        ))}
       </div>
-      <div class="book">
-        {leaves.map(({ front, back }) => (
-          <div class="leaf">
-            {front === 'cover' ? (
-              <div class="face front page cover">
-                <svg data-sun viewBox="-100 -100 200 200" aria-hidden="true"></svg>
-                <p class="cover-ku" lang="ckb" dir="rtl">ناودار</p>
-                <p class="cover-title">A book of <em>Kurdish lives</em></p>
-                <p class="cover-sub">Navdar · {FIGURES.length} figures</p>
+      <p class="fig-note">c. = approximately · two dates with a slash = the sources differ</p>
+      <div class="fig-stage">
+        {FIGURES.map((f, i) => (
+          <div class="fig-panel" role="tabpanel" aria-labelledby={`fig-tab-${i}`} hidden={i > 0 ? 'until-found' : undefined} tabindex={i === 0 && !f.story ? 0 : undefined}>
+            <article class="fig">
+              <figure class="likeness">
+                {f.portrait ? (
+                  <img src={f.portrait} alt={f.portraitAlt} loading="lazy" decoding="async" />
+                ) : (
+                  <div class="interp" aria-hidden="true">
+                    <svg class="spin" data-sun viewBox="-100 -100 200 200"></svg>
+                    <p lang="ckb" dir="rtl">{f.ku}</p>
+                  </div>
+                )}
+                <figcaption>{f.portrait ? `Archival portrait · ${f.portraitCredit}` : 'Artistic interpretation · the name in calligraphy, not a likeness'}</figcaption>
+              </figure>
+              <div class="about">
+                <p class="fig-no">{roman(i + 1)} <span>of {roman(FIGURES.length)}</span></p>
+                <p class="ku-name" lang="ckb" dir="rtl">{f.ku}</p>
+                <h3>{f.name}</h3>
+                <p class="yrs" data-story={f.story}>{f.years}</p>
+                <p class="role">{f.role}</p>
+                <p class="text">{f.text}</p>
               </div>
-            ) : (
-              <article class="face front page bio" data-story={FIGURES[front].story}>
-                <span class="band" aria-hidden="true"></span>
-                <p class="no">{roman(front + 1)}</p>
-                <p class="ku-name" lang="ckb" dir="rtl">{FIGURES[front].ku}</p>
-                <h3>{FIGURES[front].name}</h3>
-                <p class="yrs">{FIGURES[front].years}</p>
-                <p class="role">{FIGURES[front].role}</p>
-                <p class="text">{FIGURES[front].text}</p>
-              </article>
-            )}
-            {back === 'colophon' ? (
-              <div class="face back page colophon" aria-hidden="true">
-                <svg data-sun viewBox="-100 -100 200 200"></svg>
-                <p>More lives will be added to this book.</p>
-                <p class="lat">Kurdish Heritage</p>
-              </div>
-            ) : (
-              <div class="face back page calli" aria-hidden="true" data-portrait={FIGURES[back].portrait}>
-                <p class="no">{roman(back + 1)}</p>
-                <div class="shamsa">
-                  <svg data-sun viewBox="-100 -100 200 200"></svg>
-                  <p class={FIGURES[back].ku.length > 9 ? 'big long' : 'big'} lang="ckb" dir="rtl">{FIGURES[back].ku}</p>
-                </div>
-                <span class="orn"></span>
-                <p class="lat">{FIGURES[back].name}</p>
-              </div>
-            )}
+            </article>
           </div>
         ))}
-        <div class="page index">
-          <p class="ix-head"><span lang="ckb" dir="rtl">پێڕست</span> Index</p>
-          <ol>
-            {FIGURES.map((f, i) => (
-              <li data-story={f.story}><span class="ix-n">{roman(i + 1)}</span><b>{f.name}</b><span class="yrs">{f.years}</span></li>
-            ))}
-          </ol>
-        </div>
       </div>
     </div>
   </section>

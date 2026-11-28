@@ -1,18 +1,15 @@
 /* Life map. Built on the site's own tokens (--gold, --cream, --serif, --sans, --line, --muted, --ease). */
 @property --p { syntax: "<percentage>"; inherits: false; initial-value: 0%; } /* timeline progress, registered so it can animate */
 
-/* ---------- entry points: figure pages and index rows ---------- */
-[data-story] .yrs { display: flex; align-items: center; justify-content: space-between; gap: 8px; white-space: nowrap; }
+/* ---------- entry points: each figure's years line in the gallery ([data-story]) ---------- */
 .has-story { cursor: pointer; }
-.page.has-story:hover::before { border-color: var(--gold); }
-.index .has-story:hover b { color: var(--gold); }
 .fig-enter {
   display: inline-flex; align-items: center; gap: 6px; padding: .35em .8em; border: 1px solid #f2b63266; border-radius: 999px;
   background: #120e0ccc; color: var(--gold); font: 500 .64rem var(--sans); letter-spacing: .18em; text-transform: uppercase; cursor: pointer;
   transition: background-color .3s, color .3s;
 }
 .fig-enter svg { width: 14px; height: 14px; fill: currentColor; }
-.fig-enter:hover, .has-story:hover > .yrs .fig-enter { background: var(--gold); color: var(--bg); }
+.fig-enter:hover, .has-story:hover > .fig-enter { background: var(--gold); color: var(--bg); }
 
 /* ---------- the dialog ---------- */
 .lm {

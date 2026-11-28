@@ -45,25 +45,40 @@ import Lenis from 'lenis';
     ring.append(d);
   }
 
-  // Figures book: the leaves, the scroll length and the counter follow the number of pages.
-  const book = document.querySelector('.book'), bookSection = document.querySelector('.figures');
-  const bookLeaves = [...book.querySelectorAll('.leaf')];
-  bookSection.style.setProperty('--leaves', bookLeaves.length);
-  bookSection.style.setProperty('--total', book.querySelectorAll('.bio').length);
-  // Keyboard focus on a page that is turned away (or still closed) scrolls the book to that page.
-  const turnTo = progress => {
-    const top = bookSection.getBoundingClientRect().top + scrollY;
-    scrollTo({ top: top + progress * (bookSection.offsetHeight - innerHeight), behavior: 'instant' });
-  };
-  bookLeaves.forEach((leaf, k) => {
-    leaf.style.setProperty('--k', k);
-    leaf.addEventListener('focusin', () => {
-      if (getComputedStyle(leaf).animationName !== 'none') turnTo(.04 + (k + .05) * .92 / bookLeaves.length);
+  // Figures gallery: tabs, with selection following focus. The rail is a focusgroup where supported;
+  // elsewhere the same roving focus and arrow keys are done here.
+  const figRail = document.querySelector('.fig-rail'), figStage = document.querySelector('.fig-stage');
+  const figTabs = [...figRail.children], figPanels = [...figStage.children];
+  const nativeFocusgroup = Object.hasOwn(HTMLElement.prototype, 'focusGroup');
+  let figShown = 0;
+  const showFigure = (i, animate = true) => {
+    if (i === figShown || i < 0) return;
+    figShown = i;
+    const update = () => figTabs.forEach((tab, k) => {
+      const on = k === i, panel = figPanels[k];
+      tab.ariaSelected = on;
+      tab.toggleAttribute('focusgroupstart', on);
+      if (!nativeFocusgroup) tab.tabIndex = on ? 0 : -1;
+      panel.hidden = on ? false : 'until-found';
+      if (on && !panel.querySelector('button')) panel.tabIndex = 0; else panel.removeAttribute('tabindex');
     });
-  });
-  book.querySelector('.index').addEventListener('focusin', () => {
-    if (getComputedStyle(bookLeaves[0]).animationName !== 'none') turnTo(.98);
-  });
+    if (animate && !reduce && 'startViewTransition' in Element.prototype) figStage.startViewTransition(update).ready.catch(() => {});
+    else update();
+    figTabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+  };
+  figTabs.forEach((tab, k) => ['focus', 'click'].forEach(type => tab.addEventListener(type, () => showFigure(k))));
+  // Find-in-page opened another figure: follow it without animating.
+  figStage.addEventListener('beforematch', e => showFigure(figPanels.indexOf(e.target), false));
+  if (!nativeFocusgroup) {
+    figTabs.forEach((tab, k) => { tab.tabIndex = k === 0 ? 0 : -1; });
+    figRail.addEventListener('keydown', e => {
+      const k = figTabs.indexOf(document.activeElement), n = figTabs.length;
+      const to = { ArrowRight: k + 1, ArrowDown: k + 1, ArrowLeft: k - 1, ArrowUp: k - 1, Home: 0, End: n - 1 }[e.key];
+      if (k < 0 || to === undefined) return;
+      e.preventDefault();
+      figTabs[(to + n) % n].focus();
+    });
+  }
 
   // Section headings rise word by word (the hero and pinned scenes animate their own text).
   document.querySelectorAll('h2.reveal:not(.piroz), h3.reveal').forEach(h => {
@@ -202,13 +217,6 @@ import Lenis from 'lenis';
   }, { rootMargin: '-50% 0px -50% 0px' });
   [document.getElementById('top'), ...railLinks.map(a => document.querySelector(a.hash))].forEach(s => chapterIO.observe(s));
 
-  // Portraits: put a photo in public/figures/ and set `portrait: '/figures/name.webp'` on the figure in src/data/figures.js.
-  document.querySelectorAll('[data-portrait]').forEach(f => {
-    const img = new Image();
-    img.onload = () => { f.style.setProperty('--img', `url("${img.src}")`); f.classList.add('has-portrait'); };
-    img.src = f.dataset.portrait;
-  });
-
   // Smooth, weighted scrolling (skipped for reduced motion).
   if (!reduce) {
     const lenis = new Lenis({ lerp: .1 });
@@ -249,7 +257,7 @@ import Lenis from 'lenis';
   // Self-check: Sorani text is marked right-to-left, every sun has its 21 rays.
   console.assert([...document.querySelectorAll('[lang="ckb"]')].every(e => e.dir === 'rtl'), 'Sorani text missing dir="rtl"');
   console.assert(SONGS.every(s => s.title && s.artist && s.src), 'each song needs a title, artist and src');
-  console.assert(book.querySelectorAll('.bio').length === bookLeaves.length - 1, 'book: one leaf per figure plus the cover');
+  console.assert(figTabs.length === figPanels.length && figPanels.every(p => p.matches('[role="tabpanel"]')), 'gallery: one tab per figure panel');
   console.assert([...document.querySelectorAll('.flag')].every(f => f.children.length === +f.dataset.strips), 'flag strips missing');
   console.assert([...document.querySelectorAll('svg[data-sun]')].every(s => s.querySelectorAll('polygon').length === 21), 'Kurdish sun needs 21 rays');
 })();

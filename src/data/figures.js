@@ -1,5 +1,10 @@
-/* Figures in the manuscript book (Navdar), in order of birth.
- * story: key in life-stories.js to give the figure a life map. portrait: optional '/figures/name.webp' in public/. */
+/* Figures in the Navdar gallery, in order of birth.
+ * story: key in life-stories.js to give the figure a life map.
+ * Portraits: only an authentic, verifiable likeness (a photograph, or a portrait made in the person's lifetime).
+ *   portrait: '/figures/name.webp' in public/; portraitAlt: what the image shows;
+ *   portraitCredit: who made it and when, the archive or source, and the licence (shown under the image).
+ *   Without a portrait the gallery shows the name in calligraphy, labelled as an artistic interpretation.
+ *   Never use an invented, retouched or AI-generated face. */
 export const FIGURES = [
   {
     "story": "saladin",
