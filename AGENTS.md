@@ -24,7 +24,8 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 - `src/styles/site.css`: all page styles. Design tokens are in `:root` at the top. Base styles that work everywhere come first; scroll-driven animations come later, inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: view())`.
 - `src/styles/life-map.css`: the life map dialog and its entry buttons.
 - `src/scripts/site.js`: page behaviour (smooth scroll, the figures gallery, songs, section rail).
-- `src/scripts/hero3d.js`: the 3D Zagros hero, built from real elevation data in `public/terrain/zagros.png`.
+- `src/scripts/hero3d.js`: the 3D Zagros hero: camera flight, sunrise light, render loop. `zagros-terrain.js` draws the land, `zagros-sun.js` the sun, `zagros-detail.js` the flag and the lighting code they all share.
+- `public/terrain/zagros.webp`: the hero's real elevation (SRTM-based AWS Terrain Tiles), with lakes and rivers traced from it. Rebuild with `python3 tools/heightmap.py <tile cache dir> public/terrain/zagros.webp` (needs numpy and Pillow; downloads about 3 MB once).
 - `src/scripts/life-map.js`: the interactive life map dialog.
 - `src/data/figures.js`: the figures in the "Navdar" gallery (a timeline rail of names and one featured figure).
 - `src/data/life-stories.js`: places, dates, certainty and sources for each life map.

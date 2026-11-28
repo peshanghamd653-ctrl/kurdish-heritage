@@ -13,11 +13,15 @@ export const LIGHT_GLSL = /* glsl */ `
   uniform vec3 uFog;
   uniform vec3 uGlow;
   uniform float uFogDensity;
-  vec3 lightShadowed(vec3 base, vec3 n, float lit) {
-    vec3 ambient = mix(uGround, uSky, 0.5 + 0.5 * n.y);
+  // lit: 0 in a ridge's shadow, 1 in the sun; sky: how much of the sky the point sees (less in deep valleys)
+  // The ambient light is the sky's: from above, cool from the open sky opposite the low sun and warm from the glow
+  // around it, so slopes the sun does not reach still show their shape.
+  vec3 lightShadowed(vec3 base, vec3 n, float lit, float sky) {
+    vec3 away = normalize(vec3(-uSunDir.x, 0.4, -uSunDir.z)), toward = normalize(vec3(uSunDir.x, 0.4, uSunDir.z));
+    vec3 ambient = (mix(uGround, uSky, 0.5 + 0.5 * n.y) + uSky * 0.9 * max(dot(n, away), 0.0) + uGlow * 0.3 * max(dot(n, toward), 0.0)) * sky;
     return base * (ambient + uSunColor * max(dot(n, uSunDir), 0.0) * lit);
   }
-  vec3 light(vec3 base, vec3 n) { return lightShadowed(base, n, 1.0); }
+  vec3 light(vec3 base, vec3 n) { return lightShadowed(base, n, 1.0, 1.0); }
   // backlight: edges seen against the sun catch a warm rim, as ridges do at sunrise
   vec3 rim(vec3 n, vec3 world) {
     vec3 v = normalize(cameraPosition - world);
@@ -138,8 +142,8 @@ export function addDetail(scene, { uniforms, summit, faceFrom, reduce }) {
   // a cairn of stones around the foot of the pole
   const cairn = new THREE.InstancedMesh(rockGeo, material([0.6, 0.54, 0.5]), 9);
   for (let i = 0; i < 9; i++) {
-    const a = i / 9 * 6.28, r = 0.12 + (i % 3) * 0.05;
-    cairn.setMatrixAt(i, m.compose(p.set(Math.cos(a) * 0.22, 0.05 + (i % 3) * 0.06, Math.sin(a) * 0.22), q.setFromEuler(new THREE.Euler(a, a * 2, a * 3)), s.set(r, r * 0.6, r)));
+    const a = i / 9 * 6.28, r = 0.06 + (i % 3) * 0.025;
+    cairn.setMatrixAt(i, m.compose(p.set(Math.cos(a) * 0.13, 0.08 + (i % 3) * 0.035, Math.sin(a) * 0.13), q.setFromEuler(new THREE.Euler(a, a * 2, a * 3)), s.set(r, r * 0.6, r)));
   }
   flag.add(pole, finial, cloth, cairn);
   scene.add(flag);
