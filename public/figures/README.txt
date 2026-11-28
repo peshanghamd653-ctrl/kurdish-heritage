@@ -5,5 +5,7 @@ in the person's lifetime. No invented, retouched or AI-generated faces.
 2. On the figure in src/data/figures.js set:
      portrait: '/figures/qazi-muhammad.webp',
      portraitAlt: 'What the image shows',
-     portraitCredit: 'Photographer or archive, year, licence'
-The build stops if portraitAlt or portraitCredit is missing.
+     portraitCredit: 'Photographer or archive, year, licence',
+     portraitSource: 'https://… the page the image comes from'
+The build stops if portraitAlt, portraitCredit or portraitSource is missing.
+Only resize, convert or crop: never retouch or recolour a real portrait.

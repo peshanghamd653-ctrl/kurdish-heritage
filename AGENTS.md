@@ -49,4 +49,4 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 
 - `[Your name]` and the missing photographer credits in the footer of `src/pages/index.astro`.
 - Songs: list them in `SONGS` in `src/scripts/site.js` and put the files in `public/songs/`.
-- Portraits: authentic likenesses only. Put the file in `public/figures/` and set `portrait`, `portraitAlt` and `portraitCredit` on the figure in `src/data/figures.js`.
+- Portraits: authentic likenesses only. Put the file in `public/figures/` and set `portrait`, `portraitAlt`, `portraitCredit` and `portraitSource` on the figure in `src/data/figures.js`.

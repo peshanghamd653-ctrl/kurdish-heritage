@@ -378,6 +378,7 @@ footer b { display: block; margin-bottom: 6px; color: var(--cream); font-weight:
   border-bottom: 3px solid; border-image: linear-gradient(90deg, var(--red) 33.3%, var(--cream) 0 66.6%, var(--green) 0) 1;
   background: #15100d;
 }
+.likeness img { object-position: 50% 20%; } /* portraits are taller than the frame: keep the face */
 .interp {
   position: relative; display: grid; place-content: center; overflow: clip; container-type: inline-size;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .85 0 0 0 0 .6 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E"),
@@ -388,6 +389,8 @@ footer b { display: block; margin-bottom: 6px; color: var(--cream); font-weight:
 .interp::before { content: ""; z-index: 1; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 38%, #241a13, #120d0a); border: 2px solid var(--gold); box-shadow: 0 0 0 6px #120d0a, 0 0 0 7px #f2b63280; }
 .interp p { position: relative; z-index: 1; max-width: 40cqi; margin: auto; font: 700 7cqi/1.45 var(--serif); color: #f6cf73; text-align: center; text-wrap: balance; }
 .likeness figcaption { display: flex; gap: 10px; align-items: center; margin-top: 24px; font: 500 .68rem/1.5 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.likeness figcaption a { color: inherit; text-decoration: underline; text-decoration-color: #f2b63266; text-underline-offset: 3px; }
+.likeness figcaption a:hover { color: var(--cream); }
 .likeness figcaption::before { content: ""; flex: none; width: 18px; height: 1px; background: var(--gold); }
 
 /* the person */

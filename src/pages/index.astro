@@ -24,7 +24,7 @@ const roman = (n: number) => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'
   .reduce((s, [v, r]) => { while (n >= (v as number)) { s += r; n -= v as number; } return s; }, '');
 // A portrait must say what it shows and where it comes from (see src/data/figures.js).
 for (const f of FIGURES) {
-  if (f.portrait && !(f.portraitAlt && f.portraitCredit)) throw new Error(`${f.name}: a portrait needs portraitAlt and portraitCredit`);
+  if (f.portrait && !(f.portraitAlt && f.portraitCredit && f.portraitSource)) throw new Error(`${f.name}: a portrait needs portraitAlt, portraitCredit and portraitSource`);
 }
 ---
 <!doctype html>
@@ -246,7 +246,7 @@ for (const f of FIGURES) {
                     <p lang="ckb" dir="rtl">{f.ku}</p>
                   </div>
                 )}
-                <figcaption>{f.portrait ? `Archival portrait · ${f.portraitCredit}` : 'Artistic interpretation · the name in calligraphy, not a likeness'}</figcaption>
+                <figcaption>{f.portrait ? <span>Photograph · <a href={f.portraitSource}>{f.portraitCredit}</a></span> : 'Artistic interpretation · the name in calligraphy, not a likeness'}</figcaption>
               </figure>
               <div class="about">
                 <p class="fig-no">{roman(i + 1)} <span>of {roman(FIGURES.length)}</span></p>
