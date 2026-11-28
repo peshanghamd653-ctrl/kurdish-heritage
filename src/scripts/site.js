@@ -67,6 +67,9 @@ import Lenis from 'lenis';
     figTabs[i].scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
   };
   figTabs.forEach((tab, k) => ['focus', 'click'].forEach(type => tab.addEventListener(type, () => showFigure(k))));
+  const figStep = d => showFigure((figShown + d + figTabs.length) % figTabs.length);
+  document.querySelector('.fig-prev').addEventListener('click', () => figStep(-1));
+  document.querySelector('.fig-next').addEventListener('click', () => figStep(1));
   // Find-in-page opened another figure: follow it without animating.
   figStage.addEventListener('beforematch', e => showFigure(figPanels.indexOf(e.target), false));
   if (!nativeFocusgroup) {

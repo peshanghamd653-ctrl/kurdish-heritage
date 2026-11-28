@@ -28,7 +28,8 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 - `src/data/figures.js`: the figures in the "Navdar" gallery (a timeline rail of names and one featured figure).
 - `src/data/life-stories.js`: places, dates, certainty and sources for each life map.
 - `src/assets/photos/`: photos, served through Astro `<Picture>` as AVIF with WebP fallback.
-- `public/songs/`, `public/figures/`: empty slots for songs and portraits; see the README in each.
+- `public/songs/`: empty slot for songs; see its README.
+- `src/assets/figures/`: figure portraits (sized by Astro at build); see its README.
 
 ## Rules
 
@@ -49,4 +50,4 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 
 - `[Your name]` and the missing photographer credits in the footer of `src/pages/index.astro`.
 - Songs: list them in `SONGS` in `src/scripts/site.js` and put the files in `public/songs/`.
-- Portraits: authentic likenesses; where none exists, a later painting or statue marked `portraitKind: 'interpretation'` (labelled on screen). Never AI-generated faces. Put the file in `public/figures/` and set `portrait`, `portraitAlt`, `portraitCredit` and `portraitSource` on the figure in `src/data/figures.js`.
+- Portraits: authentic likenesses; where none exists, a later painting or statue marked `portraitKind: 'interpretation'` (labelled on screen). Never AI-generated faces. Put the file in `src/assets/figures/` and set `portrait`, `portraitAlt`, `portraitCredit` and `portraitSource` on the figure in `src/data/figures.js`.

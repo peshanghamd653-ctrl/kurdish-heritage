@@ -331,21 +331,40 @@ footer b { display: block; margin-bottom: 6px; color: var(--cream); font-weight:
 .figures h2 { font-size: clamp(2.2rem, 4.6vw, 4.4rem); }
 .gallery { margin-top: clamp(32px, 6vh, 64px); }
 
-/* the rail: one tab per figure on a gold line; the selected one is filled and underlined, not only recoloured */
-.fig-rail { display: flex; padding-inline: 4px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: inline proximity; scroll-padding-inline: 3rem; }
+/* the rail: a face per figure on the timeline. Big targets, readable names; the selected one gets a gold ring,
+   a tinted tile and an underline, so it never depends on colour alone */
+.fig-hint { margin-bottom: 14px; font: 600 .74rem var(--sans); letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.fig-rail { --face: 72px; display: flex; overflow-x: auto; scrollbar-width: none; scroll-snap-type: inline proximity; scroll-padding-inline: 3rem; }
 .fig-rail [role="tab"] {
-  position: relative; flex: 1 0 112px; display: grid; align-content: start; gap: 4px; padding: 26px 16px 16px 0;
-  border: 0; background: linear-gradient(#f2b6324d, #f2b6324d) 0 7px / 100% 1px no-repeat; color: var(--muted);
-  font: inherit; text-align: left; cursor: pointer; scroll-snap-align: start; transition: color .3s;
+  position: relative; flex: 1 0 104px; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 10px 6px 16px;
+  border: 0; border-radius: 14px; background: transparent; color: var(--cream); font: inherit; text-align: center; cursor: pointer;
+  scroll-snap-align: start; transition: background-color .3s;
 }
-.fig-rail [role="tab"]::before { content: ""; position: absolute; left: 0; top: 2px; width: 11px; height: 11px; border: 1px solid var(--gold); border-radius: 50%; background: var(--bg); transition: background-color .3s, scale .3s; }
-.fig-rail [role="tab"]:hover, .fig-rail [aria-selected="true"] { color: var(--cream); }
-.fig-rail [aria-selected="true"]::before { background: var(--gold); scale: 1.35; }
-.fig-rail [aria-selected="true"]::after { content: ""; position: absolute; inset: 6px 16px auto 0; border-top: 3px solid var(--gold); }
+.fig-rail [role="tab"]::before { content: ""; position: absolute; left: 0; right: 0; top: calc(10px + var(--face) / 2); height: 1px; background: #f2b6324d; }
+.r-face {
+  position: relative; box-sizing: border-box; width: var(--face); height: var(--face); border: 2px solid #f2b63259; border-radius: 50%;
+  object-fit: cover; object-position: 50% 18%; background: radial-gradient(circle, var(--gold) 30%, #2a1f17 32%);
+  transition: border-color .3s, box-shadow .3s, scale .3s;
+}
+.r-name { font: 600 1rem/1.2 var(--serif); }
+.r-yr { font: 600 .68rem var(--sans); letter-spacing: .12em; color: var(--gold); }
+.fig-rail [role="tab"]:hover { background: #ffffff0d; }
+.fig-rail [role="tab"]:hover .r-face { border-color: var(--gold); }
+.fig-rail [aria-selected="true"] { background: #f2b6321f; }
+.fig-rail [aria-selected="true"] .r-face { border: 3px solid var(--gold); box-shadow: 0 0 0 5px #f2b6322e; scale: 1.08; }
+.fig-rail [aria-selected="true"] .r-name { color: var(--gold); }
+.fig-rail [aria-selected="true"]::after { content: ""; position: absolute; inset: auto 24% 0; border-bottom: 3px solid var(--gold); }
 .fig-rail [role="tab"]:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
-.r-yr { font: 600 .66rem var(--sans); letter-spacing: .14em; color: var(--gold); }
-.r-name { font: 500 .98rem/1.25 var(--serif); }
-.fig-note { margin-top: 10px; font-size: .74rem; color: var(--muted); }
+.fig-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-top: 14px; }
+.fig-note { font-size: .74rem; color: var(--muted); }
+.fig-steps { display: flex; gap: 10px; }
+.fig-steps button {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; border: 1px solid #f2b63266; border-radius: 999px;
+  background: transparent; color: var(--cream); font: 600 .76rem var(--sans); letter-spacing: .14em; text-transform: uppercase; cursor: pointer;
+  transition: background-color .3s, color .3s;
+}
+.fig-steps button:hover { background: var(--gold); color: var(--bg); }
+.fig-steps button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 /* when the rail scrolls (phones), its edges fade where more names wait */
 @property --fade-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
 @property --fade-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
@@ -373,8 +392,8 @@ footer b { display: block; margin-bottom: 6px; color: var(--cream); font-weight:
 
 /* the likeness: a gold hairline frame with a thin flag-colour sill */
 .likeness { position: relative; margin: 0; max-width: min(420px, (100svh - 300px) * .8); }
-.likeness > :first-child {
-  display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; outline: 1px solid #f2b63259; outline-offset: 10px;
+.likeness img, .likeness .interp {
+  display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; /* height: auto beats the height attribute Astro writes */ object-fit: cover; outline: 1px solid #f2b63259; outline-offset: 10px;
   border-bottom: 3px solid; border-image: linear-gradient(90deg, var(--red) 33.3%, var(--cream) 0 66.6%, var(--green) 0) 1;
   background: #15100d;
 }
@@ -418,7 +437,8 @@ footer b { display: block; margin-bottom: 6px; color: var(--cream); font-weight:
   .figures h2 { font-size: 2rem; }
   .fig { grid-template-columns: 1fr; gap: 36px; }
   .likeness { width: min(80%, 340px); }
-  .fig-rail [role="tab"] { flex-basis: 104px; }
+  .fig-rail { --face: 60px; }
+  .fig-rail [role="tab"] { flex-basis: 92px; }
 }
 
 /* newroz fire glow, grown by scrolling */

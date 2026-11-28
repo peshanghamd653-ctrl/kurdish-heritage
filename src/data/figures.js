@@ -1,7 +1,7 @@
 /* Figures in the Navdar gallery, in order of birth.
  * story: key in life-stories.js to give the figure a life map.
  * Portraits: only an authentic, verifiable likeness (a photograph, or a portrait made in the person's lifetime).
- *   portrait: '/figures/name.webp' in public/; portraitAlt: what the image shows;
+ *   portrait: 'name.webp' in src/assets/figures/ (sized and converted at build); portraitAlt: what the image shows;
  *   portraitCredit: who made it and when, and the licence (shown under the image);
  *   portraitSource: the page the image comes from (the credit links to it).
  *   portraitKind: 'interpretation' when no likeness from the person's lifetime exists and the image is a later artwork
@@ -13,11 +13,11 @@ export const FIGURES = [
     "story": "saladin",
     "ku": "سەلاحەدین",
     "name": "Saladin",
-    "portrait": "/figures/saladin.webp",
+    "portrait": "saladin.webp",
     "portraitKind": "interpretation",
-    "portraitAlt": "Sixteenth-century painting of Saladin: a bearded man in a large blue-grey turban, inscribed SALADINUS.",
-    "portraitCredit": "Painting by Cristofano dell'Altissimo, before 1568 · public domain",
-    "portraitSource": "https://commons.wikimedia.org/wiki/File:Cristofano_dell'Altissimo_Saladin,_Sultan_von_Aegypten.jpg",
+    "portraitAlt": "Engraving of Saladin on horseback, raising his sword, with fallen crusaders at his horse's feet.",
+    "portraitCredit": "Engraving by Gustave Doré, 19th century, cropped · public domain",
+    "portraitSource": "https://commons.wikimedia.org/wiki/File:Saladin_the_Victorious.jpg",
     "years": "c. 1137–1193",
     "role": "Sultan of Egypt and Syria",
     "text": "Born in Tikrit into a family of Kurdish origin, he founded the Ayyubid dynasty, ended the Fatimid Caliphate and recaptured Jerusalem in 1187."
@@ -26,7 +26,7 @@ export const FIGURES = [
     "story": "khani",
     "ku": "ئەحمەدی خانی",
     "name": "Ehmedê Xanî",
-    "portrait": "/figures/khani.webp",
+    "portrait": "khani.webp",
     "portraitKind": "interpretation",
     "portraitAlt": "Bust of Ehmedê Xanî in a turban and Kurdish jacket, on a plinth inscribed with his name.",
     "portraitCredit": "Statue in Silêmanî; photo Diyar Muhammed, 2015, cropped · CC BY-SA 4.0",
@@ -39,7 +39,7 @@ export const FIGURES = [
     "story": "nali",
     "ku": "نالی",
     "name": "Nalî",
-    "portrait": "/figures/nali.webp",
+    "portrait": "nali.webp",
     "portraitKind": "interpretation",
     "portraitAlt": "Bust of Nalî in a turban and Kurdish jacket, on a plinth inscribed with his name.",
     "portraitCredit": "Statue in Silêmanî; photo Diyar Muhammed, 2015, cropped · CC BY-SA 4.0",
@@ -52,7 +52,7 @@ export const FIGURES = [
     "story": "mastura",
     "ku": "مەستوورە ئەردەڵان",
     "name": "Mestûre Erdelan",
-    "portrait": "/figures/mastura-ardalan.webp",
+    "portrait": "mastura-ardalan.webp",
     "portraitKind": "interpretation",
     "portraitAlt": "Green statue of Mestûre Erdelan in a tasselled headdress and beads, looking down.",
     "portraitCredit": "Statue in Hewlêr; photo Jamal Ahmadi Ayin, 2006 · CC BY-SA 4.0",
@@ -65,7 +65,7 @@ export const FIGURES = [
     "story": "haji-qadir",
     "ku": "حاجی قادری کۆیی",
     "name": "Hacî Qadirê Koyî",
-    "portrait": "/figures/haji-qadir-koyi.webp",
+    "portrait": "haji-qadir-koyi.webp",
     "portraitKind": "interpretation",
     "portraitAlt": "Bust of Hacî Qadirê Koyî in a turban and long coat, on a plinth inscribed with his name.",
     "portraitCredit": "Statue; photo Min.neel, 2016, cropped · CC BY-SA 4.0",
@@ -78,7 +78,7 @@ export const FIGURES = [
     "story": "mahwi",
     "ku": "مەحوی",
     "name": "Mehwî",
-    "portrait": "/figures/mahwi.webp",
+    "portrait": "mahwi.webp",
     "portraitKind": "interpretation",
     "portraitAlt": "Bust of Mehwî in a turban, on a plinth inscribed with his name.",
     "portraitCredit": "Statue in Silêmanî; photo Diyar Muhammed, 2015 · CC BY-SA 4.0",
@@ -90,7 +90,7 @@ export const FIGURES = [
   {
     "ku": "شێخ مەحمودی حەفید",
     "name": "Şêx Mehmûdê Hefîd",
-    "portrait": "/figures/sheikh-mahmud.webp",
+    "portrait": "sheikh-mahmud.webp",
     "portraitAlt": "Şêx Mehmûd standing in a dark buttoned jacket, a wide striped sash and a checked turban.",
     "portraitCredit": "Photographer unknown, 1919 · public domain",
     "portraitSource": "https://commons.wikimedia.org/wiki/File:%C5%9Eeyh_Mahmut_Berzenci.jpg",
@@ -102,7 +102,7 @@ export const FIGURES = [
     "story": "qazi",
     "ku": "قازی محەمەد",
     "name": "Qazî Mihemed",
-    "portrait": "/figures/qazi-muhammad.webp",
+    "portrait": "qazi-muhammad.webp",
     "portraitAlt": "Qazî Mihemed seated in Kurdish clothes and a striped turban, in a hand-tinted studio photograph.",
     "portraitCredit": "Photographer unknown, 1940s · public domain",
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Qazi_Muhammed_wearing_Kurdish_clothes.jpg",
@@ -113,7 +113,7 @@ export const FIGURES = [
   {
     "ku": "مستەفا بارزانی",
     "name": "Mistefa Barzanî",
-    "portrait": "/figures/mustafa-barzani.webp",
+    "portrait": "mustafa-barzani.webp",
     "portraitAlt": "Mistefa Barzanî seated in a military uniform with shoulder boards and tall boots.",
     "portraitCredit": "Unnamed photographer in Mahabad, 1946 · public domain",
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Mustafa_Barzani.jpg",
@@ -125,7 +125,7 @@ export const FIGURES = [
     "story": "goran",
     "ku": "گۆران",
     "name": "Goran",
-    "portrait": "/figures/goran.webp",
+    "portrait": "goran.webp",
     "portraitAlt": "Goran in a suit and patterned tie, looking at the camera.",
     "portraitCredit": "Photographer and date unknown, from Marif Xeznedar's History of Kurdish Literature · public domain",
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Abdullah_Goran.jpg",
@@ -136,7 +136,7 @@ export const FIGURES = [
   {
     "ku": "شێرکۆ بێکەس",
     "name": "Şêrko Bêkes",
-    "portrait": "/figures/sherko-bekes.webp",
+    "portrait": "sherko-bekes.webp",
     "portraitAlt": "Şêrko Bêkes in a light jacket and dark shirt, at an event.",
     "portraitCredit": "Pirehelokan, 2012, cropped · CC BY-SA 4.0",
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Xaliqi_and_Sherko.jpg",

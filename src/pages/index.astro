@@ -22,11 +22,16 @@ import traditionalDress from '../assets/photos/traditional-dress.webp';
 const moonBg = await getImage({ src: citadelNight, width: 640, format: 'webp' }); // blurred backdrop: small is enough
 const roman = (n: number) => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]
   .reduce((s, [v, r]) => { while (n >= (v as number)) { s += r; n -= v as number; } return s; }, '');
-// A portrait must say what it shows and where it comes from (see src/data/figures.js).
+// Figure portraits live in src/assets/figures/ so Astro can size them: a large one for the stage, a small face for the rail.
+const portraitFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/figures/*.{webp,jpg,jpeg,png}', { eager: true });
+const portraitOf = (f: { portrait?: string }) => f.portrait && portraitFiles[`../assets/figures/${f.portrait}`]?.default;
+// A portrait must exist, and say what it shows and where it comes from (see src/data/figures.js).
 for (const f of FIGURES) {
+  if (f.portrait && !portraitOf(f)) throw new Error(`${f.name}: no file src/assets/figures/${f.portrait}`);
   if (f.portrait && !(f.portraitAlt && f.portraitCredit && f.portraitSource)) throw new Error(`${f.name}: a portrait needs portraitAlt, portraitCredit and portraitSource`);
   if (f.portraitKind && f.portraitKind !== 'interpretation') throw new Error(`${f.name}: portraitKind can only be 'interpretation'`);
 }
+const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src: portraitOf(f), width: 160, format: 'webp' }) : null));
 ---
 <!doctype html>
 <html lang="en">
@@ -225,22 +230,30 @@ for (const f of FIGURES) {
       <h2 id="figs-h">The people who <em>carried it</em></h2>
     </div>
     <div class="gallery">
-      <div class="fig-rail" role="tablist" focusgroup="tablist nomemory" aria-label="Figures, in order of birth">
+      <p class="fig-hint" id="fig-hint">Choose a person</p>
+      <div class="fig-rail" role="tablist" focusgroup="tablist nomemory" aria-labelledby="fig-hint">
         {FIGURES.map((f, i) => (
           <button type="button" role="tab" id={`fig-tab-${i}`} aria-selected={i === 0 ? 'true' : 'false'} focusgroupstart={i === 0}>
-            <span class="r-yr">{f.years.split('–')[0]}</span>
+            {faces[i] ? <img class="r-face" src={faces[i].src} {...faces[i].attributes} alt="" loading="lazy" /> : <span class="r-face" aria-hidden="true"></span>}
             <span class="r-name">{f.name}</span>
+            <span class="r-yr">{f.years.split('–')[0]}</span>
           </button>
         ))}
       </div>
-      <p class="fig-note">c. = approximately · two dates with a slash = the sources differ</p>
+      <div class="fig-bar">
+        <p class="fig-note">c. = approximately · two dates with a slash = the sources differ</p>
+        <div class="fig-steps">
+          <button type="button" class="fig-prev" aria-label="Previous person"><span aria-hidden="true">←</span> Previous</button>
+          <button type="button" class="fig-next" aria-label="Next person">Next <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
       <div class="fig-stage">
         {FIGURES.map((f, i) => (
           <div class="fig-panel" role="tabpanel" aria-labelledby={`fig-tab-${i}`} hidden={i > 0 ? 'until-found' : undefined} tabindex={i === 0 && !f.story ? 0 : undefined}>
             <article class="fig">
               <figure class="likeness">
                 {f.portrait ? (
-                  <img src={f.portrait} alt={f.portraitAlt} loading="lazy" decoding="async" />
+                  <Picture src={portraitOf(f)} alt={f.portraitAlt} formats={['avif']} fallbackFormat="webp" widths={[420, 840]} sizes="(max-width: 760px) 80vw, 420px" loading="lazy" decoding="async" />
                 ) : (
                   <div class="interp" aria-hidden="true">
                     <svg class="spin" data-sun viewBox="-100 -100 200 200"></svg>
