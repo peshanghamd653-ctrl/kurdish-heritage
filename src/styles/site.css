@@ -100,9 +100,6 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 .terrain { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .has-3d .range { display: none; }
 .has-3d .sun-wrap { display: none; } /* the sun is in the 3D scene (zagros-sun.js), lighting the land from where it is seen */
-@media (max-width: 700px) {
-  .has-3d .sun-wrap { top: 44%; } /* above the 3D horizon */
-}
 
 /* I. land */
 .land { display: grid; gap: clamp(56px, 10vh, 120px); }
@@ -219,9 +216,7 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 .dishes p { color: var(--muted); font-size: .95rem; }
 
 /* VIII. memory */
-.memory { background: #080706; text-align: center; display: grid; justify-items: center; }
 .memory .eyebrow { justify-content: center; }
-.candle { display: grid; justify-items: center; margin-bottom: 40px; }
 .flame { width: 16px; height: 34px; border-radius: 50% 50% 45% 45% / 65% 65% 35% 35%; background: radial-gradient(circle at 50% 75%, #fff8dc, #ffc15a 35%, #ff6a1f 65%, #ff6a1f00 72%); box-shadow: 0 0 80px 24px #ff8a3d26; transform-origin: 50% 100%; }
 .candle i { width: 12px; height: 56px; margin-top: 2px; border-radius: 2px; background: linear-gradient(#efe6d6, #9c907c); }
 .dates { list-style: none; padding: 0; display: grid; gap: 28px; margin: 40px 0; }
@@ -283,12 +278,12 @@ footer b { display: block; margin-bottom: 6px; color: var(--cream); font-weight:
 .table .split { align-items: center; }
 
 /* memory: a beam of pale light and a pale sun, after the user's reference artwork */
-.memory { isolation: isolate; overflow: clip; background: radial-gradient(60% 50% at 50% 0%, #0d1a33, #080706 70%); }
+.memory { text-align: center; display: grid; justify-items: center; isolation: isolate; overflow: clip; background: radial-gradient(60% 50% at 50% 0%, #0d1a33, #080706 70%); }
 .memory::before {
   content: ""; position: absolute; z-index: -1; left: 50%; top: 0; width: min(90vw, 900px); height: 80%; translate: -50% 0; pointer-events: none;
   background: conic-gradient(from 180deg at 50% 0%, transparent 165deg, #a9c8ff1f 174deg, #d7e6ff38 180deg, #a9c8ff1f 186deg, transparent 195deg);
 }
-.candle { position: relative; }
+.candle { position: relative; display: grid; justify-items: center; margin-bottom: 40px; }
 .memory svg[data-sun] { position: absolute; z-index: -1; left: 50%; top: 17px; width: min(70vw, 420px); translate: -50% -50%; fill: #dce9ff; opacity: .3; filter: drop-shadow(0 0 40px #a9c8ff); }
 
 /* the Kurdish flag: cloth made of thin vertical strips, each showing its slice of the flag */

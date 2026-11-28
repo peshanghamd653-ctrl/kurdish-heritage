@@ -6,6 +6,7 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 ## Run
 
 - `npm ci` once, then `npm run dev` and open http://localhost:4321
+- To test on a phone on the same network: `npm run dev -- --host`, then open the Network address it prints.
 - `npm run build` writes the static site to `dist/`. It must build with no errors before you finish a change.
 
 ## Stack

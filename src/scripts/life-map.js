@@ -48,7 +48,6 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
         <p class="lm-place"></p>
         <p class="lm-text"></p>
         <p class="lm-context"></p>
-        <figure class="lm-media" hidden><img alt=""><figcaption></figcaption></figure>
         <p class="lm-cert"></p>
       </article>
       <div class="lm-steps">
@@ -101,7 +100,7 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
     L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
       subdomains: 'abc', maxZoom: 17,
       attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
-    }).addTo(map);
+    }).on('tileerror', () => { $('.lm-offline').hidden = false; }).addTo(map);
   };
 
   // How much of the map the panel and timeline cover, so the active place lands in the open part.
@@ -214,13 +213,6 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
     if (p?.approx) place.append(el('span', { className: 'lm-approx', textContent: ' · approximate location' }));
     $('.lm-text').textContent = c.text;
     $('.lm-context').textContent = c.context || '';
-
-    const media = $('.lm-media');
-    media.hidden = !c.media;
-    if (c.media) {
-      Object.assign(media.querySelector('img'), { src: c.media.src, alt: c.media.alt || '' });
-      media.querySelector('figcaption').textContent = [c.media.caption, c.media.credit].filter(Boolean).join(' · ');
-    }
 
     const cert = $('.lm-cert');
     cert.dataset.c = c.certainty;
@@ -359,20 +351,5 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
     (card.querySelector('.yrs') || card).append(btn);
     card.classList.add('has-story');
     card.addEventListener('click', () => open(card.dataset.story, card));
-  });
-
-  window.LifeMap = { open };
-
-  // Self-check of the content: places exist, uncertainty is explained, chapters run in date order.
-  Object.entries(STORIES).forEach(([id, s]) => {
-    console.assert(s.sources?.length, `${id}: needs sources`);
-    let last = -Infinity;
-    s.chapters.forEach((c, i) => {
-      console.assert(!c.place || s.places[c.place], `${id} chapter ${i}: unknown place "${c.place}"`);
-      console.assert(CERTAINTY[c.certainty], `${id} chapter ${i}: certainty must be documented, approximate or disputed`);
-      console.assert(c.certainty === 'documented' || c.note, `${id} chapter ${i}: explain the uncertainty in a note`);
-      console.assert(s.sources[c.src ?? 0], `${id} chapter ${i}: unknown source index`);
-      if (typeof c.year === 'number') { console.assert(c.year >= last, `${id} chapter ${i}: out of date order`); last = c.year; }
-    });
   });
 })();

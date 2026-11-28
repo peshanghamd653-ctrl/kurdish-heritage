@@ -9,6 +9,7 @@ import '../styles/site.css';
 import '../styles/life-map.css';
 import { Picture, getImage } from 'astro:assets';
 import { FIGURES } from '../data/figures.js';
+import { LIFE_STORIES } from '../data/life-stories.js';
 import bazaarBeadwork from '../assets/photos/bazaar-beadwork.webp';
 import bazaarHall from '../assets/photos/bazaar-hall.webp';
 import bazaarKilims from '../assets/photos/bazaar-kilims.webp';
@@ -30,6 +31,20 @@ for (const f of FIGURES) {
   if (f.portrait && !portraitOf(f)) throw new Error(`${f.name}: no file src/assets/figures/${f.portrait}`);
   if (f.portrait && !(f.portraitAlt && f.portraitCredit && f.portraitSource)) throw new Error(`${f.name}: a portrait needs portraitAlt, portraitCredit and portraitSource`);
   if (f.portraitKind && f.portraitKind !== 'interpretation') throw new Error(`${f.name}: portraitKind can only be 'interpretation'`);
+  if (f.story && !LIFE_STORIES[f.story]) throw new Error(`${f.name}: no life story "${f.story}" in src/data/life-stories.js`);
+}
+// Every life map must hold together, or the build stops: known places and sources, uncertainty explained, dates in order.
+for (const [id, s] of Object.entries(LIFE_STORIES)) {
+  if (!s.sources?.length || !s.chapters?.length) throw new Error(`${id}: a life story needs sources and chapters`);
+  let last = -Infinity;
+  s.chapters.forEach((c: any, i) => {
+    const fail = (why: string) => { throw new Error(`life story ${id}, chapter ${i}: ${why}`); };
+    if (c.place && !s.places[c.place]) fail(`unknown place "${c.place}"`);
+    if (!['documented', 'approximate', 'disputed'].includes(c.certainty)) fail('certainty must be documented, approximate or disputed');
+    if (c.certainty !== 'documented' && !c.note) fail('explain the uncertainty in a note');
+    if (!s.sources[c.src ?? 0]) fail('unknown source index');
+    if (typeof c.year === 'number') { if (c.year < last) fail('out of date order'); last = c.year; }
+  });
 }
 // II. Through time, as an excavation: the newest layer on top, each one down older. Texts as before, years ago from the build year.
 const NOW = new Date().getFullYear();
@@ -462,7 +477,7 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
 </main>
 
 <footer>
-  <div><b>Kurdish Heritage</b>A university project by [Your name]. Designed and built with AI assistance. Every illustration on this page is drawn in code. The 3D mountains use real elevation data from the AWS Terrain Tiles dataset (SRTM and others).</div>
+  <div><b>Kurdish Heritage</b>A university project by [Your name]. Designed and built with AI assistance. The 3D mountains use real elevation data from the AWS Terrain Tiles dataset (SRTM and others).</div>
   <div><b>Further reading</b>UNESCO World Heritage Centre · Encyclopaedia Britannica · Encyclopædia Iranica · Kurdish Heritage Institute, Silêmanî</div>
   <div><b>Photographs</b>Traditional dress: ANEI Photography · “Kurdî” artwork: twanbaaa · Citadel at night, bazaar, govend and tea photographs: [add photographer credits]</div>
 </footer>

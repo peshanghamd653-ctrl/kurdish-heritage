@@ -34,7 +34,6 @@ export const LIGHT_GLSL = /* glsl */ `
 const propVertex = /* glsl */ `
   varying vec3 vWorld;
   varying vec3 vNormal;
-  varying vec3 vTint;
   void main() {
     mat4 m = modelMatrix;
     #ifdef USE_INSTANCING
@@ -43,11 +42,6 @@ const propVertex = /* glsl */ `
     vec4 world = m * vec4(position, 1.0);
     vWorld = world.xyz;
     vNormal = normalize(mat3(m) * normal);
-    #ifdef USE_INSTANCING_COLOR
-      vTint = instanceColor;
-    #else
-      vTint = vec3(1.0);
-    #endif
     gl_Position = projectionMatrix * viewMatrix * world;
   }`;
 
@@ -56,10 +50,9 @@ const propFragment = /* glsl */ `
   uniform vec3 uColor;
   varying vec3 vWorld;
   varying vec3 vNormal;
-  varying vec3 vTint;
   void main() {
     vec3 n = normalize(vNormal);
-    gl_FragColor = vec4(haze(light(uColor * vTint, n) + rim(n, vWorld), vWorld), 1.0);
+    gl_FragColor = vec4(haze(light(uColor, n) + rim(n, vWorld), vWorld), 1.0);
   }`;
 
 // The flag: cloth hanging from the top of the pole (x = 0) and flying out along +x, rippling in the wind.
@@ -127,8 +120,7 @@ export function addDetail(scene, { uniforms, summit, faceFrom, reduce }) {
   const material = color => new THREE.ShaderMaterial({ uniforms: { ...uniforms, uColor: { value: new THREE.Color(...color) } }, vertexShader: propVertex, fragmentShader: propFragment });
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
 
-  const rockGeo = new THREE.DodecahedronGeometry(1, 0).toNonIndexed();
-  rockGeo.computeVertexNormals();
+  const rockGeo = new THREE.DodecahedronGeometry(1, 0); // already flat-shaded: no shared vertices
 
   // the flag on the highest peak, turned so it flies across the view from where the camera comes to rest
   const W = 3.0, H = W * 2 / 3, POLE = 4.8; // the flag's proportions are 2:3

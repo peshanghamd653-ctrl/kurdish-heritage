@@ -1,7 +1,7 @@
 /* 3D Zagros hero: real elevation of the mountains around Silêmanî, Helebce, Hewraman and Helgurd
  * (AWS Terrain Tiles, SRTM-based; built by the heightmap script into public/terrain/zagros.png),
- * lit by the same sunrise the page's sky shows while you scroll, with oak woods, rocks and the Kurdish flag on the
- * highest peak (zagros-detail.js), all lit by the same shader code. Loaded only where WebGL 2 works;
+ * lit by the same sunrise the page's sky shows while you scroll, with oak woods and limestone painted into the surface
+ * and the Kurdish flag on the highest peak (zagros-detail.js), all lit by the same shader code. Loaded only where WebGL 2 works;
  * the drawn SVG mountains stay as the fallback everywhere else. */
 import * as THREE from 'three';
 import { LIGHT_GLSL, addDetail } from './zagros-detail.js';
@@ -200,9 +200,12 @@ export async function startHero(stage, { reduce }) {
   };
 
   // Render when something changed (scroll, pointer, resize), and every frame while the flag is flying on screen.
-  let progress = reduce ? 1 : 0, raf = 0, visible = true, px = 0, py = 0, tx = 0, ty = 0;
+  // The scroll story runs only where site.css gives the hero its view timeline (motion allowed, scroll-driven
+  // animations supported). Everywhere else: a still dawn, like the CSS sky there.
+  const story = getComputedStyle(hero).viewTimelineName === '--hero';
+  let progress = story ? 0 : 1, raf = 0, visible = true, px = 0, py = 0, tx = 0, ty = 0;
   const measure = () => {
-    if (reduce) return; // reduced motion: a still dawn, like the CSS sky
+    if (!story) return;
     const r = hero.getBoundingClientRect();
     progress = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
   };
@@ -220,11 +223,11 @@ export async function startHero(stage, { reduce }) {
     const w = stage.clientWidth, h = stage.clientHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = w / h < 0.8 ? 58 : 42; // phones: a wider lens keeps the ranges in frame
+    const narrow = w / h < 0.8;
+    camera.fov = narrow ? 58 : 42; // phones: a wider lens keeps the ranges in frame
     camera.updateProjectionMatrix();
     const halfWidth = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
     SUN_HEADING.copy(END_FORWARD).addScaledVector(END_RIGHT, Math.tan(Math.min(0.4, halfWidth * 0.6))).normalize();
-    const narrow = camera.aspect < 0.8;
     sunTop = narrow ? 0.03 : 0.065;
     sun.setScale(narrow ? 0.72 : 1);
     request();

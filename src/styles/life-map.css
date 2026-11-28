@@ -106,9 +106,6 @@
 .lm-text { margin-top: 14px; color: #ece3d3; }
 .lm-context { margin-top: 12px; padding-left: 12px; border-left: 2px solid var(--accent); color: var(--muted); font-size: .9rem; }
 .lm-context:empty { display: none; }
-.lm-media { margin: 16px 0 0; }
-.lm-media img { display: block; width: 100%; border-radius: 6px; }
-.lm-media figcaption { margin-top: 6px; color: var(--muted); font-size: .78rem; }
 .lm-cert { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin-top: 16px; color: var(--muted); font-size: .8rem; }
 .lm-cert b { padding: .2em .6em; border-radius: 4px; font: 600 .62rem var(--sans); letter-spacing: .16em; text-transform: uppercase; }
 .lm-cert[data-c="documented"] b { background: #3aa35c33; color: #8ee0a7; }

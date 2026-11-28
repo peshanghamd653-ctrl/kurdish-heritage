@@ -244,6 +244,7 @@ import Lenis from 'lenis';
     // Hero depth: nearer mountain layers move further against the pointer.
     const stage = document.querySelector('.stage');
     stage.addEventListener('pointermove', e => {
+      if (stage.closest('.has-3d')) return; // the 3D hero has replaced them
       stage.style.setProperty('--px', (e.clientX / innerWidth - .5) * 2);
       stage.style.setProperty('--py', (e.clientY / innerHeight - .5) * 2);
     });
