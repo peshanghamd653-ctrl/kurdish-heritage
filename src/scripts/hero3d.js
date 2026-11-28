@@ -1,8 +1,11 @@
 /* 3D Zagros hero: real elevation of the mountains around Silêmanî, Helebce, Hewraman and Helgurd
  * (AWS Terrain Tiles, SRTM-based; built by the heightmap script into public/terrain/zagros.png),
- * lit by the same sunrise the page's sky shows while you scroll. Loaded only where WebGL 2 works;
+ * lit by the same sunrise the page's sky shows while you scroll, with oak woods, rocks and the Kurdish flag on the
+ * highest peak (zagros-detail.js), all lit by the same shader code. Loaded only where WebGL 2 works;
  * the drawn SVG mountains stay as the fallback everywhere else. */
 import * as THREE from 'three';
+import { LIGHT_GLSL, addDetail } from './zagros-detail.js';
+import { addSun } from './zagros-sun.js';
 
 const HEIGHTMAP = '/terrain/zagros.png'; // 512×512; metres as uint16: R = high byte, G = low byte; row 0 = north
 const SIZE = 100;        // world units across (the area is about 180 km wide, so 1 unit ≈ 1.8 km)
@@ -18,6 +21,12 @@ const END = { pos: new THREE.Vector3(-10, 17, -7), look: new THREE.Vector3(-28.2
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };
+// The sun rises just to the right of the summit as seen from where the camera comes to rest, so it is in the frame
+// at the end and lights the land from where it is seen (zagros-sun.js draws it).
+const END_FORWARD = END.look.clone().sub(END.pos).setY(0).normalize();
+const END_RIGHT = new THREE.Vector3(-END_FORWARD.z, 0, END_FORWARD.x);
+const SUN_HEADING = new THREE.Vector3(); // set in resize(): far enough right to clear the title, never off a narrow screen
+let sunTop = 0.1; // the sun's final height in radians; lower on phones, below the title
 const DAWN = { sky: [0.19, 0.16, 0.31], ground: [0.06, 0.04, 0.07], sun: [2.1, 1.2, 0.55], fog: [0.50, 0.19, 0.28], glow: [1.0, 0.62, 0.38] };
 
 const vertexShader = /* glsl */ `
@@ -34,13 +43,7 @@ const vertexShader = /* glsl */ `
   }`;
 
 const fragmentShader = /* glsl */ `
-  uniform vec3 uSunDir;
-  uniform vec3 uSunColor;
-  uniform vec3 uSky;
-  uniform vec3 uGround;
-  uniform vec3 uFog;
-  uniform vec3 uGlow;
-  uniform float uFogDensity;
+  ${LIGHT_GLSL}
   uniform float uMaxMetres;
   uniform float uContour;
   varying vec3 vWorld;
@@ -53,11 +56,31 @@ const fragmentShader = /* glsl */ `
     c = mix(c, vec3(0.55, 0.42, 0.36), smoothstep(0.3, 0.65, t));
     return mix(c, vec3(0.95, 0.92, 0.88), smoothstep(0.8, 0.97, t));
   }
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vnoise(vec2 p) {
+    vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+  }
 
   void main() {
     vec3 n = normalize(vNormal);
-    vec3 ambient = mix(uGround, uSky, 0.5 + 0.5 * n.y);
-    vec3 col = ramp(vMetres / uMaxMetres) * (ambient + uSunColor * max(dot(n, uSunDir), 0.0));
+    float t = vMetres / uMaxMetres;
+    vec3 base = ramp(t);
+    // bare grey limestone on steep faces (below the snow), dry khaki steppe on the low flats
+    base = mix(base, vec3(0.56, 0.47, 0.42), (1.0 - smoothstep(0.55, 0.8, n.y)) * (1.0 - smoothstep(0.8, 0.95, t)) * 0.45);
+    base = mix(base, vec3(0.34, 0.29, 0.21), (1.0 - smoothstep(0.1, 0.28, t)) * smoothstep(0.9, 0.98, n.y) * 0.35);
+    // oak woodland (Quercus brantii, the tree of the Zagros) in the mid-mountain belt, about 850–2350 m, on gentler
+    // slopes, in clumps; up close it breaks into single crowns
+    float dist = distance(vWorld, cameraPosition);
+    float belt = smoothstep(850.0, 1150.0, vMetres) * (1.0 - smoothstep(2000.0, 2350.0, vMetres));
+    float clump = smoothstep(0.38, 0.58, vnoise(vWorld.xz * 0.55) * 0.7 + vnoise(vWorld.xz * 2.1) * 0.3);
+    float crowns = mix(0.5, smoothstep(0.35, 0.8, vnoise(vWorld.xz * 34.0)), 1.0 - smoothstep(10.0, 40.0, dist));
+    float wood = belt * smoothstep(0.42, 0.62, n.y) * clump; // gentle for real: the relief is drawn 4.7× steeper
+    base = mix(base, vec3(0.13, 0.19, 0.09) * (0.7 + 0.6 * crowns), wood * 0.9);
+    // fine grain, faded with distance so it never shimmers
+    float grain = vnoise(vWorld.xz * 7.0) * 0.6 + vnoise(vWorld.xz * 23.0) * 0.4;
+    base *= 1.0 + (grain - 0.5) * 0.24 * (1.0 - smoothstep(14.0, 55.0, dist));
+    vec3 col = light(base, n) + rim(n, vWorld);
 
     // contour lines, one pixel wide at any distance; faded where they would crowd together
     float h = vMetres / ${CONTOUR_M.toFixed(1)};
@@ -65,12 +88,7 @@ const fragmentShader = /* glsl */ `
     float line = 1.0 - min(abs(fract(h - 0.5) - 0.5) / w, 1.0);
     col += vec3(1.0, 0.72, 0.32) * line * uContour * clamp(1.0 - w * 1.5, 0.0, 1.0);
 
-    // haze, glowing warmer where you look toward the sun
-    vec3 toPoint = vWorld - cameraPosition;
-    float dist = length(toPoint);
-    vec3 haze = mix(uFog, uGlow, pow(max(dot(toPoint / dist, uSunDir), 0.0), 6.0));
-    col = mix(col, haze, 1.0 - exp(-pow(uFogDensity * dist, 2.0)));
-    gl_FragColor = vec4(col, 1.0);
+    gl_FragColor = vec4(haze(col, vWorld), 1.0); // haze, glowing warmer where you look toward the sun
   }`;
 
 async function loadMetres() {
@@ -120,6 +138,9 @@ export async function startHero(stage, { reduce }) {
   };
   const scene = new THREE.Scene();
   scene.add(new THREE.Mesh(geometry, new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader })));
+  const summit = new THREE.Vector3().fromBufferAttribute(pos, peak); // Helgurd / Cheekha Dar
+  const sun = addSun(scene);
+  const detail = addDetail(scene, { uniforms, summit, faceFrom: END.pos, reduce });
   const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 300);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -135,8 +156,9 @@ export async function startHero(stage, { reduce }) {
     const fly = smooth(0, 1, p), dawn = smooth(0, 0.55, p); // same 0–55% as the CSS night-to-dawn fade
     camera.position.lerpVectors(START.pos, END.pos, fly).add(nudge.set(px * 1.6, -py * 0.8, 0));
     camera.lookAt(look.lerpVectors(START.look, END.look, fly));
-    const elevation = THREE.MathUtils.lerp(-0.06, 0.2, dawn); // radians: below the ridges at night, low at dawn
-    uniforms.uSunDir.value.set(Math.cos(elevation) * 0.85, Math.sin(elevation), -Math.cos(elevation) * 0.53).normalize();
+    const elevation = THREE.MathUtils.lerp(-0.07, sunTop, dawn); // radians: below the ridges at night, low at dawn
+    uniforms.uSunDir.value.set(SUN_HEADING.x * Math.cos(elevation), Math.sin(elevation), SUN_HEADING.z * Math.cos(elevation));
+    sun.update(camera, uniforms.uSunDir.value, p, dawn);
     mixRGB(uniforms.uSunColor.value, NIGHT.sun, DAWN.sun, smooth(0.1, 0.6, p));
     mixRGB(uniforms.uSky.value, NIGHT.sky, DAWN.sky, dawn);
     mixRGB(uniforms.uGround.value, NIGHT.ground, DAWN.ground, dawn);
@@ -145,7 +167,7 @@ export async function startHero(stage, { reduce }) {
     uniforms.uContour.value = 0.2 * dawn;
   };
 
-  // Render only when something changed: scroll, pointer, resize.
+  // Render when something changed (scroll, pointer, resize), and every frame while the flag is flying on screen.
   let progress = reduce ? 1 : 0, raf = 0, visible = true, px = 0, py = 0, tx = 0, ty = 0;
   const measure = () => {
     if (reduce) return; // reduced motion: a still dawn, like the CSS sky
@@ -157,8 +179,9 @@ export async function startHero(stage, { reduce }) {
     px += (tx - px) * 0.08;
     py += (ty - py) * 0.08;
     update(progress, px, py);
+    const waving = detail.update(performance.now() / 1000, smooth(0.72, 0.9, progress)); // hoisted as the sun clears the ridges
     renderer.render(scene, camera);
-    if (Math.abs(tx - px) + Math.abs(ty - py) > 0.002) request();
+    if (waving || Math.abs(tx - px) + Math.abs(ty - py) > 0.002) request(); // the flag keeps flying while the hero is on screen
   };
   const request = () => { if (!raf && visible) raf = requestAnimationFrame(draw); };
   const resize = () => {
@@ -167,6 +190,11 @@ export async function startHero(stage, { reduce }) {
     camera.aspect = w / h;
     camera.fov = w / h < 0.8 ? 58 : 42; // phones: a wider lens keeps the ranges in frame
     camera.updateProjectionMatrix();
+    const halfWidth = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+    SUN_HEADING.copy(END_FORWARD).addScaledVector(END_RIGHT, Math.tan(Math.min(0.4, halfWidth * 0.6))).normalize();
+    const narrow = camera.aspect < 0.8;
+    sunTop = narrow ? 0.03 : 0.1;
+    sun.setScale(narrow ? 0.72 : 1);
     request();
   };
 
