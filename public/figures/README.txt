@@ -1,5 +1,6 @@
-Figure portraits for the Navdar gallery. Only authentic, verifiable likenesses: a photograph, or a portrait made
-in the person's lifetime. No invented, retouched or AI-generated faces.
+Figure portraits for the Navdar gallery. Prefer an authentic, verifiable likeness: a photograph, or a portrait made
+in the person's lifetime. When none exists, a later artwork by a real artist (a painting or a statue) may be used
+with portraitKind: 'interpretation', which labels it as an artist's interpretation. Never retouched or AI-generated faces.
 
 1. Put the image here, e.g. qazi-muhammad.webp (portrait shape, about 4:5).
 2. On the figure in src/data/figures.js set:

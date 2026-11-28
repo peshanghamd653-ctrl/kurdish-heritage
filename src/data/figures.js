@@ -4,6 +4,8 @@
  *   portrait: '/figures/name.webp' in public/; portraitAlt: what the image shows;
  *   portraitCredit: who made it and when, and the licence (shown under the image);
  *   portraitSource: the page the image comes from (the credit links to it).
+ *   portraitKind: 'interpretation' when no likeness from the person's lifetime exists and the image is a later artwork
+ *   by a real artist (a painting or a statue); it is then labelled "Artist's interpretation" on the image and in the caption.
  *   Without a portrait the gallery shows the name in calligraphy, labelled as an artistic interpretation.
  *   Never use an invented, retouched or AI-generated face. */
 export const FIGURES = [
@@ -11,6 +13,11 @@ export const FIGURES = [
     "story": "saladin",
     "ku": "سەلاحەدین",
     "name": "Saladin",
+    "portrait": "/figures/saladin.webp",
+    "portraitKind": "interpretation",
+    "portraitAlt": "Sixteenth-century painting of Saladin: a bearded man in a large blue-grey turban, inscribed SALADINUS.",
+    "portraitCredit": "Painting by Cristofano dell'Altissimo, before 1568 · public domain",
+    "portraitSource": "https://commons.wikimedia.org/wiki/File:Cristofano_dell'Altissimo_Saladin,_Sultan_von_Aegypten.jpg",
     "years": "c. 1137–1193",
     "role": "Sultan of Egypt and Syria",
     "text": "Born in Tikrit into a family of Kurdish origin, he founded the Ayyubid dynasty, ended the Fatimid Caliphate and recaptured Jerusalem in 1187."
@@ -19,6 +26,11 @@ export const FIGURES = [
     "story": "khani",
     "ku": "ئەحمەدی خانی",
     "name": "Ehmedê Xanî",
+    "portrait": "/figures/khani.webp",
+    "portraitKind": "interpretation",
+    "portraitAlt": "Bust of Ehmedê Xanî in a turban and Kurdish jacket, on a plinth inscribed with his name.",
+    "portraitCredit": "Statue in Silêmanî; photo Diyar Muhammed, 2015, cropped · CC BY-SA 4.0",
+    "portraitSource": "https://commons.wikimedia.org/wiki/File:Statue_of_Kurdish_poet_and_writer_Ahmadi_Xani_in_Sulaymaniyah,_Kurdistan,_Iraq.JPG",
     "years": "1650–1707",
     "role": "Poet and scholar",
     "text": "His Mem û Zîn (1692) is the most famous work of Kurdish literature, sometimes viewed as the Kurdish national epic."
@@ -27,6 +39,11 @@ export const FIGURES = [
     "story": "nali",
     "ku": "نالی",
     "name": "Nalî",
+    "portrait": "/figures/nali.webp",
+    "portraitKind": "interpretation",
+    "portraitAlt": "Bust of Nalî in a turban and Kurdish jacket, on a plinth inscribed with his name.",
+    "portraitCredit": "Statue in Silêmanî; photo Diyar Muhammed, 2015, cropped · CC BY-SA 4.0",
+    "portraitSource": "https://commons.wikimedia.org/wiki/File:Statue_of_Kurdish_poet_Nali_in_general_garden_of_Sulaymaniyah,_Kurdistan,_Iraq.JPG",
     "years": "1797/1800–1855/56",
     "role": "Poet, scholar and linguist",
     "text": "Born in Şarezûr, he was a pioneer of Central Kurdish as a literary language, writing of love, mysticism and Kurdish identity."
@@ -35,6 +52,11 @@ export const FIGURES = [
     "story": "mastura",
     "ku": "مەستوورە ئەردەڵان",
     "name": "Mestûre Erdelan",
+    "portrait": "/figures/mastura-ardalan.webp",
+    "portraitKind": "interpretation",
+    "portraitAlt": "Green statue of Mestûre Erdelan in a tasselled headdress and beads, looking down.",
+    "portraitCredit": "Statue in Hewlêr; photo Jamal Ahmadi Ayin, 2006 · CC BY-SA 4.0",
+    "portraitSource": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AC%D8%B3%D9%85%D9%87_%D9%85%D8%B3%D8%AA%D9%88%D8%B1%D9%87_%D8%A7%D8%B1%D8%AF%D9%84%D8%A7%D9%86_%D8%AF%D8%B1_%D9%BE%D8%A7%D8%B1%DA%A9_%D8%B3%D8%A7%D9%85%DB%8C_%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D8%A7%D9%86_%D8%A7%D8%B1%D8%A8%DB%8C%D9%84_%D8%B9%D8%B1%D8%A7%D9%82.jpg",
     "years": "1805–1848",
     "role": "Poet and historian",
     "text": "Born in Sine, she wrote poetry, mainly in Gorani and Persian, and a history of the Ardalan dynasty."
@@ -43,6 +65,11 @@ export const FIGURES = [
     "story": "haji-qadir",
     "ku": "حاجی قادری کۆیی",
     "name": "Hacî Qadirê Koyî",
+    "portrait": "/figures/haji-qadir-koyi.webp",
+    "portraitKind": "interpretation",
+    "portraitAlt": "Bust of Hacî Qadirê Koyî in a turban and long coat, on a plinth inscribed with his name.",
+    "portraitCredit": "Statue; photo Min.neel, 2016, cropped · CC BY-SA 4.0",
+    "portraitSource": "https://commons.wikimedia.org/wiki/File:Haji_qadir_Koyi.jpg",
     "years": "c. 1817–1897",
     "role": "Poet and early nationalist thinker",
     "text": "Born in Koye, he carried on Xanî’s national message and urged Kurds to write in Kurdish and publish newspapers."
@@ -51,6 +78,11 @@ export const FIGURES = [
     "story": "mahwi",
     "ku": "مەحوی",
     "name": "Mehwî",
+    "portrait": "/figures/mahwi.webp",
+    "portraitKind": "interpretation",
+    "portraitAlt": "Bust of Mehwî in a turban, on a plinth inscribed with his name.",
+    "portraitCredit": "Statue in Silêmanî; photo Diyar Muhammed, 2015 · CC BY-SA 4.0",
+    "portraitSource": "https://commons.wikimedia.org/wiki/File:Statue_of_Kurdish_poet_Mahwi_in_Sulaymaniyah,_Kurdistan,_Iraq.JPG",
     "years": "1830–1906",
     "role": "Sufi poet and judge",
     "text": "A Sufi poet and judge of Silêmanî whose poems turn to faith and the meaning of life."
