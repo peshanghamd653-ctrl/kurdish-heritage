@@ -10,6 +10,8 @@ import '../styles/life-map.css';
 import { Picture, getImage } from 'astro:assets';
 import { FIGURES } from '../data/figures.js';
 import { LIFE_STORIES } from '../data/life-stories.js';
+import { MEMORY_STORIES } from '../data/memory-stories.js';
+import { existsSync } from 'node:fs';
 import bazaarBeadwork from '../assets/photos/bazaar-beadwork.webp';
 import bazaarHall from '../assets/photos/bazaar-hall.webp';
 import bazaarKilims from '../assets/photos/bazaar-kilims.webp';
@@ -33,13 +35,19 @@ for (const f of FIGURES) {
   if (f.portraitKind && f.portraitKind !== 'interpretation') throw new Error(`${f.name}: portraitKind can only be 'interpretation'`);
   if (f.story && !LIFE_STORIES[f.story]) throw new Error(`${f.name}: no life story "${f.story}" in src/data/life-stories.js`);
 }
-// Every life map must hold together, or the build stops: known places and sources, uncertainty explained, dates in order.
-for (const [id, s] of Object.entries(LIFE_STORIES)) {
-  if (!s.sources?.length || !s.chapters?.length) throw new Error(`${id}: a life story needs sources and chapters`);
+// Every life map and record must hold together, or the build stops: known places and sources, uncertainty explained,
+// dates in order, pictures present and credited.
+for (const [id, s] of Object.entries<any>({ ...LIFE_STORIES, ...MEMORY_STORIES })) {
+  if (!s.sources?.length || !s.chapters?.length) throw new Error(`${id}: a story needs sources and chapters`);
+  const known = (pid: string, what: string) => { if (!s.places[pid]) throw new Error(`story ${id}: ${what} names unknown place "${pid}"`); };
+  for (const m of s.marks || []) { known(m.place, 'a mark'); if (!s.chapters[m.chapter]) throw new Error(`story ${id}: mark at ${m.place} has no chapter ${m.chapter}`); }
+  for (const l of s.lines || []) { known(l.from, 'a line'); known(l.to, 'a line'); if (!s.chapters[l.chapter]) throw new Error(`story ${id}: line ${l.label} has no chapter ${l.chapter}`); }
   let last = -Infinity;
-  s.chapters.forEach((c: any, i) => {
-    const fail = (why: string) => { throw new Error(`life story ${id}, chapter ${i}: ${why}`); };
+  s.chapters.forEach((c: any, i: number) => {
+    const fail = (why: string) => { throw new Error(`story ${id}, chapter ${i}: ${why}`); };
     if (c.place && !s.places[c.place]) fail(`unknown place "${c.place}"`);
+    for (const pid of c.area || []) known(pid, `chapter ${i}'s area`);
+    if (c.media && !(c.media.alt && c.media.credit && existsSync(`public${c.media.src}`))) fail(`picture ${c.media.src} needs its file, alt text and credit`);
     if (!['documented', 'approximate', 'disputed'].includes(c.certainty)) fail('certainty must be documented, approximate or disputed');
     if (c.certainty !== 'documented' && !c.note) fail('explain the uncertainty in a note');
     if (!s.sources[c.src ?? 0]) fail('unknown source index');
@@ -466,6 +474,10 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
       <li class="recall"><b>Anfal · 1986–1989</b><span>A campaign that destroyed thousands of villages and took tens of thousands of lives.</span></li>
       <li class="recall"><b>Shingal · 3 August 2014</b><span>Genocide against the Êzidî Kurds.</span></li>
     </ul>
+    <div class="mem-record reveal">
+      <p class="mem-note">A record of Anfal and the attack on Helebce, place by place: mass killings, a chemical attack, the camps and the graves. It shows places, dates and numbers from Human Rights Watch and later reports. It shows no images of the dead and names no victims.</p>
+      <button type="button" class="mem-open" data-open-story="anfal" aria-haspopup="dialog">Open the record <span aria-hidden="true">→</span></button>
+    </div>
     <p class="prose reveal">We remember, so that what was lost is never forgotten.</p>
   </section>
 

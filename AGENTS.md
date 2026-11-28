@@ -26,9 +26,10 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 - `src/scripts/site.js`: page behaviour (smooth scroll, the figures gallery, songs, section rail).
 - `src/scripts/hero3d.js`: the 3D Zagros hero: camera flight, sunrise light, render loop. `zagros-terrain.js` draws the land, `zagros-sun.js` the sun, `zagros-detail.js` the flag and the lighting code they all share.
 - `public/terrain/zagros.webp`: the hero's real elevation (SRTM-based AWS Terrain Tiles), with lakes and rivers traced from it. Rebuild with `python3 tools/heightmap.py <tile cache dir> public/terrain/zagros.webp` (needs numpy and Pillow; downloads about 3 MB once).
-- `src/scripts/life-map.js`: the interactive life map dialog.
+- `src/scripts/life-map.js`: the map dialog: the figures' life maps, and the Memory chapter's record (kind `memory`).
 - `src/data/figures.js`: the figures in the "Navdar" gallery (a timeline rail of names and one featured figure).
 - `src/data/life-stories.js`: places, dates, certainty and sources for each life map.
+- `src/data/memory-stories.js`: the record of Anfal and Halabja: chapters, places, transfers and sources (rules at the top of the file). Its pictures are in `public/memory/`, all freely licensed and credited.
 - `src/assets/photos/`: photos, served through Astro `<Picture>` as AVIF with WebP fallback.
 - `public/songs/`: empty slot for songs; see its README.
 - `src/assets/figures/`: figure portraits (sized by Astro at build); see its README.
@@ -40,7 +41,7 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 3. **Every effect has a fallback.** With reduced motion, or in a browser without scroll-driven animations, all content must still show and work.
 4. **Accessibility.** Everything works by keyboard. Photos have alt text. Sorani text has `lang="ckb" dir="rtl"`.
 5. **Small, focused changes.** Do not rebuild, restructure or restyle sections the task does not touch. Do not break what works.
-6. **Sensitive history.** A memorial section on the Anfal campaign and Halabja is planned. It must be non-graphic and respectful, and use verified sources only. Never invent victims' names.
+6. **Sensitive history.** The Memory chapter opens a record of Anfal and Halabja (`src/data/memory-stories.js`). It must stay non-graphic and respectful, and use verified sources only: no images of the dead, no description of wounds, and never a victim's name unless it comes from a reliable published list the owner approves.
 
 ## Two AIs, one repo
 

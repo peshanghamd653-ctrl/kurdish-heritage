@@ -1,13 +1,19 @@
 /* Life map: a figure's life told as places on a map, chapters in a panel and a year timeline.
  * Opened from the figures gallery (any [data-story] element). Content: src/data/life-stories.js.
+ * The same dialog tells the Memory chapter's records (kind 'memory', src/data/memory-stories.js), opened from
+ * [data-open-story] buttons: no journey line, lights that dim once their date passes, documented transfers, and
+ * soft approximate areas for each stage.
  * Leaflet is a separate chunk loaded the first time a map opens, so the page itself stays light. */
-import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
+import { LIFE_STORIES } from '../data/life-stories.js';
+import { MEMORY_STORIES } from '../data/memory-stories.js';
+
+const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
 
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const STEP_MS = 6500; // guided tour: time on each chapter
   const CERTAINTY = { documented: 'Documented', approximate: 'Approximate', disputed: 'Disputed' };
-  const KIND = { leader: 'Leader', poet: 'Poet', scholar: 'Writer & thinker' };
+  const KIND = { leader: 'Leader', poet: 'Poet', scholar: 'Writer & thinker', memory: 'Memory' };
 
   const sun = cls => `<svg class="${cls}" viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 21 }, (_, i) =>
     `<polygon points="-7.2,-50 7.2,-50 0,-96" transform="rotate(${(i * 360 / 21).toFixed(2)})"/>`).join('')}<circle r="52"/></svg>`;
@@ -48,6 +54,7 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
         <p class="lm-place"></p>
         <p class="lm-text"></p>
         <p class="lm-context"></p>
+        <figure class="lm-media" hidden><img alt="" decoding="async"><figcaption></figcaption></figure>
         <p class="lm-cert"></p>
       </article>
       <div class="lm-steps">
@@ -75,10 +82,12 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
   };
 
   let L, map, story, chapters = [], markers = {}, route, done, active = -1, timer = 0, bounds;
+  let marks = [], lines = [], areas = []; // memory records: { layer, chapter } each
 
   // ---------- data ----------
   // Undated chapters sit evenly between their dated neighbours on the timeline.
   const prepare = list => {
+    if (story.even) return list.map((c, i) => ({ ...c, pos: i, undated: false })); // a record: evenly, in order
     const out = list.map(c => ({ ...c, pos: typeof c.year === 'number' ? c.year : null, undated: typeof c.year !== 'number' }));
     for (let i = 0; i < out.length; i++) {
       if (out[i].pos !== null) continue;
@@ -135,7 +144,7 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
 
   // Draw the travelled route in, once the camera has arrived.
   const drawRoute = () => {
-    const path = done.getElement();
+    const path = done?.getElement();
     if (!path || reduce) return;
     const len = path.getTotalLength();
     Object.assign(path.style, { transition: 'none', strokeDasharray: len, strokeDashoffset: len });
@@ -150,26 +159,49 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
   };
 
   const buildMapLayers = () => {
-    Object.values(markers).forEach(m => m.remove());
-    route?.remove();
-    done?.remove();
+    [...Object.values(markers), route, done, ...[...marks, ...lines, ...areas].map(x => x.layer)].forEach(x => x?.remove());
     markers = {};
+    route = done = null;
+    const memory = story.kind === 'memory';
+    const pin = (p, extra = '') => L.divIcon({
+      className: `lm-pin${p.approx ? ' approx' : ''}${p.site ? ' site' : ''}${extra}`, iconSize: [20, 20], iconAnchor: [10, 10],
+      html: `<span class="lm-dot">${memory ? '' : sun('lm-pin-sun')}</span><span class="lm-label">${esc(p.name)}</span>`,
+    });
     const used = [...new Set(chapters.map(c => c.place).filter(Boolean))];
     used.forEach(pid => {
       const p = story.places[pid];
-      const icon = L.divIcon({
-        className: 'lm-pin' + (p.approx ? ' approx' : ''), iconSize: [20, 20], iconAnchor: [10, 10],
-        html: `<span class="lm-dot">${sun('lm-pin-sun')}</span><span class="lm-label">${esc(p.name)}</span>`,
-      });
-      markers[pid] = L.marker(p.at, { icon, keyboard: true, title: p.name, riseOnHover: true })
+      markers[pid] = L.marker(p.at, { icon: pin(p), keyboard: true, title: p.name, riseOnHover: true })
         .on('click', () => { stopPlay(); go(nextChapterAt(pid)); })
         .addTo(map);
     });
-    route = L.polyline(placesInOrder(chapters.length - 1), { className: 'lm-route', interactive: false }).addTo(map);
-    done = L.polyline([], { className: 'lm-done', interactive: false }).addTo(map);
-    bounds = used.length === 1
-      ? L.latLng(story.places[used[0]].at).toBounds(400000) // a single place: show 400 km around it
-      : L.latLngBounds(used.map(pid => story.places[pid].at));
+    // a record's other documented places, its transfers of people, and an approximate area for each stage
+    marks = (story.marks || []).map(m => {
+      const p = story.places[m.place];
+      const layer = L.marker(p.at, { icon: pin(p, ' lm-mark'), keyboard: true, title: `${p.name}: ${m.text}` })
+        .on('click', () => { stopPlay(); go(m.chapter); })
+        .addTo(map);
+      return { layer, chapter: m.chapter, site: p.site };
+    });
+    lines = (story.lines || []).map(l => ({
+      chapter: l.chapter, ends: [l.from, l.to],
+      layer: L.polyline([story.places[l.from].at, story.places[l.to].at], { className: 'lm-line', interactive: false }).addTo(map),
+    }));
+    areas = chapters.flatMap((c, i) => {
+      if (!c.area) return [];
+      const pts = c.area.map(pid => L.latLng(story.places[pid].at));
+      const centre = L.latLng(pts.reduce((s, q) => s + q.lat, 0) / pts.length, pts.reduce((s, q) => s + q.lng, 0) / pts.length);
+      const radius = Math.max(15000, ...pts.map(q => centre.distanceTo(q) + 12000));
+      return [{ chapter: i, layer: L.circle(centre, { radius, className: 'lm-area', interactive: false }).addTo(map) }];
+    });
+    if (!memory) { // a life: the whole journey faintly, the travelled part bright
+      route = L.polyline(placesInOrder(chapters.length - 1), { className: 'lm-route', interactive: false }).addTo(map);
+      done = L.polyline([], { className: 'lm-done', interactive: false }).addTo(map);
+    }
+    // the whole view: the places of a life, or a record's villages and towns (its camps and graves lie far away)
+    const framed = [...new Set([...used, ...(story.marks || []).map(m => m.place)])].filter(pid => !story.places[pid].site);
+    bounds = framed.length === 1
+      ? L.latLng(story.places[framed[0]].at).toBounds(400000) // a single place: show 400 km around it
+      : L.latLngBounds(framed.map(pid => story.places[pid].at));
     const cov = covered();
     map.fitBounds(bounds, { paddingTopLeft: [cov.left + 50, 90], paddingBottomRight: [60, cov.bottom + 50], animate: false });
   };
@@ -181,7 +213,11 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
     $('.lm-meta').textContent = [s.native, s.years, s.role].filter(Boolean).join(' · ');
     $('.lm-intro').textContent = s.intro || '';
     dlg.dataset.kind = s.kind || 'poet';
-    $('.lm-eyebrow').firstChild.textContent = `${KIND[s.kind] || 'Life'} · life map `;
+    const memory = s.kind === 'memory';
+    $('.lm-eyebrow').firstChild.textContent = memory ? 'Memory · a record ' : `${KIND[s.kind] || 'Life'} · life map `;
+    $('.lm-eyebrow span').textContent = memory ? 'یادەوەری' : 'نەخشەی ژیان';
+    $('.lm-close').setAttribute('aria-label', memory ? 'Close the record' : 'Close life map');
+    ui.range.setAttribute('aria-label', memory ? 'Move through the record' : 'Move through the years');
 
     const works = $('.lm-works');
     works.hidden = !s.works?.length;
@@ -209,10 +245,18 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
     $('.lm-when').textContent = c.when;
     $('.lm-title').textContent = c.title;
     const place = $('.lm-place');
-    place.replaceChildren(el('b', { textContent: c.type }), p ? p.name : 'Place not recorded');
+    place.replaceChildren(el('b', { textContent: c.type }), p ? p.name : story.kind === 'memory' ? '' : 'Place not recorded');
     if (p?.approx) place.append(el('span', { className: 'lm-approx', textContent: ' · approximate location' }));
+    if (c.area) place.append(el('span', { className: 'lm-approx', textContent: ' · the glow marks an approximate area' }));
     $('.lm-text').textContent = c.text;
     $('.lm-context').textContent = c.context || '';
+
+    const media = $('.lm-media');
+    media.hidden = !c.media;
+    if (c.media) {
+      Object.assign(media.querySelector('img'), { src: c.media.src, alt: c.media.alt });
+      media.querySelector('figcaption').textContent = [c.media.caption, c.media.credit].filter(Boolean).join(' · ');
+    }
 
     const cert = $('.lm-cert');
     cert.dataset.c = c.certainty;
@@ -245,13 +289,24 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
     ui.range.setAttribute('aria-valuetext', `${c.when}: ${c.title}`);
 
     if (!map) return;
+    const linked = new Set(lines.filter(l => i >= l.chapter).flatMap(l => l.ends)); // places a drawn transfer reaches
     Object.entries(markers).forEach(([pid, m]) => {
       const node = m.getElement();
       node?.classList.toggle('on', pid === c.place);
       node?.classList.toggle('seen', chapters.slice(0, i).some(x => x.place === pid));
+      node?.classList.toggle('shown', linked.has(pid) || chapters.slice(0, i + 1).some(x => x.place === pid)); // a record's sites appear when reached
       m.setZIndexOffset(pid === c.place ? 1000 : 0);
     });
-    done.setLatLngs(placesInOrder(i));
+    // a record: a place's light dims once the record passes its date, its name kept; transfers and areas appear
+    marks.forEach(m => {
+      const node = m.layer.getElement();
+      node?.classList.toggle('on', m.chapter === i);
+      node?.classList.toggle(m.site ? 'shown' : 'seen', m.site ? i >= m.chapter : i > m.chapter);
+    });
+    dlg.classList.toggle('lm-names', !!c.names);
+    lines.forEach(l => { const path = l.layer.getElement(); path?.classList.toggle('shown', i >= l.chapter); path?.classList.toggle('now', i === l.chapter); });
+    areas.forEach(a => { const path = a.layer.getElement(); path?.classList.toggle('shown', i === a.chapter); path?.classList.toggle('past', i > a.chapter); });
+    done?.setLatLngs(placesInOrder(i));
     fly(c);
     map.once('moveend', drawRoute);
   };
@@ -288,7 +343,7 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
     let i = 0;
     chapters.forEach((c, k) => { if (c.pos <= v + 1e-6) i = k; });
     go(i, { fromRange: true });
-    if (!chapters[i].undated) ui.year.textContent = Math.round(v);
+    if (!chapters[i].undated && !story.even) ui.year.textContent = Math.round(v);
   });
   ui.range.addEventListener('change', () => { ui.range.value = chapters[active].pos; ui.year.textContent = chapters[active].when; });
   // Arrow keys step chapter by chapter instead of by fractions of a year.
@@ -341,7 +396,8 @@ import { LIFE_STORIES as STORIES } from '../data/life-stories.js';
     setTimeout(() => go(first), reduce ? 0 : 450); // a beat on the whole life, then into the first place
   };
 
-  // ---------- entry points: each figure's years line in the gallery ([data-story]) ----------
+  // ---------- entry points: buttons that open a record ([data-open-story]), and each figure's years line ----------
+  document.querySelectorAll('[data-open-story]').forEach(b => b.addEventListener('click', () => open(b.dataset.openStory, b)));
   document.querySelectorAll('[data-story]').forEach(card => {
     const s = STORIES[card.dataset.story];
     if (!s) return;

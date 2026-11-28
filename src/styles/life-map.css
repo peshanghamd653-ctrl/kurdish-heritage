@@ -61,6 +61,36 @@
 .lm-route { stroke: #f2b632; stroke-opacity: .3; stroke-width: 1.5; stroke-dasharray: 3 7; fill: none; }
 .lm-done { stroke: var(--accent); stroke-opacity: .95; stroke-width: 2.5; stroke-linecap: round; fill: none; filter: drop-shadow(0 0 6px #0008); }
 
+/* a chapter's picture (licensed, credited) */
+.lm-media { margin: 18px 0 0; }
+.lm-media img { display: block; width: 100%; height: auto; border-radius: 6px; }
+.lm-media figcaption { margin-top: 8px; color: var(--muted); font-size: .76rem; line-height: 1.5; }
+
+/* ---------- a record (the Memory chapter): quieter, cooler, no sun; villages as small warm lights ---------- */
+.lm[data-kind="memory"] { --gold: #e3eaf5; --accent: #c9d6ea; }
+.lm[data-kind="memory"] .lm-map .leaflet-tile-pane { filter: grayscale(.9) brightness(.42) contrast(1.25); }
+.lm[data-kind="memory"] .lm-panel { border-color: #e3eaf51f; background: linear-gradient(180deg, #121417f5, #0c0d0ff5); }
+.lm[data-kind="memory"] .lm-dot::before {
+  width: 8px; height: 8px; rotate: none; border: 0; border-radius: 50%; background: #ffd27a;
+  box-shadow: 0 0 0 2px #0b0907, 0 0 14px 4px #ffb04a77; transition: background-color 1.2s, box-shadow 1.2s, scale .6s;
+}
+/* once its time has passed, a village keeps only a pale ring and its name */
+.lm[data-kind="memory"] .lm-pin.seen .lm-dot::before { background: transparent; box-shadow: 0 0 0 1.5px #e3eaf5aa; }
+.lm[data-kind="memory"] .lm-pin.on .lm-dot::before { scale: 1.7; box-shadow: 0 0 0 2px #0b0907, 0 0 22px 8px #ffb04a88; }
+/* the last chapter: every place remembered, a pale glow around each ring */
+.lm[data-kind="memory"].lm-names .lm-pin.seen .lm-dot::before { box-shadow: 0 0 0 1.5px #e3eaf5, 0 0 14px 4px #e3eaf566; }
+.lm[data-kind="memory"] .lm-label { font-size: .9rem; }
+/* camps, collection points, complexes and graves: small grey squares, shown only once the record reaches them */
+.lm[data-kind="memory"] .lm-pin.site .lm-dot::before { width: 7px; height: 7px; border-radius: 1px; background: #9fb0c8; box-shadow: 0 0 0 2px #0b0907; }
+.lm[data-kind="memory"] .lm-pin.site { transition: opacity .8s; }
+.lm[data-kind="memory"] .lm-pin.site:not(.shown) { opacity: 0; visibility: hidden; }
+.lm-line { fill: none; stroke: #e3eaf5; stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; stroke-opacity: 0; transition: stroke-opacity 1s; }
+.lm-line.shown { stroke-opacity: .35; }
+.lm-line.now { stroke-opacity: .85; }
+.lm-area { fill: #e3eaf5; fill-opacity: 0; stroke: none; filter: blur(8px); transition: fill-opacity 1.2s; }
+.lm-area.shown { fill-opacity: .13; }
+.lm-area.past { fill-opacity: .04; }
+
 /* ---------- top bar ---------- */
 .lm-top {
   position: absolute; z-index: 3; top: 20px; left: clamp(16px, 2.5vw, 36px); right: clamp(16px, 2.5vw, 36px);
@@ -152,6 +182,7 @@
 
 /* ---------- motion: the sun opens the map, chapters arrive, the current place's sun turns ---------- */
 @media (prefers-reduced-motion: no-preference) {
+  .lm[data-kind="memory"] .lm-burst { display: none; } /* no sunburst opening a record of loss */
   .lm[open] { animation: lm-iris 1s cubic-bezier(.65, 0, .35, 1) both; }
   .lm.closing { animation: lm-iris .48s cubic-bezier(.65, 0, .35, 1) reverse both; }
   @keyframes lm-iris {

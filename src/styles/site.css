@@ -284,6 +284,15 @@ footer b { display: block; margin-bottom: 6px; color: var(--cream); font-weight:
   background: conic-gradient(from 180deg at 50% 0%, transparent 165deg, #a9c8ff1f 174deg, #d7e6ff38 180deg, #a9c8ff1f 186deg, transparent 195deg);
 }
 .candle { position: relative; display: grid; justify-items: center; margin-bottom: 40px; }
+/* the record of Anfal and Helebce: a quiet note, then the choice to open it */
+.mem-record { display: grid; justify-items: center; gap: 22px; max-width: 46ch; margin: 8px auto 48px; }
+.mem-note { color: var(--muted); font-size: .92rem; line-height: 1.7; }
+.mem-open {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: .7em 1.6em; border: 1px solid #dce9ff66; border-radius: 999px;
+  background: #0d1424; color: #e3eaf5; font: 500 .78rem var(--sans); letter-spacing: .2em; text-transform: uppercase; cursor: pointer;
+  transition: border-color .4s, background-color .4s, color .4s;
+}
+.mem-open:hover, .mem-open:focus-visible { border-color: #dce9ff; background: #dce9ff; color: #080706; }
 .memory svg[data-sun] { position: absolute; z-index: -1; left: 50%; top: 17px; width: min(70vw, 420px); translate: -50% -50%; fill: #dce9ff; opacity: .3; filter: drop-shadow(0 0 40px #a9c8ff); }
 
 /* the Kurdish flag: cloth made of thin vertical strips, each showing its slice of the flag */
