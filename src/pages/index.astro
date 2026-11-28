@@ -1,0 +1,472 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-naskh-arabic';
+import '@fontsource/noto-serif/cyrillic-700.css';
+import '@fontsource/noto-serif/cyrillic-ext-700.css';
+import '../styles/site.css';
+import '../styles/life-map.css';
+import { Picture, getImage } from 'astro:assets';
+import { FIGURES } from '../data/figures.js';
+import bazaarBeadwork from '../assets/photos/bazaar-beadwork.webp';
+import bazaarHall from '../assets/photos/bazaar-hall.webp';
+import bazaarKilims from '../assets/photos/bazaar-kilims.webp';
+import citadelNight from '../assets/photos/citadel-night.webp';
+import citadelStreet from '../assets/photos/citadel-street.webp';
+import coupleTea from '../assets/photos/couple-tea.webp';
+import govendWomen from '../assets/photos/govend-women.webp';
+import kurdiElders from '../assets/photos/kurdi-elders.webp';
+import traditionalDress from '../assets/photos/traditional-dress.webp';
+
+const moonBg = await getImage({ src: citadelNight, width: 640, format: 'webp' }); // blurred backdrop: small is enough
+const roman = (n: number) => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]
+  .reduce((s, [v, r]) => { while (n >= (v as number)) { s += r; n -= v as number; } return s; }, '');
+// The book: a cover leaf, then one leaf per figure (its page in front, the next figure's calligraphy behind).
+const leaves = [
+  { front: 'cover', back: 0 },
+  ...FIGURES.map((_, i) => ({ front: i, back: i + 1 < FIGURES.length ? i + 1 : 'colophon' })),
+] as { front: 'cover' | number; back: 'colophon' | number }[];
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f0c0a">
+<title>Kurdish Heritage</title>
+<meta name="description" content="A journey through Kurdish heritage: the land, its deep history, language, great figures, Newroz, songs, craft, food and memory.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23f2b632'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="intro" aria-hidden="true"><svg data-sun viewBox="-100 -100 200 200"></svg><p><span lang="ku">Bi xêr hatin</span><span lang="ckb" dir="rtl">بەخێربێن</span></p></div>
+
+<header class="nav">
+  <a class="brand" href="#top"><svg data-sun viewBox="-100 -100 200 200" aria-hidden="true"></svg>Kurdish Heritage</a>
+  <nav aria-label="Sections">
+    <ul>
+      <li class="hide-sm"><a href="#time">Story</a></li>
+      <li class="hide-sm"><a href="#language">Language</a></li>
+      <li class="hide-sm"><a href="#figures">Figures</a></li>
+      <li class="hide-sm"><a href="#newroz">Newroz</a></li>
+      <li class="hide-sm"><a href="#music">Music</a></li>
+      <li class="hide-sm"><a href="#craft">Craft</a></li>
+      <li class="hide-sm"><a href="#memory">Memory</a></li>
+      <li><button class="pill" id="motion" type="button">Pause motion</button></li>
+    </ul>
+  </nav>
+</header>
+
+<nav class="rail" aria-label="Chapters">
+  <ol>
+    <li><a href="#land"><b>I</b><span>The land</span></a></li>
+    <li><a href="#time"><b>II</b><span>Through time</span></a></li>
+    <li><a href="#language"><b>III</b><span>Language</span></a></li>
+    <li><a href="#figures"><b>IV</b><span>Figures</span></a></li>
+    <li><a href="#newroz"><b>V</b><span>Newroz</span></a></li>
+    <li><a href="#music"><b>VI</b><span>Music</span></a></li>
+    <li><a href="#craft"><b>VII</b><span>Craft</span></a></li>
+    <li><a href="#table"><b>VIII</b><span>Table</span></a></li>
+    <li><a href="#memory"><b>IX</b><span>Memory</span></a></li>
+  </ol>
+</nav>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="title">
+    <div class="stage">
+      <div class="sky dawn"></div>
+      <div class="sky night"></div>
+      <div class="stars"></div>
+      <div class="sun-wrap"><svg class="spin" data-sun viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+      <svg class="range r1" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 250 90 205l80 23 110-78 80 46 90-36 110-68 90 58 90-32 110 58 110-72 90 46 90-22 110 54 90-42 100 32V400H0Z"/></svg>
+      <div class="range r1 summit" aria-hidden="true"><div class="hero-flag"><span class="pole"></span><div class="flag" data-strips="16"></div></div></div>
+      <svg class="range r2" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="m0 292 110-52 100 36 110-62 100 48 100-36 120 44 120-64 120 50 110-28 110 42 110-54 110 42 120-26V400H0Z"/></svg>
+      <svg class="range r3" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="m0 330 130-42 130 34 120-46 120 36 120-22 120 38 120-44 130 34 120-26 120 38 120-30 90 18V400H0Z"/></svg>
+      <svg class="range r4" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="m0 368 170-34 150 26 150-34 170 32 160-20 160 28 160-34 170 28 150-18V400H0Z"/></svg>      <div class="hero-copy">
+        <h1 id="title">
+          <span class="w"><span style="--i:0">Kurdish</span></span>
+          <span class="w"><span style="--i:1"><em>Heritage</em></span></span>
+        </h1>
+        <p class="h1-ku" lang="ckb" dir="rtl">کەلەپووری کورد</p>
+        <p class="lede">Between the Zagros and Taurus mountains lives a people with their own language, music and calendar, carried through thousands of years by song, by craft and by memory.</p>
+      </div>
+      <p class="proverb">“The Kurds have no friends but the mountains.”<small>Kurdish proverb</small></p>
+      <p class="cue" aria-hidden="true">Scroll to sunrise</p>
+    </div>
+  </section>
+
+  <section class="land pad" id="land" aria-labelledby="land-h">
+    <div>
+      <p class="eyebrow"><span class="n">I</span> The land <span lang="ku">Welat</span> <span lang="ckb" dir="rtl">نیشتمان</span></p>
+      <h2 id="land-h" class="sr-only">The land</h2>
+      <p class="big" data-words>Kurdistan stretches across the mountains and plains where Turkey, Iraq, Iran and Syria meet. It is home to an estimated 30 to 40 million Kurds, with a diaspora reaching from Berlin to Nashville. This is a window into what they carry with them.</p>
+    </div>
+    <ul class="quarters">
+      <li><b lang="ku">Bakur</b><span>North · Turkey</span></li>
+      <li><b lang="ku">Başûr</b><span>South · Iraq</span></li>
+      <li><b lang="ku">Rojhilat</b><span>East · Iran</span></li>
+      <li><b lang="ku">Rojava</b><span>West · Syria</span></li>
+    </ul>
+  </section>
+
+  <section class="moon" aria-labelledby="moon-h">
+    <div class="moon-pin" style={`--moon-bg: url(${moonBg.src})`}>
+      <div class="moon-copy">
+        <p class="eyebrow">Interlude <span lang="ku">Hewlêr</span> <span lang="ckb" dir="rtl">هەولێر</span></p>
+        <h2 id="moon-h">Six thousand years <em>on one hill</em></h2>
+        <p class="prose">At night the walls of Hewlêr Citadel glow above the city. People have lived on this hill for more than 6,000 years.</p>
+      </div>
+      <Picture src={citadelNight} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000, 1122]} sizes="(max-width: 760px) 100vw, 45vw" class="moon-img" loading="lazy" decoding="async" alt="Hewlêr Citadel at night under a full moon, its walls lit by warm windows and the Kurdish flag flying above" />
+    </div>
+  </section>
+
+  <section class="time" id="time" aria-labelledby="time-h">
+    <div class="pin">
+      <div class="track">
+        <div class="time-title">
+          <p class="eyebrow"><span class="n">II</span> <span lang="ku">Dîrok</span> <span lang="ckb" dir="rtl">مێژوو</span></p>
+          <h2 id="time-h">Through <em>time</em></h2>
+          <p>From the first people of these mountains to the first Kurdish alphabet in Latin letters. Keep scrolling.</p>
+        </div>
+        <article class="era tilt">
+          <p class="when">Paleolithic</p>
+          <h3>Shanidar Cave</h3>
+          <p class="ku" lang="ku">Şaneder</p>
+          <p>Tens of thousands of years ago, Neanderthals lived and buried their dead in this cave in the Bradost mountains. Its excavations changed how the world understands them.</p>
+        </article>
+        <article class="era tilt">
+          <p class="when">c. 9600 BCE</p>
+          <h3>Göbekli Tepe</h3>
+          <p class="ku">near Riha (Şanlıurfa)</p>
+          <p>Hunter-gatherers raised giant carved stone pillars here, among the oldest monumental structures known anywhere on Earth.</p>
+        </article>
+        <article class="era tilt">
+          <p class="when">c. 7000 BCE</p>
+          <h3>Jarmo</h3>
+          <p class="ku">near Çemçemal</p>
+          <p>One of the earliest farming villages ever found: wheat, barley, and the first steps from foraging to settled life.</p>
+        </article>
+        <article class="era tilt">
+          <p class="when">6,000+ years</p>
+          <h3>Hewlêr Citadel</h3>
+          <p class="ku" lang="ckb" dir="rtl">قەڵای هەولێر</p>
+          <p>Rising above Erbil, one of the oldest continuously inhabited places in the world. A UNESCO World Heritage Site since 2014.</p>
+        </article>
+        <article class="era tilt">
+          <p class="when">1597</p>
+          <h3>Şerefname</h3>
+          <p class="ku" lang="ku">Şerefxanê Bedlîsî</p>
+          <p>The prince of Bitlis writes the first known history of the Kurds, their dynasties and their principalities.</p>
+        </article>
+        <article class="era tilt">
+          <p class="when">1692</p>
+          <h3>Mem û Zîn</h3>
+          <p class="ku" lang="ku">Ehmedê Xanî</p>
+          <p>Xanî completes his epic of two lovers kept apart, the great classic of Kurdish literature.</p>
+        </article>
+        <article class="era tilt">
+          <p class="when">1898</p>
+          <h3>Kurdistan</h3>
+          <p class="ku">the first Kurdish newspaper</p>
+          <p>Printed in Cairo on 22 April. The date is now marked every year as Kurdish Journalism Day.</p>
+        </article>
+        <article class="era tilt">
+          <p class="when">1932</p>
+          <h3>Hawar</h3>
+          <p class="ku" lang="ku">Celadet Alî Bedirxan</p>
+          <p>In Damascus, the journal Hawar publishes the Latin Kurdish alphabet, still used by millions today.</p>
+        </article>
+      </div>
+      <div class="time-bar" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="lang pad" id="language" aria-labelledby="lang-h">
+    <p class="eyebrow"><span class="n">III</span> <span lang="ku">Ziman</span> <span lang="ckb" dir="rtl">زمان</span></p>
+    <h2 id="lang-h" class="reveal">One language, <em>many voices</em></h2>
+    <p class="sr-only">Kurdistan, written in Latin, Arabic-based and Cyrillic scripts.</p>
+    <p class="morph" aria-hidden="true">
+      <span class="on" lang="ku">Kurdistan</span>
+      <span lang="ckb" dir="rtl">کوردستان</span>
+      <span lang="ku-Cyrl">Кӧрдьстан</span>
+    </p>
+    <p class="morph-cap" aria-hidden="true">One word, three scripts. Kurds in the Soviet Union wrote Kurdish in Cyrillic.</p>
+    <div class="split lang-split">
+      <figure class="photo tilt rise">
+        <Picture src={kurdiElders} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 760px) 90vw, 520px" loading="lazy" decoding="async" alt="Three elderly Kurdish men in traditional dress and patterned turbans sit on a red carpet beneath the word Kurdî in large Sorani script" />
+        <figcaption><span lang="ckb" dir="rtl">کوردی</span> means “Kurdish”. Artwork: twanbaaa</figcaption>
+      </figure>
+      <div class="facts reveal">
+        <div><b>Indo-European</b><p>Kurdish belongs to the Iranian branch of the Indo-European family: a cousin of Persian, and a distant relative of English.</p></div>
+        <div><b lang="ku">Kurmanji</b><p>The most widely spoken variety, written mostly in the Latin alphabet across Bakur and Rojava.</p></div>
+        <div><b lang="ku">Soranî</b><p>Spoken across much of Başûr and Rojhilat, written right to left in an Arabic-based script.</p></div>
+      </div>
+    </div>
+    <p class="hint">Tap a word to see it in Sorani.</p>
+    <div class="words">
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">roj</b><small>sun</small></span><span class="b"><b lang="ckb" dir="rtl">ڕۆژ</b><small>roj · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">çiya</b><small>mountain</small></span><span class="b"><b lang="ckb" dir="rtl">چیا</b><small>çiya · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">agir</b><small>fire</small></span><span class="b"><b lang="ckb" dir="rtl">ئاگر</b><small>agir · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">av</b><small>water</small></span><span class="b"><b lang="ckb" dir="rtl">ئاو</b><small>aw · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">nan</b><small>bread</small></span><span class="b"><b lang="ckb" dir="rtl">نان</b><small>nan · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">welat</b><small>homeland</small></span><span class="b"><b lang="ckb" dir="rtl">نیشتمان</b><small>niştiman · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">azadî</b><small>freedom</small></span><span class="b"><b lang="ckb" dir="rtl">ئازادی</b><small>azadî · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">dil</b><small>heart</small></span><span class="b"><b lang="ckb" dir="rtl">دڵ</b><small>dił · Sorani</small></span></span></button>
+    </div>
+  </section>
+
+  <section class="figures" id="figures" aria-labelledby="figs-h">
+    <div class="book-stage">
+      <div class="figs-head">
+        <p class="eyebrow"><span class="n">IV</span> <span lang="ku">Navdar</span> <span lang="ckb" dir="rtl">ناودار</span></p>
+        <h2 id="figs-h">The people who <em>carried it</em></h2>
+        <p class="fig-count" aria-hidden="true"></p>
+      </div>
+      <div class="book">
+        {leaves.map(({ front, back }) => (
+          <div class="leaf">
+            {front === 'cover' ? (
+              <div class="face front page cover">
+                <svg data-sun viewBox="-100 -100 200 200" aria-hidden="true"></svg>
+                <p class="cover-ku" lang="ckb" dir="rtl">ناودار</p>
+                <p class="cover-title">A book of <em>Kurdish lives</em></p>
+                <p class="cover-sub">Navdar · {FIGURES.length} figures</p>
+              </div>
+            ) : (
+              <article class="face front page bio" data-story={FIGURES[front].story}>
+                <span class="band" aria-hidden="true"></span>
+                <p class="no">{roman(front + 1)}</p>
+                <p class="ku-name" lang="ckb" dir="rtl">{FIGURES[front].ku}</p>
+                <h3>{FIGURES[front].name}</h3>
+                <p class="yrs">{FIGURES[front].years}</p>
+                <p class="role">{FIGURES[front].role}</p>
+                <p class="text">{FIGURES[front].text}</p>
+              </article>
+            )}
+            {back === 'colophon' ? (
+              <div class="face back page colophon" aria-hidden="true">
+                <svg data-sun viewBox="-100 -100 200 200"></svg>
+                <p>More lives will be added to this book.</p>
+                <p class="lat">Kurdish Heritage</p>
+              </div>
+            ) : (
+              <div class="face back page calli" aria-hidden="true" data-portrait={FIGURES[back].portrait}>
+                <p class="no">{roman(back + 1)}</p>
+                <div class="shamsa">
+                  <svg data-sun viewBox="-100 -100 200 200"></svg>
+                  <p class={FIGURES[back].ku.length > 9 ? 'big long' : 'big'} lang="ckb" dir="rtl">{FIGURES[back].ku}</p>
+                </div>
+                <span class="orn"></span>
+                <p class="lat">{FIGURES[back].name}</p>
+              </div>
+            )}
+          </div>
+        ))}
+        <div class="page index">
+          <p class="ix-head"><span lang="ckb" dir="rtl">پێڕست</span> Index</p>
+          <ol>
+            {FIGURES.map((f, i) => (
+              <li data-story={f.story}><span class="ix-n">{roman(i + 1)}</span><b>{f.name}</b><span class="yrs">{f.years}</span></li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="kinetic" aria-hidden="true">
+    <p class="k1"><span lang="ku">Azadî</span><span lang="ckb" dir="rtl">ئازادی</span><span lang="ku">Newroz</span><span lang="ckb" dir="rtl">نەورۆز</span><span lang="ku">Kurdistan</span><span lang="ckb" dir="rtl">کوردستان</span><span lang="ku">Azadî</span><span lang="ckb" dir="rtl">ئازادی</span><span lang="ku">Newroz</span><span lang="ckb" dir="rtl">نەورۆز</span><span lang="ku">Kurdistan</span><span lang="ckb" dir="rtl">کوردستان</span></p>
+    <p class="k2"><span lang="ku">Bi xêr hatin</span><span lang="ckb" dir="rtl">بەخێربێن</span><span lang="ku">Welat</span><span lang="ckb" dir="rtl">نیشتمان</span><span lang="ku">Bi xêr hatin</span><span lang="ckb" dir="rtl">بەخێربێن</span><span lang="ku">Welat</span><span lang="ckb" dir="rtl">نیشتمان</span><span lang="ku">Bi xêr hatin</span><span lang="ckb" dir="rtl">بەخێربێن</span><span lang="ku">Welat</span><span lang="ckb" dir="rtl">نیشتمان</span></p>
+  </div>
+
+  <section class="newroz pad" id="newroz" aria-labelledby="newroz-h">
+    <canvas id="embers" aria-hidden="true"></canvas>
+    <div class="split">
+      <div class="n21" aria-hidden="true">
+        <svg class="spin" data-sun viewBox="-100 -100 200 200"></svg>
+        <div><b>21</b><small>March</small></div>
+      </div>
+      <div>
+        <p class="eyebrow"><span class="n">V</span> The new day <span lang="ckb" dir="rtl">نەورۆز</span></p>
+        <h2 id="newroz-h" class="reveal" lang="ku">Newroz</h2>
+        <p class="prose reveal">Legend tells of Zahhak, a tyrant king, and of Kawa the blacksmith, who rose against him. When the tyrant fell, fires were lit on the mountaintops to carry the news from valley to valley. Kurds have lit them every spring since.</p>
+        <p class="prose reveal">Newroz means “new day”. In Akrê, thousands climb the mountainside with torches until the whole slope glows like a river of fire.</p>
+        <p class="aside reveal">The sun at the heart of the Kurdish flag has 21 rays, often said to recall the 21st of March.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="music pad" id="music" aria-labelledby="music-h">
+    <div class="split">
+      <div>
+        <p class="eyebrow"><span class="n">VI</span> <span lang="ku">Dengbêj</span> <span lang="ckb" dir="rtl">دەنگبێژ</span></p>
+        <h2 id="music-h" class="reveal">The voice of the <em>mountains</em></h2>
+        <p class="prose reveal">For centuries, history was sung. The dengbêj, singer-storytellers, carried epics of love, war and exile from village to village, often with no instrument but the human voice.</p>
+        <dl class="instruments reveal">
+          <div><dt lang="ku">Def</dt><dd>Large frame drum lined with metal rings that shimmer on every stroke.</dd></div>
+          <div><dt lang="ku">Tembûr</dt><dd>Long-necked lute, sacred in Yarsan ritual music.</dd></div>
+          <div><dt lang="ku">Bilûr</dt><dd>The shepherd’s flute of the high pastures.</dd></div>
+          <div><dt lang="ku">Zirne û dehol</dt><dd>Shawm and drum: the sound of every wedding.</dd></div>
+        </dl>
+      </div>
+      <div class="player" role="region" aria-labelledby="songs-h">
+        <div class="deck" aria-hidden="true">
+          <div class="record"><div class="disc"><div class="label"><svg data-sun viewBox="-100 -100 200 200"></svg></div></div></div>
+          <div class="sleeve"><svg data-sun viewBox="-100 -100 200 200"></svg><b>Kurdish Heritage</b><span lang="ckb" dir="rtl">گۆرانی کوردی</span></div>
+          <div class="arm"></div>
+        </div>
+        <div class="now">
+          <h3 id="songs-h" class="sr-only">Kurdish songs</h3>
+          <p class="np" aria-live="polite"><b id="np-title">Kurdish songs</b><span id="np-artist">Choose a song below.</span></p>
+          <div class="np-ctl">
+            <button class="pill" id="prev" type="button" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+            <button class="play-btn" id="play" type="button" aria-label="Play"><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+            <button class="pill" id="next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+          </div>
+          <input id="seek" type="range" min="0" max="100" step=".1" value="0" aria-label="Song position">
+          <ol class="tracklist"></ol>
+          <audio id="audio" preload="none"></audio>
+        </div>
+      </div>
+    </div>
+
+    <div class="govend split">
+      <div class="stage3d" aria-hidden="true"><div class="ring"></div></div>
+      <div>
+        <p class="eyebrow">Dance <span lang="ckb" dir="rtl">هەڵپەڕکێ</span></p>
+        <h3 class="h3 reveal" lang="ku">Govend</h3>
+        <p class="prose reveal">At weddings and at Newroz, dancers link little fingers and move as one, shoulder to shoulder, stepping to the drum. At the head of the line the <i lang="ku">serçopî</i> leads, spinning a handkerchief in the air.</p>
+        <figure class="photo tilt govend-photo rise">
+          <Picture src={govendWomen} formats={["avif"]} fallbackFormat="webp" widths={[400, 683]} sizes="(max-width: 760px) 90vw, 520px" loading="lazy" decoding="async" alt="Women in sequined traditional dresses dance govend in a line at night, the leader at the front waving a scarf" />
+          <figcaption>The serçopî leads the line.</figcaption>
+        </figure>
+      </div>
+    </div>
+    <template id="dancer"><div class="dancer"><svg viewBox="0 0 60 120"><circle cx="30" cy="14" r="9"/><path class="dress" d="M22 28h16l8 72H14z"/><path d="M22 32 2 54M38 32l20 22M24 100v16M36 100v16" fill="none"/><path class="kerchief" d="m58 54 9-15 5 11z"/></svg></div></template>
+  </section>
+
+  <section class="craft pad" id="craft" aria-labelledby="craft-h">
+    <div class="split">
+      <div>
+        <p class="eyebrow"><span class="n">VII</span> Craft &amp; dress</p>
+        <h2 id="craft-h" class="reveal">Woven <em>memory</em></h2>
+        <p class="prose reveal">Kurdish women have woven kilims and carpets for generations, reading their patterns like a language: diamonds, hooks and stars passed from mother to daughter.</p>
+        <p class="prose reveal">The asymmetric knot used in fine rugs around the world is called the Senneh knot, after Sine (Sanandaj), a Kurdish city.</p>
+      </div>
+      <svg class="kilim tilt" viewBox="0 0 480 768" role="img" aria-label="Illustration of a Kurdish-style kilim with diamond motifs in red, gold and green">
+        <defs>
+          <pattern id="loz" x="48" y="96" width="96" height="96" patternUnits="userSpaceOnUse">
+            <rect width="96" height="96" fill="#1d2147"/>
+            <path d="M48 4 92 48 48 92 4 48z" fill="#c8303a"/>
+            <path d="M48 18 78 48 48 78 18 48z" fill="#f2b632"/>
+            <path d="M48 32 64 48 48 64 32 48z" fill="#2f9a52"/>
+            <path d="M48 42 54 48 48 54 42 48z" fill="#f4ead8"/>
+            <path d="M0 0h10L0 10zm96 0H86l10 10zM0 96h10L0 86zm96 0H86l10-10z" fill="#f4ead8"/>
+          </pattern>
+          <pattern id="teeth" x="36" y="60" width="24" height="24" patternUnits="userSpaceOnUse">
+            <rect width="24" height="24" fill="#f4ead8"/>
+            <path d="M0 24 12 0l12 24z" fill="#c8303a"/>
+          </pattern>
+          <pattern id="fringe" x="20" width="8" height="40" patternUnits="userSpaceOnUse">
+            <rect x="3" width="2" height="40" fill="#e9dcc4"/>
+          </pattern>
+        </defs>
+        <rect x="20" y="0" width="440" height="40" fill="url(#fringe)"/>
+        <rect x="20" y="728" width="440" height="40" fill="url(#fringe)"/>
+        <rect x="16" y="40" width="448" height="688" fill="#6e1622"/>
+        <rect x="36" y="60" width="408" height="24" fill="url(#teeth)"/>
+        <rect x="36" y="684" width="408" height="24" fill="url(#teeth)"/>
+        <rect x="48" y="96" width="384" height="576" fill="url(#loz)"/>
+      </svg>
+    </div>
+
+    <div class="split attire">
+      <figure class="photo tilt">
+        <Picture src={traditionalDress} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 760px) 90vw, 520px" loading="lazy" decoding="async" alt="Young Kurdish men and women in traditional dress gather in a room with stained-glass windows, wool tassels and carpets" />
+        <figcaption>Photo: ANEI Photography</figcaption>
+      </figure>
+      <div>
+        <h3 class="h3 reveal">Dressed for <em>celebration</em></h3>
+        <div class="garments reveal">
+          <div><b lang="ku">Şal û şapik</b><p>The men’s suit: a woollen jacket and wide trousers, tied with a long sash.</p></div>
+          <div><b>Women’s dress</b><p>Long, layered dresses in brilliant colours, with sequins, coins and gold for celebrations.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bazaar" aria-labelledby="bazaar-h">
+    <div class="bz-pin">
+      <div class="bz-stage">
+        <Picture src={bazaarHall} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000, 1200]} sizes="100vw" class="bz-hall" loading="lazy" decoding="async" alt="The long vaulted brick corridor of the covered bazaar in Hewlêr, lined with sweet and spice stalls, a Kurdish flag hanging at its far end" />
+        <div class="bz-copy">
+          <p class="eyebrow">Interlude <span lang="ku">Bazar</span></p>
+          <h2 id="bazaar-h">Walk into <em>the bazaar</em></h2>
+          <p class="prose">Below Hewlêr Citadel, under vaults of yellow brick, the covered bazaar still sells everything: sweets, spices, cloth, kilims and caps. Keep scrolling to walk in.</p>
+        </div>
+      </div>
+      <div class="stalls">
+        <figure class="stall s1"><Picture src={bazaarKilims} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 900]} sizes="(max-width: 760px) 50vw, 320px" loading="lazy" decoding="async" alt="A shop front hung with kilims, woven bags, Kurdish flags and lanterns, with walking sticks and pottery below" /><figcaption>Kilims, flags and walking sticks</figcaption></figure>
+        <figure class="stall s2"><Picture src={bazaarBeadwork} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 900]} sizes="(max-width: 760px) 50vw, 320px" loading="lazy" decoding="async" alt="A wall of beaded mirrors and tasselled hangings above piles of coin-trimmed embroidered caps" /><figcaption>Beadwork, mirrors and embroidered caps</figcaption></figure>
+        <figure class="stall s3"><Picture src={citadelStreet} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 900]} sizes="(max-width: 760px) 50vw, 320px" loading="lazy" decoding="async" alt="Souvenir stalls with scarves, hats and small Kurdish flags on a cobbled street below the citadel walls, in late sunlight" /><figcaption>Stalls at the foot of the citadel</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="table pad" id="table" aria-labelledby="table-h">
+    <div class="split">
+      <div>
+        <p class="eyebrow"><span class="n">VIII</span> <span lang="ku">Mêvanî</span> <span lang="ckb" dir="rtl">میوانداری</span></p>
+        <h2 id="table-h" class="reveal">A seat at <em>the table</em></h2>
+        <p class="prose reveal">In a Kurdish home, a guest is never just a guest. There is always tea, and there is always more food than anyone can finish.</p>
+      </div>
+      <figure class="photo">
+        <div class="curtained">
+          <Picture src={coupleTea} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 760px) 90vw, 480px" loading="lazy" decoding="async" alt="An elderly Kurdish couple sit on a red carpet sharing watermelon, a teapot warming on a stove beside them and quilts stacked high behind" />
+          <span class="curtain l" aria-hidden="true"></span><span class="curtain r" aria-hidden="true"></span>
+        </div>
+        <figcaption>Watermelon and tea, shared at home.</figcaption>
+      </figure>
+    </div>
+    <ul class="dishes">
+      <li><i>01</i><b lang="ku">Dolme</b><p>Vine leaves, onions and peppers stuffed with rice and slow-cooked together in one pot.</p></li>
+      <li><i>02</i><b lang="ku">Kutilk</b><p>Crisp bulgur shells filled with spiced minced meat.</p></li>
+      <li><i>03</i><b lang="ku">Mastaw</b><p>A cold, lightly salted yogurt drink, often with dried mint.</p></li>
+      <li><i>04</i><b lang="ku">Çay</b><p>Strong black tea in small glasses, offered to every guest.</p></li>
+    </ul>
+  </section>
+
+  <section class="memory pad" id="memory" aria-labelledby="memory-h">
+    <div class="candle" aria-hidden="true"><svg class="spin" data-sun viewBox="-100 -100 200 200"></svg><span class="flame"></span><i></i></div>
+    <p class="eyebrow"><span class="n">IX</span> <span lang="ku">Bîranîn</span></p>
+    <h2 id="memory-h" class="reveal">Heritage is also <em>memory</em></h2>
+    <ul class="dates">
+      <li class="recall"><b>Halabja · 16 March 1988</b><span>Thousands of civilians killed in a chemical attack.</span></li>
+      <li class="recall"><b>Anfal · 1986–1989</b><span>A campaign that destroyed thousands of villages and took tens of thousands of lives.</span></li>
+      <li class="recall"><b>Shingal · 3 August 2014</b><span>Genocide against the Êzidî Kurds.</span></li>
+    </ul>
+    <p class="prose reveal">We remember, so that what was lost is never forgotten.</p>
+  </section>
+
+  <section class="close" aria-labelledby="close-h">
+    <p class="close-text reveal">Kurdistan is not only a place on a map. It is a language spoken at kitchen tables in Hewlêr and in Berlin, a song carried by a dengbêj, a fire lit on a mountain every spring.</p>
+    <div class="close-flag" role="img" aria-label="The Kurdish flag waving: red, white and green stripes with a golden sun of 21 rays"><span class="pole"></span><div class="flag" data-strips="44"></div></div>
+    <h2 id="close-h" class="piroz reveal"><span lang="ku">Newroz pîroz be</span><span lang="ckb" dir="rtl">نەورۆز پیرۆز بێت</span></h2>
+  </section>
+</main>
+
+<footer>
+  <div><b>Kurdish Heritage</b>A university project by [Your name]. Designed and built with AI assistance. Every illustration on this page is drawn in code. The 3D mountains use real elevation data from the AWS Terrain Tiles dataset (SRTM and others).</div>
+  <div><b>Further reading</b>UNESCO World Heritage Centre · Encyclopaedia Britannica · Encyclopædia Iranica · Kurdish Heritage Institute, Silêmanî</div>
+  <div><b>Photographs</b>Traditional dress: ANEI Photography · “Kurdî” artwork: twanbaaa · Citadel at night, bazaar, govend and tea photographs: [add photographer credits]</div>
+</footer>
+
+<script>
+  import '../scripts/site.js';
+  import '../scripts/life-map.js';
+</script>
+</body>
+</html>

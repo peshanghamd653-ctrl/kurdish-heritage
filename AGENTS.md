@@ -1,0 +1,52 @@
+# Kurdish Heritage
+
+A one-page website about Kurdistan, the Kurdish people and their heritage, built for a university competition.
+The look is bold and cinematic, with Kurdish identity throughout. Claude Code and ChatGPT both work on this repo: read this file before any change.
+
+## Run
+
+- `npm ci` once, then `npm run dev` and open http://localhost:4321
+- `npm run build` writes the static site to `dist/`. It must build with no errors before you finish a change.
+
+## Stack
+
+- Astro 7 static site with plain JS and CSS. No UI framework, no Tailwind.
+- `three`: the 3D hero. Loads only where WebGL 2 works; the drawn SVG mountains are the fallback.
+- `leaflet`: the life maps. Loaded only when a map opens. Tiles from OpenTopoMap.
+- `lenis`: smooth scrolling.
+- Fonts are self-hosted with Fontsource: Fraunces, Inter, Noto Naskh Arabic (Sorani), Noto Serif.
+- Do not add a dependency when the installed ones or the platform can do the job.
+
+## Where things are
+
+- `src/pages/index.astro`: all page markup. Sections in order: hero, land, moon, time, language, figures, newroz, music, craft, bazaar, table, memory, close.
+- `src/styles/site.css`: all page styles. Design tokens are in `:root` at the top. Base styles that work everywhere come first; scroll-driven animations come later, inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: view())`.
+- `src/styles/life-map.css`: the life map dialog and its entry buttons.
+- `src/scripts/site.js`: page behaviour (smooth scroll, the figures book, songs, portraits, section rail).
+- `src/scripts/hero3d.js`: the 3D Zagros hero, built from real elevation data in `public/terrain/zagros.png`.
+- `src/scripts/life-map.js`: the interactive life map dialog.
+- `src/data/figures.js`: the figures in the book (the "Navdar" section).
+- `src/data/life-stories.js`: places, dates, certainty and sources for each life map.
+- `src/assets/photos/`: photos, served through Astro `<Picture>` as AVIF with WebP fallback.
+- `public/songs/`, `public/figures/`: empty slots for songs and portraits; see the README in each.
+
+## Rules
+
+1. **History must be accurate.** Never invent dates, birthplaces, events, routes, quotations, achievements or names. Every life-map fact has a source in `life-stories.js`; uncertain facts are marked `approximate` or `disputed` with a note. If a fact cannot be verified, leave it out and say so.
+2. **Keep the design system.** Use the tokens in `:root` (`--bg`, `--cream`, `--gold`, `--red`, `--green`, `--serif`, `--sans`, `--ease`, `--gut`). Kurdish motifs stay: flag colours, kilim patterns, and the sun with exactly 21 rays (`<svg data-sun>`, drawn by `site.js`). No generic card grids or template look.
+3. **Every effect has a fallback.** With reduced motion, or in a browser without scroll-driven animations, all content must still show and work.
+4. **Accessibility.** Everything works by keyboard. Photos have alt text. Sorani text has `lang="ckb" dir="rtl"`.
+5. **Small, focused changes.** Do not rebuild, restructure or restyle sections the task does not touch. Do not break what works.
+6. **Sensitive history.** A memorial section on the Anfal campaign and Halabja is planned. It must be non-graphic and respectful, and use verified sources only. Never invent victims' names.
+
+## Two AIs, one repo
+
+- Before you start, `git status` must be clean. If it is not, stop and ask the owner.
+- After a change: run `npm run build`, then commit with a message that says what changed.
+- Never edit while the other assistant is in the middle of a task.
+
+## Still to fill in (by the owner)
+
+- `[Your name]` and the missing photographer credits in the footer of `src/pages/index.astro`.
+- Songs: list them in `SONGS` in `src/scripts/site.js` and put the files in `public/songs/`.
+- Portraits: set `portrait` on a figure in `src/data/figures.js` and put the file in `public/figures/`.

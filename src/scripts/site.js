@@ -1,0 +1,250 @@
+import Lenis from 'lenis';
+
+(() => {
+  const root = document.documentElement;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let paused = reduce;
+
+  // The Kurdish sun: 21 rays around a disc.
+  const rays = Array.from({ length: 21 }, (_, i) => `<polygon style="--k:${i}" points="-7.2,-50 7.2,-50 0,-96" transform="rotate(${(i * 360 / 21).toFixed(3)})"/>`).join('');
+  document.querySelectorAll('svg[data-sun]').forEach(s => s.insertAdjacentHTML('afterbegin', rays + '<circle r="52"/>'));
+
+  // The Kurdish flag as an image for the cloth strips: red, white, green and the 21-ray sun.
+  const flagSVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><path fill="#ED2024" d="M0 0h300v67H0z"/><path fill="#fff" d="M0 67h300v66H0z"/><path fill="#278E43" d="M0 133h300v67H0z"/><g fill="#FEBD11" transform="translate(150 100) scale(.34)">${rays}<circle r="52"/></g></svg>`;
+  root.style.setProperty('--flag', `url("data:image/svg+xml,${encodeURIComponent(flagSVG)}")`);
+  document.querySelectorAll('.flag').forEach(f => {
+    const n = +f.dataset.strips;
+    f.style.setProperty('--n', n);
+    for (let i = 0; i < n; i++) {
+      const s = document.createElement('i');
+      s.style.setProperty('--i', i);
+      f.append(s);
+    }
+  });
+
+  // Split the intro into words so each lights up on scroll.
+  document.querySelectorAll('[data-words]').forEach(el => {
+    const words = el.textContent.trim().split(/\s+/);
+    el.textContent = '';
+    words.forEach((w, i) => {
+      const s = document.createElement('span');
+      s.className = 'word';
+      s.textContent = w;
+      el.append(s, i < words.length - 1 ? ' ' : '');
+    });
+  });
+
+  // Govend: 16 dancers in a ring, the first one leads.
+  const ring = document.querySelector('.ring'), tpl = document.getElementById('dancer');
+  const dress = ['var(--red)', 'var(--gold)', 'var(--green)', '#e9dcc4'];
+  for (let i = 0; i < 16; i++) {
+    const d = tpl.content.firstElementChild.cloneNode(true);
+    d.style.setProperty('--i', i);
+    d.style.setProperty('--c', dress[i % 4]);
+    if (i === 0) d.classList.add('lead');
+    ring.append(d);
+  }
+
+  // Figures book: the leaves, the scroll length and the counter follow the number of pages.
+  const book = document.querySelector('.book'), bookSection = document.querySelector('.figures');
+  const bookLeaves = [...book.querySelectorAll('.leaf')];
+  bookSection.style.setProperty('--leaves', bookLeaves.length);
+  bookSection.style.setProperty('--total', book.querySelectorAll('.bio').length);
+  // Keyboard focus on a page that is turned away (or still closed) scrolls the book to that page.
+  const turnTo = progress => {
+    const top = bookSection.getBoundingClientRect().top + scrollY;
+    scrollTo({ top: top + progress * (bookSection.offsetHeight - innerHeight), behavior: 'instant' });
+  };
+  bookLeaves.forEach((leaf, k) => {
+    leaf.style.setProperty('--k', k);
+    leaf.addEventListener('focusin', () => {
+      if (getComputedStyle(leaf).animationName !== 'none') turnTo(.04 + (k + .05) * .92 / bookLeaves.length);
+    });
+  });
+  book.querySelector('.index').addEventListener('focusin', () => {
+    if (getComputedStyle(bookLeaves[0]).animationName !== 'none') turnTo(.98);
+  });
+
+  // Section headings rise word by word (the hero and pinned scenes animate their own text).
+  document.querySelectorAll('h2.reveal:not(.piroz), h3.reveal').forEach(h => {
+    h.classList.replace('reveal', 'rise-words');
+    const texts = [];
+    const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) texts.push(walk.currentNode);
+    let k = 0;
+    texts.forEach(t => {
+      const frag = document.createDocumentFragment();
+      t.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (!part.trim()) return frag.append(part);
+        const mask = document.createElement('span'), word = document.createElement('span');
+        mask.className = 'mw';
+        word.textContent = part;
+        word.style.setProperty('--wi', k++);
+        mask.append(word);
+        frag.append(mask);
+      });
+      t.replaceWith(frag);
+    });
+  });
+
+  // Word cards flip to Sorani.
+  document.querySelectorAll('.wcard').forEach(b => b.addEventListener('click', () => b.classList.toggle('flip')));
+
+  // Script morph: Latin, Arabic-based, Cyrillic.
+  const morph = document.querySelectorAll('.morph span');
+  let mi = 0;
+  setInterval(() => {
+    if (paused) return;
+    morph[mi].classList.remove('on');
+    mi = (mi + 1) % morph.length;
+    morph[mi].classList.add('on');
+  }, 2600);
+
+  // Newroz embers.
+  const cv = document.getElementById('embers'), g = cv.getContext('2d');
+  let W = 0, H = 0, raf = 0, onScreen = false;
+  const embers = [];
+  const spawn = p => Object.assign(p, {
+    x: Math.random() * W, y: H + 10, r: .8 + Math.random() * 2.2, vy: .5 + Math.random() * 1.3,
+    vx: (Math.random() - .5) * .5, life: 0, max: 180 + Math.random() * 260, hue: 18 + Math.random() * 28
+  });
+  const size = () => {
+    const d = Math.min(devicePixelRatio, 2);
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * d; cv.height = H * d;
+    g.setTransform(d, 0, 0, d, 0, 0);
+  };
+  const frame = () => {
+    g.clearRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    for (const p of embers) {
+      p.life++;
+      p.y -= p.vy;
+      p.x += p.vx + Math.sin(p.life / 25 + p.hue) * .35;
+      const a = Math.sin(Math.PI * Math.min(p.life / p.max, 1));
+      g.fillStyle = `hsla(${p.hue},100%,60%,${a * .12})`;
+      g.beginPath(); g.arc(p.x, p.y, p.r * 5, 0, 7); g.fill();
+      g.fillStyle = `hsla(${p.hue + 15},100%,72%,${a})`;
+      g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill();
+      if (p.life >= p.max) spawn(p);
+    }
+  };
+  const loop = () => { frame(); raf = requestAnimationFrame(loop); };
+  const syncEmbers = () => { cancelAnimationFrame(raf); if (onScreen && !paused) raf = requestAnimationFrame(loop); };
+  size();
+  for (let i = 0; i < 150; i++) {
+    const p = spawn({});
+    p.y = Math.random() * H;
+    p.life = Math.random() * p.max;
+    embers.push(p);
+  }
+  frame();
+  addEventListener('resize', () => { size(); frame(); });
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; syncEmbers(); }).observe(cv);
+
+  // WCAG 2.2.2: ambient motion needs a visible pause control. Reduced-motion users start paused.
+  const btn = document.getElementById('motion');
+  const setPaused = v => {
+    paused = v;
+    root.classList.toggle('paused', v);
+    btn.textContent = v ? 'Play motion' : 'Pause motion';
+    syncEmbers();
+  };
+  btn.addEventListener('click', () => setPaused(!paused));
+  setPaused(paused);
+
+  // Kurdish songs. Put the audio files in public/songs/ and list them here in play order, e.g.
+  // { title: 'Song title', artist: 'Singer', src: '/songs/song-title.mp3' },
+  const SONGS = [];
+  const player = document.querySelector('.player'), audioEl = document.getElementById('audio'), list = player.querySelector('.tracklist');
+  const playBtn = document.getElementById('play'), seek = document.getElementById('seek');
+  const npTitle = document.getElementById('np-title'), npArtist = document.getElementById('np-artist');
+  let cur = 0;
+  const load = i => {
+    cur = (i + SONGS.length) % SONGS.length;
+    const s = SONGS[cur];
+    audioEl.src = s.src;
+    npTitle.textContent = s.title;
+    npArtist.textContent = s.artist;
+    list.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === cur));
+  };
+  const playAt = i => { load(i); audioEl.play().catch(() => {}); };
+  SONGS.forEach((s, i) => {
+    const li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = `${s.title} · ${s.artist}`;
+    b.addEventListener('click', () => playAt(i));
+    li.append(b);
+    list.append(li);
+  });
+  if (SONGS.length) load(0);
+  else {
+    list.innerHTML = '<li class="empty">Songs coming soon.</li>';
+    player.querySelectorAll('button, input').forEach(c => { c.disabled = true; });
+  }
+  playBtn.addEventListener('click', () => audioEl.paused ? audioEl.play().catch(() => {}) : audioEl.pause());
+  document.getElementById('prev').addEventListener('click', () => playAt(cur - 1));
+  document.getElementById('next').addEventListener('click', () => playAt(cur + 1));
+  audioEl.addEventListener('play', () => { player.classList.add('playing'); playBtn.setAttribute('aria-label', 'Pause'); });
+  audioEl.addEventListener('pause', () => { player.classList.remove('playing'); playBtn.setAttribute('aria-label', 'Play'); });
+  audioEl.addEventListener('ended', () => playAt(cur + 1));
+  audioEl.addEventListener('timeupdate', () => { if (audioEl.duration) seek.value = audioEl.currentTime / audioEl.duration * 100; });
+  seek.addEventListener('input', () => { if (audioEl.duration) audioEl.currentTime = seek.value / 100 * audioEl.duration; });
+  audioEl.addEventListener('error', () => { if (SONGS.length) npArtist.textContent = `Can't find ${SONGS[cur].src}`; });
+
+  // Chapter rail: highlight the chapter crossing the middle of the screen; hidden over the hero.
+  const railLinks = [...document.querySelectorAll('.rail a')];
+  const chapterIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) railLinks.forEach(a => a.setAttribute('aria-current', a.hash === '#' + e.target.id));
+    });
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  [document.getElementById('top'), ...railLinks.map(a => document.querySelector(a.hash))].forEach(s => chapterIO.observe(s));
+
+  // Portraits: put a photo in public/figures/ and set `portrait: '/figures/name.webp'` on the figure in src/data/figures.js.
+  document.querySelectorAll('[data-portrait]').forEach(f => {
+    const img = new Image();
+    img.onload = () => { f.style.setProperty('--img', `url("${img.src}")`); f.classList.add('has-portrait'); };
+    img.src = f.dataset.portrait;
+  });
+
+  // Smooth, weighted scrolling (skipped for reduced motion).
+  if (!reduce) {
+    const lenis = new Lenis({ lerp: .1 });
+    const tick = t => { lenis.raf(t); requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  }
+
+  // 3D Zagros in the hero: loaded separately, only where WebGL 2 works. The drawn mountains stay otherwise.
+  if (document.createElement('canvas').getContext('webgl2')) {
+    import('./hero3d.js')
+      .then(m => m.startHero(document.querySelector('.stage'), { reduce }))
+      .catch(err => console.warn('3D hero unavailable, keeping the drawn mountains:', err));
+  }
+
+  // Photos tilt toward the pointer.
+  if (!reduce && matchMedia('(pointer: fine)').matches) {
+    // Hero depth: nearer mountain layers move further against the pointer.
+    const stage = document.querySelector('.stage');
+    stage.addEventListener('pointermove', e => {
+      stage.style.setProperty('--px', (e.clientX / innerWidth - .5) * 2);
+      stage.style.setProperty('--py', (e.clientY / innerHeight - .5) * 2);
+    });
+    document.querySelectorAll('.tilt').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - .5) * 10}deg`);
+        el.style.setProperty('--rx', `${((e.clientY - r.top) / r.height - .5) * -10}deg`);
+      });
+      el.addEventListener('pointerleave', () => { el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); });
+    });
+  }
+
+  // Self-check: Sorani text is marked right-to-left, every sun has its 21 rays.
+  console.assert([...document.querySelectorAll('[lang="ckb"]')].every(e => e.dir === 'rtl'), 'Sorani text missing dir="rtl"');
+  console.assert(SONGS.every(s => s.title && s.artist && s.src), 'each song needs a title, artist and src');
+  console.assert(book.querySelectorAll('.bio').length === bookLeaves.length - 1, 'book: one leaf per figure plus the cover');
+  console.assert([...document.querySelectorAll('.flag')].every(f => f.children.length === +f.dataset.strips), 'flag strips missing');
+  console.assert([...document.querySelectorAll('svg[data-sun]')].every(s => s.querySelectorAll('polygon').length === 21), 'Kurdish sun needs 21 rays');
+})();
