@@ -10,10 +10,11 @@ const SEG = 255;         // grid cells per side
 const Y_PER_M = 0.0026;  // world units per metre: about 4.7× the real relief, so the folds read
 const CONTOUR_M = 100;   // a gold contour line every 100 m
 
-// Camera flight: low in the southern foothills at night, high over the ranges at dawn, looking north toward Helgurd.
-// Looking slightly down only, so the ranges fill the lower part of the frame and the sun can rise above them.
+// Camera flight: low in the southern foothills at night, gliding north-west over the ranges, settling about 60 km
+// from the highest peak in view. END.look puts that summit right of centre and below the CSS sun (left 70%, top 50%),
+// clear of the title on the left; solved for a 16:10 screen.
 const START = { pos: new THREE.Vector3(10, 7.5, 40), look: new THREE.Vector3(2, 5.5, -10) };
-const END = { pos: new THREE.Vector3(2, 19, 16), look: new THREE.Vector3(-10, 12, -30) };
+const END = { pos: new THREE.Vector3(-10, 17, -7), look: new THREE.Vector3(-28.21, 12.42, -36.1) };
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };

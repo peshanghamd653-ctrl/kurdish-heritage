@@ -212,6 +212,11 @@ import Lenis from 'lenis';
   // Smooth, weighted scrolling (skipped for reduced motion).
   if (!reduce) {
     const lenis = new Lenis({ lerp: .1 });
+    // "Begin the journey" glides through the whole sunrise instead of jumping past it.
+    document.querySelector('.cue').addEventListener('click', e => {
+      e.preventDefault();
+      lenis.scrollTo('#land', { duration: 7, easing: t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2 });
+    });
     const tick = t => { lenis.raf(t); requestAnimationFrame(tick); };
     requestAnimationFrame(tick);
   }

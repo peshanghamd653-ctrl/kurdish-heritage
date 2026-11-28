@@ -86,18 +86,21 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 .lede { max-width: 40ch; margin-top: 1em; color: #efe4d2; font-size: clamp(1rem, 1.4vw, 1.2rem); text-shadow: 0 2px 20px #0009; }
 .proverb { position: absolute; z-index: 2; left: var(--gut); right: var(--gut); bottom: 7%; text-align: center; font: italic 400 clamp(1.25rem, 3vw, 2.4rem)/1.25 var(--serif); }
 .proverb small { display: block; margin-top: .7em; font: normal 500 .72rem var(--sans); letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }
-.cue { position: absolute; z-index: 2; right: var(--gut); bottom: 28px; writing-mode: vertical-rl; font-size: .7rem; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+.cue { display: none; position: absolute; z-index: 2; left: 50%; bottom: 72px; translate: -50% 0; padding: 8px 4px; font-size: .72rem; font-weight: 600; letter-spacing: .3em; text-transform: uppercase; white-space: nowrap; color: var(--gold); text-decoration: none; }
+.cue::after { content: ""; display: block; width: 1px; height: 34px; margin: 12px auto 0; background: linear-gradient(var(--gold), transparent); }
+/* the 3D terrain is one part of the Zagros, not a map of Kurdistan */
+.terrain-note { display: none; position: absolute; z-index: 2; left: var(--gut); right: var(--gut); top: clamp(78px, 11vh, 120px); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.has-3d .terrain-note { display: block; }
 @media (max-width: 700px) {
   .hero .sun-wrap { left: 66%; top: 64%; width: 50vw; }
-  .cue { display: none; }
-  .summit { display: none; } /* would sit behind the hero text; the finale flag still shows */
+  .summit { display: none; }
+  .terrain-note .where { display: none; } /* keeps the note to two lines above the title */ /* would sit behind the hero text; the finale flag still shows */
 }
 
 /* 3D Zagros: hero3d.js adds the canvas when WebGL is available; the drawn ranges stay as the fallback */
 .terrain { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .has-3d .range { display: none; }
 @media (max-width: 700px) {
-  .has-3d .hero-flag { display: none; }
   .has-3d .sun-wrap { top: 44%; } /* above the 3D horizon */
 }
 
@@ -275,7 +278,7 @@ footer b { display: block; margin-bottom: 6px; color: var(--cream); font-weight:
   background: var(--flag) calc(var(--i) / (var(--n) - 1) * 100%) 0 / calc(var(--n) * 100%) 100% no-repeat;
 }
 .pole { flex: none; border-radius: 3px; background: linear-gradient(90deg, #6d6d6d, #f1f1f1 45%, #8a8a8a); }
-.hero-flag { --fw: clamp(46px, 5.5vw, 84px); position: absolute; left: 38.89%; top: 23%; display: flex; align-items: flex-start; translate: -1px -100%; }
+.hero-flag { --fw: clamp(46px, 5.5vw, 84px); position: absolute; left: 66.67%; top: 26%; /* a peak of the drawn r1 range, under the sun */ display: flex; align-items: flex-start; translate: -1px -100%; }
 .hero-flag .pole { width: 2px; height: calc(var(--fw) * 1.3); }
 .hero-flag .flag { width: var(--fw); }
 .close-flag { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: center; width: min(86vw, 720px); margin: clamp(48px, 8vh, 96px) auto 0; }
@@ -514,17 +517,23 @@ html.lenis, html.lenis body { height: auto; }
     .stage { position: sticky; top: 0; }
     .night, .stars { animation: to-day linear both; animation-timeline: --hero; animation-range: contain 0% contain 55%; }
     @keyframes to-day { from { opacity: 1; } }      .hero .sun-wrap { animation: sunrise linear both; animation-timeline: --hero; animation-range: contain 0% contain 70%; }
-    @keyframes sunrise { from { translate: -50% 40%; scale: .8; } }
+    @keyframes sunrise { from { translate: -50% -30%; scale: .8; opacity: .55; } } /* a faint sun just above the ridges */
+    /* the 21 rays are the progress bar: one lights per 1/21 of the scroll, clockwise from the top */
+    .hero .sun-wrap polygon { animation: ray-on linear both; animation-timeline: --hero; animation-range: contain calc(var(--k) * 100% / 21) contain calc((var(--k) + 1) * 100% / 21); }
+    @keyframes ray-on { from { opacity: .2; } }
     .range { animation: sink linear both; animation-timeline: --hero; animation-range: contain 0% contain 100%; }
     .r1 { --d: 3%; --nc: #2a2547; } .r2 { --d: 7%; --nc: #1d1a36; } .r3 { --d: 13%; --nc: #131126; } .r4 { --d: 20%; --nc: var(--bg); }
     /* mountains go from moonlit navy to dawn rose while the camera rises */
     @keyframes sink { from { fill: var(--nc); } to { translate: 0 var(--d); } }
-    .hero-copy { animation: lift linear both; animation-timeline: --hero; animation-range: contain 30% contain 65%; }
-    @keyframes lift { to { opacity: 0; translate: 0 -10vh; } }
-    .proverb { animation: appear linear both; animation-timeline: --hero; animation-range: contain 55% contain 85%; }
+    /* the title stays; only the intro line steps aside for the landscape */
+    .lede { animation: fade 1.4s var(--ease) both 2.3s, lede-out linear both; animation-timeline: auto, --hero; animation-range: normal, contain 22% contain 45%; }
+    @keyframes lede-out { to { opacity: 0; translate: 0 -2vh; } }
+    .proverb { animation: appear linear both; animation-timeline: --hero; animation-range: contain 60% contain 82%; }
     @keyframes appear { from { opacity: 0; translate: 0 4vh; } }
-    .cue { animation: away linear both; animation-timeline: --hero; animation-range: contain 0% contain 8%; }
-    @keyframes away { to { opacity: 0; } }
+    .cue { display: block; animation: away linear both; animation-timeline: --hero; animation-range: contain 0% contain 8%; }
+    @keyframes away { to { opacity: 0; visibility: hidden; } }
+    .stage::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, var(--bg) 80%); pointer-events: none; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 84% contain 100%; }
+    @media (max-width: 700px) { .hero { height: 180vh; } } /* a shorter flight on phones */
 
     .big .word { animation: lit linear both; animation-timeline: view(); animation-range: cover 20% cover 42%; }
     @keyframes lit { from { opacity: .14; } }
@@ -655,8 +664,8 @@ html.lenis, html.lenis body { height: auto; }
     .close { view-timeline: --close block; }
     .close-flag { animation: hoist linear both; animation-timeline: --close; animation-range: entry 10% entry 90%; }
     @keyframes hoist { from { opacity: 0; translate: 0 18vh; rotate: x 55deg; } }
-    .hero-flag { animation: flag-dawn linear both; animation-timeline: --hero; animation-range: contain 0% contain 55%; }
-    @keyframes flag-dawn { from { filter: brightness(.35) saturate(.5); } }
+    .hero-flag { animation: flag-arrive linear both; animation-timeline: --hero; animation-range: contain 74% contain 92%; } /* the destination */
+    @keyframes flag-arrive { from { opacity: 0; translate: -1px -70%; } }
 
     /* moon: the night opens outward from the moon */
     .moon { height: 260vh; view-timeline: --moon block; }
