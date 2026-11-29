@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { addDetail } from './zagros-detail.js';
 import { addSun } from './zagros-sun.js';
 import { addTerrain } from './zagros-terrain.js';
+import { addPlaces } from './zagros-places.js';
 
 // Camera flight: low in the southern foothills at night, gliding north-west over the ranges, settling about 30 km
 // from the highest peak, where the flag flies. Both aims keep that summit right of the title for the whole flight
@@ -43,6 +44,7 @@ export async function startHero(stage, { reduce }) {
   const terrain = await addTerrain(scene, renderer, uniforms, { fine }).catch(err => { renderer.dispose(); throw err; });
   const sun = addSun(scene);
   const detail = addDetail(scene, { uniforms, summit: terrain.summit, faceFrom: END.pos, reduce });
+  const places = await addPlaces(scene, { uniforms, terrain, flight: { from: START.pos, to: END.pos, look: END.look }, reduce });
   const camera = new THREE.PerspectiveCamera(42, 1, 0.5, 300);
   const canvas = renderer.domElement;
   canvas.className = 'terrain';
@@ -80,7 +82,10 @@ export async function startHero(stage, { reduce }) {
     px += (tx - px) * 0.08;
     py += (ty - py) * 0.08;
     update(progress, px, py);
-    const waving = detail.update(performance.now() / 1000);
+    const now = performance.now() / 1000, p = progress;
+    const waving = detail.update(now);
+    // town lights and Newroz fires burn at night and fade at sunrise; hearth smoke rises at dawn; names show mid-flight
+    places.update(now, { night: 1 - smooth(0.15, 0.55, p), fire: 1 - smooth(0.25, 0.6, p), smoke: smooth(0.35, 0.75, p), names: smooth(0.1, 0.22, p) * (1 - smooth(0.86, 0.95, p)), quote: smooth(0.55, 0.62, p) });
     terrain.shade(); // the ridge shadows follow the sun
     renderer.render(scene, camera);
     if (waving || Math.abs(tx - px) + Math.abs(ty - py) > 0.002) request(); // the flag keeps flying while the hero is on screen
@@ -97,6 +102,14 @@ export async function startHero(stage, { reduce }) {
     SUN_HEADING.copy(END_FORWARD).addScaledVector(END_RIGHT, Math.tan(Math.min(0.4, halfWidth * 0.6))).normalize();
     sunTop = narrow ? 0.03 : 0.065;
     sun.setScale(narrow ? 0.72 : 1);
+    // the boxes of the title and the proverb's text, in -1..1, for the place names to keep clear of
+    const s = stage.getBoundingClientRect(), box = (...sels) => {
+      const rs = sels.map(sel => { const r = document.createRange(); r.selectNodeContents(stage.querySelector(sel)); return r.getBoundingClientRect(); });
+      const x0 = Math.min(...rs.map(r => r.left)), x1 = Math.max(...rs.map(r => r.right)), y0 = Math.min(...rs.map(r => r.top)), y1 = Math.max(...rs.map(r => r.bottom));
+      return new THREE.Vector4((x0 - s.left) / w * 2 - 1, 1 - (y1 - s.top) / h * 2, (x1 - s.left) / w * 2 - 1, 1 - (y0 - s.top) / h * 2);
+    };
+    const buffer = renderer.getDrawingBufferSize(new THREE.Vector2());
+    places.resize({ width: buffer.x, height: buffer.y, fov: camera.fov, narrow, title: box('h1', '.h1-ku', '.lede'), quote: box('.proverb') });
     request();
   };
 

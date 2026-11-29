@@ -105,6 +105,7 @@ const terrainFragment = n => /* glsl */ `
   uniform float uPassSize;
   uniform float uMaxMetres;
   uniform float uContour;
+  uniform sampler2D uFarms;   // how close the villages are, 0–1 (zagros-places.js)
   varying vec3 vWorld;
   varying vec2 vU;
 
@@ -166,6 +167,11 @@ const terrainFragment = n => /* glsl */ `
     vec2 plot = floor(vec2(q.x, q.y + floor(q.x) * 0.37));
     vec3 field = mix(vec3(0.45, 0.37, 0.2), vec3(0.22, 0.29, 0.13), step(0.62, hash(plot))) * (0.75 + 0.35 * hash(plot + 7.3));
     base = mix(base, field, low * smoothstep(0.975, 0.995, n.y) * (1.0 - smoothstep(10.0, 26.0, dist)) * 0.55);
+    // farms around the real villages: fields on their gentler ground, orchards in rows on the slopes above
+    float farm = texture2D(uFarms, vU).r * (1.0 - smoothstep(10.0, 26.0, dist));
+    base = mix(base, field, farm * smoothstep(0.82, 0.93, n.y) * 0.5);
+    float orchard = farm * smoothstep(0.55, 0.7, n.y) * (1.0 - smoothstep(0.82, 0.93, n.y)) * (1.0 - smoothstep(6.0, 18.0, dist));
+    if (orchard > 0.0) base = mix(base, vec3(0.12, 0.17, 0.08), orchard * step(0.6, vnoise(mat2(0.8, 0.6, -0.6, 0.8) * xz * 90.0)) * 0.6);
     // oak woodland (Quercus brantii, the tree of the Zagros) in the mid-mountain belt, about 850–2350 m, on gentler
     // slopes, in clumps; up close it breaks into single crowns, each lit on its sunward side
     float belt = smoothstep(850.0, 1150.0, metres) * (1.0 - smoothstep(2000.0, 2350.0, metres));
@@ -280,7 +286,7 @@ export async function addTerrain(scene, renderer, uniforms, { fine }) {
   const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
     uniforms: {
       ...uniforms, ...heightUniforms, uShadow: { value: shadow.texture }, uSkyView: { value: skyView.texture },
-      uWater: { value: texture(water, THREE.UnsignedByteType) }, uPassSize: { value: PASS }, uMaxMetres: { value: maxMetres },
+      uWater: { value: texture(water, THREE.UnsignedByteType) }, uPassSize: { value: PASS }, uMaxMetres: { value: maxMetres }, uFarms: { value: null },
     },
     vertexShader: terrainVertex(n), fragmentShader: terrainFragment(n),
   }));
@@ -307,6 +313,11 @@ export async function addTerrain(scene, renderer, uniforms, { fine }) {
   const sunWas = new THREE.Vector3();
   return {
     summit,
+    uniforms: mesh.material.uniforms,
+    // for things placed on the land (zagros-places.js): its height anywhere, as drawn, and its shaders' shared parts
+    heightAt: (x, z) => at(Math.min(1, Math.max(0, x / SIZE + 0.5)), Math.min(1, Math.max(0, z / SIZE + 0.5))) * Y_PER_M,
+    glsl: common(n),
+    shared: { ...heightUniforms, uShadow: { value: shadow.texture }, uPassSize: { value: PASS } },
     shade() {
       if (sunWas.equals(uniforms.uSunDir.value)) return;
       sunWas.copy(uniforms.uSunDir.value);
