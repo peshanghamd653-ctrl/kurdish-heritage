@@ -28,9 +28,14 @@ const NAMES = [
   // OSM's point for the lake is the middle of its bounds, which falls on the shore; Wikipedia's (36.1333 N, 44.9167 E)
   // is on the water as drawn
   ['lakes', 'Lake Dukan', { x: -24.165, z: -1.564 }],
-  ['towns', 'Qaladiza'], ['towns', 'Ranya'], ['towns', 'Choman'], ['towns', 'Haji Omaran'], ['towns', 'Rawandiz'],
+  ['towns', 'Qaladiza'], ['towns', 'Ranya'], ['towns', 'Choman'], ['towns', 'Haji Omaran'],
   ['peaks', 'Hallgurd mountain', { latin: 'Helgurd', ckb: 'هەڵگورد' }], // OSM's Sorani name reads "peak of Mount Helgurd"
 ];
+// where a named place stands (x, z), as its name is drawn; the hero's camera aims at the same spots
+export const placeAt = english => {
+  const [list, , own] = NAMES.find(n => n[1] === english), pl = PLACES[list].find(x => x['name:en'] === english);
+  return [own?.x ?? pl.x, own?.z ?? pl.z];
+};
 
 // scene: where everything goes; uniforms: the shared light; terrain: from addTerrain; flight: { path, end, look }: points
 // along the camera's route, where it ends and what it looks at there; reduce: reduced motion (everything stands still).
@@ -254,7 +259,7 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce }) {
     }
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.NoColorSpace; // the scene's colours are display values
-    const x = own?.x ?? pl.x, z = own?.z ?? pl.z, ground = heightAt(x, z), anchor = new THREE.Vector3(x, ground + 0.55, z);
+    const [x, z] = placeAt(english), ground = heightAt(x, z), anchor = new THREE.Vector3(x, ground + 0.55, z);
     stems.push(x, ground + 0.02, z, anchor.x, anchor.y, anchor.z);
     const label = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
       uniforms: { ...view, ...terrain.shared, uMap: { value: map }, uAnchor: { value: anchor }, uSize: { value: new THREE.Vector2(canvas.width, canvas.height) }, uShow: namesShown, uLabelScale: labelScale },

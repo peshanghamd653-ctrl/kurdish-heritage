@@ -6,22 +6,22 @@ import * as THREE from 'three';
 import { addDetail } from './zagros-detail.js';
 import { addSun } from './zagros-sun.js';
 import { addTerrain } from './zagros-terrain.js';
-import { addPlaces } from './zagros-places.js';
+import { addPlaces, placeAt } from './zagros-places.js';
 
 // Camera flight, low and side-on: from the south-east at night, west and north-west across the land, looking north
 // at each named place in turn (zagros-places.js), then over the Qendîl range to rest about 30 km from the highest
 // peak, where the flag flies. Each key was chosen on the real elevation: 10–18 units from its place, it sees it, as
-// low as the ridges around allow (1.4–2.8 units above them), never looking back along the way. Çoman and Rewandiz
-// cannot be seen from a low route (the Qendîl ridges hide them). END.look puts the summit at 65% across, a little
+// low as the ridges around allow (1.4–2.8 units above them), never looking back along the way. Çoman cannot be seen
+// from a low route (the Qendîl ridges hide it). END.look puts the summit at 65% across, a little
 // below the middle.
-const KEYS = [ // the camera's position, and the place it looks at (x, z)
-  { pos: [35.22, 6.81, 34.53], at: [27.44, 26.75] },   // Penjwên
-  { pos: [11.32, 3.03, 39.54], at: [2.13, 30.34] },    // Silêmanî
-  { pos: [2.74, 5.37, 24.1], at: [0.71, 11.26] },      // Mawet
-  { pos: [-11.29, 6.95, 11.59], at: [-13.79, -4.21] }, // Qeladizê
-  { pos: [-13.76, 5.24, 15.56], at: [-21.85, 9.68] },  // Dûkan
-  { pos: [-13.65, 5.35, 6.08], at: [-24.17, -1.56] },  // Gola Dûkan, with Ranye beyond
-  { pos: [-15.34, 4.55, -0.78], at: [-25.86, -8.42] }, // Ranye
+const KEYS = [ // the camera's position, and the place it looks at (its OpenStreetMap English name)
+  { pos: [35.22, 6.81, 34.53], at: 'Penjwen' },
+  { pos: [11.32, 3.03, 39.54], at: 'Sulaymaniyah' },
+  { pos: [2.74, 5.37, 24.1], at: 'Mawat' },
+  { pos: [-11.29, 6.95, 11.59], at: 'Qaladiza' },
+  { pos: [-13.76, 5.24, 15.56], at: 'Dukan' },
+  { pos: [-13.65, 5.35, 6.08], at: 'Lake Dukan' }, // with Ranye beyond
+  { pos: [-15.34, 4.55, -0.78], at: 'Ranya' },
 ];
 const END = { pos: new THREE.Vector3(-17, 12.5, -23), look: new THREE.Vector3(-26.84, 10.31, -36.12) };
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
@@ -59,7 +59,7 @@ export async function startHero(stage, { reduce }) {
   // (lifted early, so the camera rises before a ridge rather than at it). The view turns on the same curve.
   const points = [...KEYS.map(k => new THREE.Vector3(...k.pos)), END.pos];
   const route = new THREE.CatmullRomCurve3(points, false, 'centripetal');
-  const aims = [...KEYS.map(k => new THREE.Vector3(k.at[0], terrain.heightAt(k.at[0], k.at[1]) + 0.3, k.at[1])), END.look];
+  const aims = [...KEYS.map(k => { const [x, z] = placeAt(k.at); return new THREE.Vector3(x, terrain.heightAt(x, z) + 0.3, z); }), END.look];
   // aimed a little above each place, so it sits below the middle with the horizon and sky above it; tilted down at
   // most 7°, so the sky and the rising sun stay well inside the frame (a near place then sits lower still)
   const views = points.map((p, i) => {
