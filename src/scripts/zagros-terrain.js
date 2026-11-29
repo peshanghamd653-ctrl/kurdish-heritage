@@ -1,5 +1,6 @@
-/* The 3D Zagros terrain: real elevation around Silêmanî, Helebce, Hewraman, Dukan and Helgurd, drawn at the full
- * resolution of the data (public/terrain/zagros.webp, about 175 m a cell, built by tools/heightmap.py from AWS Terrain
+/* The 3D Zagros terrain: real elevation of southern Kurdistan, from Zakho and Duhok to Hewlêr, Kerkûk, Silêmanî,
+ * Helebce, Mehabad and Helgurd, drawn at the full resolution of the data (public/terrain/zagros.webp, cells about
+ * 170 × 125 m, built by tools/heightmap.py from AWS Terrain
  * Tiles, SRTM-based). The shape is never invented: light, ridge shadows and how much sky each valley sees are worked
  * out from the heights themselves, and the lakes and rivers come from the same data. What lies on the surface (bedded
  * limestone, scree, oak woods, fields, snow) is placed by real height, slope, aspect and hollows. Lit and hazed by the
@@ -8,8 +9,14 @@ import * as THREE from 'three';
 import { LIGHT_GLSL } from './zagros-detail.js';
 
 const HEIGHTMAP = '/terrain/zagros.webp'; // R, G: metres (high, low byte); B: water 0–255; row 0 = north
-export const SIZE = 100;  // world units across (the area is about 180 km wide, so 1 unit ≈ 1.8 km)
-const Y_PER_M = 0.0026;   // world units per metre: about 4.7× the real relief, so the folds read
+// The area (as in tools/heightmap.py and tools/places.py): lon 42.5–46.4 E, lat 35.0–37.3 N, in Web Mercator, so
+// places keep their real shape. 1 unit ≈ 1.8 km; x from west to east, z from north to south, 0 in the middle.
+const LON0 = 42.5, LON1 = 46.4, LAT0 = 35.0, LAT1 = 37.3;
+const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
+export const SIZE_X = (LON1 - LON0) * 50, SIZE_Z = SIZE_X * (merc(LAT1) - merc(LAT0)) / ((LON1 - LON0) * Math.PI / 180);
+export const toWorld = (lon, lat) => [(lon - LON0) / (LON1 - LON0) * SIZE_X - SIZE_X / 2, (merc(LAT1) - merc(lat)) / (merc(LAT1) - merc(LAT0)) * SIZE_Z - SIZE_Z / 2];
+const SUMMIT = [44.92, 36.77]; // Cheekha Dar / Helgurd, where the flag stands: the highest point near here
+export const Y_PER_M = 0.0026;   // world units per metre: about 4.7× the real relief, so the folds read
 const CONTOUR_M = 100;    // a gold contour line every 100 m
 const f = x => x.toFixed(6);
 
@@ -30,7 +37,8 @@ async function loadData() {
 const common = n => /* glsl */ `
   uniform sampler2D uHeight;   // metres / the highest point, 0–1
   uniform float uMaxY;         // the highest point, in world units
-  const float N = ${f(n)}, HALF = ${f(SIZE / 2)}, SIZE = ${f(SIZE)}, CELL = ${f(SIZE / (n - 1))};
+  const float N = ${f(n)}, CELL = ${f(SIZE_X / (n - 1))};    // CELL: a cell's width; CELLS: its width and depth
+  const vec2 SIZE = vec2(${f(SIZE_X)}, ${f(SIZE_Z)}), HALF = SIZE * 0.5, CELLS = SIZE / (N - 1.0);
   vec2 cell(vec2 u, float m) { return (u * (m - 1.0) + 0.5) / m; } // 0–1 across the map to the centre of its cell
   float height(vec2 xz) { return texture2D(uHeight, cell((xz + HALF) / SIZE, N)).r * uMaxY; }`;
 
@@ -57,7 +65,7 @@ const shadowFragment = n => /* glsl */ `
       float t = CELL;
       for (int i = 0; i < 56; i++) {
         vec3 p = p0 + uSunDir * t;
-        if (p.y > uMaxY || abs(p.x) > HALF || abs(p.z) > HALF) break;
+        if (p.y > uMaxY || abs(p.x) > HALF.x || abs(p.z) > HALF.y) break;
         lit = min(lit, clamp(6.0 * (p.y - height(p.xz)) / t + 0.5, 0.0, 1.0));
         t *= 1.1;
       }
@@ -106,6 +114,7 @@ const terrainFragment = n => /* glsl */ `
   uniform float uMaxMetres;
   uniform float uContour;
   uniform sampler2D uFarms;   // how close the villages are, 0–1 (zagros-places.js)
+  uniform sampler2D uUrban;   // how built-up each part of the cities is, 0–1 (zagros-cities.js)
   varying vec3 vWorld;
   varying vec2 vU;
 
@@ -134,7 +143,7 @@ const terrainFragment = n => /* glsl */ `
     float hC = texture2D(uHeight, uv).r, hW = texture2D(uHeight, uv - vec2(e, 0.0)).r, hE = texture2D(uHeight, uv + vec2(e, 0.0)).r;
     float hN = texture2D(uHeight, uv - vec2(0.0, e)).r, hS = texture2D(uHeight, uv + vec2(0.0, e)).r;
     // the real surface at the data's full resolution, however coarse the mesh
-    vec3 n = normalize(vec3((hW - hE) * uMaxY, 2.0 * CELL, (hN - hS) * uMaxY));
+    vec3 n = normalize(vec3((hW - hE) * uMaxY / CELLS.x, 2.0, (hN - hS) * uMaxY / CELLS.y));
     float t = hC, metres = hC * uMaxMetres;
     float hollow = (hW + hE + hN + hS - 4.0 * hC) * uMaxMetres; // metres: > 0 in hollows and gullies, < 0 on crests
     vec2 xz = vWorld.xz;
@@ -172,11 +181,14 @@ const terrainFragment = n => /* glsl */ `
     base = mix(base, field, farm * smoothstep(0.82, 0.93, n.y) * 0.5);
     float orchard = farm * smoothstep(0.55, 0.7, n.y) * (1.0 - smoothstep(0.82, 0.93, n.y)) * (1.0 - smoothstep(6.0, 18.0, dist));
     if (orchard > 0.0) base = mix(base, vec3(0.12, 0.17, 0.08), orchard * step(0.6, vnoise(mat2(0.8, 0.6, -0.6, 0.8) * xz * 90.0)) * 0.6);
+    // the cities: dusty concrete and plaster between their streets, the farms and woods cleared away
+    float urban = texture2D(uUrban, vU).r;
+    base = mix(base, vec3(0.5, 0.46, 0.41) * (0.85 + 0.3 * vnoise(xz * 45.0)), urban * 0.75);
     // oak woodland (Quercus brantii, the tree of the Zagros) in the mid-mountain belt, about 850–2350 m, on gentler
     // slopes, in clumps; up close it breaks into single crowns, each lit on its sunward side
     float belt = smoothstep(850.0, 1150.0, metres) * (1.0 - smoothstep(2000.0, 2350.0, metres));
     float clump = smoothstep(0.38, 0.58, vnoise(xz * 0.55) * 0.7 + vnoise(xz * 2.1) * 0.3);
-    float wood = belt * smoothstep(0.42, 0.62, n.y) * clump; // gentle for real: the relief is drawn 4.7× steeper
+    float wood = belt * smoothstep(0.42, 0.62, n.y) * clump * (1.0 - urban); // gentle for real: the relief is drawn 4.7× steeper
     if (wood > 0.0) {
       vec3 crown = noised(xz * 34.0);
       base = mix(base, vec3(0.13, 0.19, 0.09) * (0.7 + 0.6 * mix(0.5, smoothstep(0.35, 0.8, crown.x), 1.0 - smoothstep(10.0, 40.0, dist))), wood * 0.9);
@@ -224,10 +236,11 @@ const terrainFragment = n => /* glsl */ `
 // Returns the summit (where the flag stands) and shade(), which redoes the ridge shadows after the sun has moved.
 export async function addTerrain(scene, renderer, uniforms, { fine }) {
   const { n, metres, water } = await loadData();
-  let peak = 0;
-  for (let k = 1; k < metres.length; k++) if (metres[k] > metres[peak]) peak = k;
-  const maxMetres = metres[peak];
-  console.assert(maxMetres > 3500 && maxMetres < 3700, `heightmap: the highest point should be Cheekha Dar, not ${maxMetres} m`);
+  let maxMetres = 0, peak = 0;
+  for (let k = 0; k < metres.length; k++) maxMetres = Math.max(maxMetres, metres[k]);
+  const [sx, sz] = toWorld(...SUMMIT), si = Math.round((sx / SIZE_X + 0.5) * (n - 1)), sj = Math.round((sz / SIZE_Z + 0.5) * (n - 1));
+  for (let j = sj - 60; j <= sj + 60; j++) for (let i = si - 60; i <= si + 60; i++) if (metres[j * n + i] > metres[peak]) peak = j * n + i;
+  console.assert(metres[peak] > 3500 && metres[peak] < 3700, `heightmap: Cheekha Dar should be 3500–3700 m, not ${metres[peak]} m`);
 
   const texture = (data, type) => {
     const t = new THREE.DataTexture(data, n, n, THREE.RedFormat, type);
@@ -241,8 +254,9 @@ export async function addTerrain(scene, renderer, uniforms, { fine }) {
   for (let k = 0; k < n * n; k++) heights[k] = floats ? metres[k] / maxMetres : THREE.DataUtils.toHalfFloat(metres[k] / maxMetres);
   const heightUniforms = { uHeight: { value: texture(heights, floats ? THREE.FloatType : THREE.HalfFloatType) }, uMaxY: { value: maxMetres * Y_PER_M } };
 
-  // the passes: one value per point of a grid over the map, drawn into a texture
-  const PASS = fine ? n : n / 2;
+  // the passes: one value per point of a grid over the map, drawn into a texture (at most 1024², or the ridge
+  // shadows, redrawn while the sun rises, cost too much)
+  const PASS = Math.min(fine ? 1024 : 512, n);
   const target = () => new THREE.WebGLRenderTarget(PASS, PASS, {
     format: THREE.RedFormat, type: THREE.UnsignedByteType, depthBuffer: false, generateMipmaps: false,
     magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter,
@@ -265,28 +279,28 @@ export async function addTerrain(scene, renderer, uniforms, { fine }) {
   // per data cell there), where the camera comes close to the land at the end, and sparser far away. The light's
   // detail comes from the full-resolution heights wherever the vertices are. A full million vertices halves the
   // frame rate on a laptop's built-in graphics.
-  const SEG = fine ? 511 : 383;
+  const SEG = fine ? 640 : 448, SEG_Z = Math.round(SEG * SIZE_Z / SIZE_X);
   const pu = peak % n / (n - 1), pv = Math.floor(peak / n) / (n - 1); // the summit, 0–1 across the map
-  const gather = centre => { // SEG + 1 positions from 0 to 1, closest together at centre
-    const steps = 4096, cdf = new Float64Array(steps + 1), out = new Float64Array(SEG + 1);
+  const gather = (centre, seg) => { // seg + 1 positions from 0 to 1, closest together at centre
+    const steps = 4096, cdf = new Float64Array(steps + 1), out = new Float64Array(seg + 1);
     for (let i = 1; i <= steps; i++) cdf[i] = cdf[i - 1] + 1 + 1.5 * Math.exp(-((((i - 0.5) / steps - centre) / 0.15) ** 2));
-    for (let k = 0, i = 0; k <= SEG; k++) {
-      const target = k / SEG * cdf[steps];
+    for (let k = 0, i = 0; k <= seg; k++) {
+      const target = k / seg * cdf[steps];
       while (i < steps - 1 && cdf[i + 1] < target) i++;
       out[k] = (i + Math.min(1, (target - cdf[i]) / (cdf[i + 1] - cdf[i]))) / steps;
     }
     return out;
   };
-  const xs = gather(pu), zs = gather(pv);
-  const geometry = new THREE.PlaneGeometry(SIZE, SIZE, SEG, SEG).rotateX(-Math.PI / 2); // vertex k = row j (north first), column i
+  const xs = gather(pu, SEG), zs = gather(pv, SEG_Z);
+  const geometry = new THREE.PlaneGeometry(SIZE_X, SIZE_Z, SEG, SEG_Z).rotateX(-Math.PI / 2); // vertex k = row j (north first), column i
   const pos = geometry.attributes.position;
-  for (let j = 0, k = 0; j <= SEG; j++) for (let i = 0; i <= SEG; i++, k++) pos.setXYZ(k, xs[i] * SIZE - SIZE / 2, 0, zs[j] * SIZE - SIZE / 2);
+  for (let j = 0, k = 0; j <= SEG_Z; j++) for (let i = 0; i <= SEG; i++, k++) pos.setXYZ(k, xs[i] * SIZE_X - SIZE_X / 2, 0, zs[j] * SIZE_Z - SIZE_Z / 2);
   geometry.deleteAttribute('normal');
   geometry.deleteAttribute('uv');
   const mesh = new THREE.Mesh(geometry, new THREE.ShaderMaterial({
     uniforms: {
       ...uniforms, ...heightUniforms, uShadow: { value: shadow.texture }, uSkyView: { value: skyView.texture },
-      uWater: { value: texture(water, THREE.UnsignedByteType) }, uPassSize: { value: PASS }, uMaxMetres: { value: maxMetres }, uFarms: { value: null },
+      uWater: { value: texture(water, THREE.UnsignedByteType) }, uPassSize: { value: PASS }, uMaxMetres: { value: maxMetres }, uFarms: { value: null }, uUrban: { value: null },
     },
     vertexShader: terrainVertex(n), fragmentShader: terrainFragment(n),
   }));
@@ -305,7 +319,7 @@ export async function addTerrain(scene, renderer, uniforms, { fine }) {
   for (const j of nearPeak(zs, pv)) {
     for (const i of nearPeak(xs, pu)) {
       const h = at(xs[i], zs[j]);
-      if (h > top) { top = h; summit.set(xs[i] * SIZE - SIZE / 2, h * Y_PER_M, zs[j] * SIZE - SIZE / 2); }
+      if (h > top) { top = h; summit.set(xs[i] * SIZE_X - SIZE_X / 2, h * Y_PER_M, zs[j] * SIZE_Z - SIZE_Z / 2); }
     }
   }
   console.assert(top > 0, 'terrain: no mesh vertex near the summit');
@@ -315,7 +329,7 @@ export async function addTerrain(scene, renderer, uniforms, { fine }) {
     summit,
     uniforms: mesh.material.uniforms,
     // for things placed on the land (zagros-places.js): its height anywhere, as drawn, and its shaders' shared parts
-    heightAt: (x, z) => at(Math.min(1, Math.max(0, x / SIZE + 0.5)), Math.min(1, Math.max(0, z / SIZE + 0.5))) * Y_PER_M,
+    heightAt: (x, z) => at(Math.min(1, Math.max(0, x / SIZE_X + 0.5)), Math.min(1, Math.max(0, z / SIZE_Z + 0.5))) * Y_PER_M,
     glsl: common(n),
     shared: { ...heightUniforms, uShadow: { value: shadow.texture }, uPassSize: { value: PASS } },
     shade() {

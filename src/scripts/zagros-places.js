@@ -9,7 +9,8 @@
  * All of it is lit and hazed by the code the terrain uses (zagros-detail.js). */
 import * as THREE from 'three';
 import { LIGHT_GLSL } from './zagros-detail.js';
-import { SIZE } from './zagros-terrain.js';
+import { SIZE_X, SIZE_Z, toWorld } from './zagros-terrain.js';
+import { addCities } from './zagros-cities.js';
 import PLACES from '../data/zagros-places.json';
 
 const rand = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }; // stable per place
@@ -22,24 +23,62 @@ const NOISE = /* glsl */ `
 // A camera-facing quad that stays upright (for smoke and clouds): the camera's right, flattened.
 const UPRIGHT = /* glsl */ `vec3 cameraRight() { return normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0])); }`;
 
+// Houses as instanced boxes, lit and shadowed like the land, with a lit window at night. shared: the scene's light
+// and the terrain's shadows; glsl: the terrain's shader parts; night: { value: 0–1 }; stone: two colours (r, g, b)
+// that each house's wall lies between.
+export const LIMESTONE = [[0.78, 0.7, 0.6], [0.9, 0.83, 0.72]]; // pale limestone, as in Hewraman
+export const houseMaterial = (shared, glsl, night, stone) => new THREE.ShaderMaterial({
+    uniforms: { ...shared, uNight: night, uStone0: { value: new THREE.Color(...stone[0]) }, uStone1: { value: new THREE.Color(...stone[1]) } },
+    vertexShader: /* glsl */ `
+      varying vec3 vWorld;
+      varying vec3 vNormal;
+      varying float vTone;
+      void main() {
+        vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        vWorld = world.xyz;
+        vNormal = normalize(mat3(instanceMatrix) * normal); // boxes: every face's normal stays on its axis
+        vTone = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }`,
+    fragmentShader: /* glsl */ `
+      ${LIGHT_GLSL}
+      ${glsl}
+      uniform sampler2D uShadow;
+      uniform float uPassSize, uNight;
+      uniform vec3 uStone0, uStone1;
+      varying vec3 vWorld;
+      varying vec3 vNormal;
+      varying float vTone;
+      void main() {
+        vec3 n = normalize(vNormal);
+        vec3 stone = mix(uStone0, uStone1, vTone);
+        vec3 base = n.y > 0.5 ? stone * 0.85 : stone; // the flat earth roofs a little darker than the walls
+        float lit = texture2D(uShadow, cell((vWorld.xz + HALF) / SIZE, uPassSize)).r; // the ridges' shadows fall on them too
+        vec3 col = lightShadowed(base, n, lit, 1.0) + rim(n, vWorld) * lit * 0.5;
+        col += vec3(1.0, 0.68, 0.32) * 0.4 * uNight * step(0.55, fract(vTone * 7.0)) * step(n.y, 0.5); // a lit window, at night
+        gl_FragColor = vec4(haze(col, vWorld), 1.0);
+      }`,
+});
+
 // The names shown, by their OpenStreetMap English name, in Kurdish (Latin from OSM name:ku, Sorani from name:ckb).
 const NAMES = [
-  ['towns', 'Sulaymaniyah'], ['towns', 'Penjwen'], ['towns', 'Mawat'], ['towns', 'Dukan'],
-  // OSM's point for the lake is the middle of its bounds, which falls on the shore; Wikipedia's (36.1333 N, 44.9167 E)
-  // is on the water as drawn
-  ['lakes', 'Lake Dukan', { x: -24.165, z: -1.564 }],
-  ['towns', 'Qaladiza'], ['towns', 'Ranya'], ['towns', 'Choman'], ['towns', 'Haji Omaran'],
+  ['towns', 'Zakho'], ['towns', 'Duhok'], ['towns', 'Soran'], ['towns', 'Erbil'], ['towns', 'Kirkuk'], ['towns', 'Koy Sanjaq'],
+  ['towns', 'Dukan'], ['towns', 'Sulaymaniyah'], ['towns', 'Halabja'], ['towns', 'Marivan'], ['towns', 'Penjwen', { latin: 'Pêncwên' }], ['towns', 'Baneh'],
+  ['towns', 'Mahabad'], ['towns', 'Qaladiza'], ['towns', 'Ranya'],
+  // OSM's point for the lake is the middle of its bounds, which falls on the shore; Wikipedia's is on the water as drawn
+  ['lakes', 'Lake Dukan', { lon: 44.9167, lat: 36.1333 }],
   ['peaks', 'Hallgurd mountain', { latin: 'Helgurd', ckb: 'هەڵگورد' }], // OSM's Sorani name reads "peak of Mount Helgurd"
 ];
 // where a named place stands (x, z), as its name is drawn; the hero's camera aims at the same spots
 export const placeAt = english => {
   const [list, , own] = NAMES.find(n => n[1] === english), pl = PLACES[list].find(x => x['name:en'] === english);
-  return [own?.x ?? pl.x, own?.z ?? pl.z];
+  return own?.lon ? toWorld(own.lon, own.lat) : [pl.x, pl.z];
 };
 
 // scene: where everything goes; uniforms: the shared light; terrain: from addTerrain; flight: { path, end, look }: points
-// along the camera's route, where it ends and what it looks at there; reduce: reduced motion (everything stands still).
-export async function addPlaces(scene, { uniforms, terrain, flight, reduce }) {
+// along the camera's route, where it ends and what it looks at there; reduce: reduced motion (everything stands still);
+// fine: full detail (a big screen and a mouse).
+export async function addPlaces(scene, { uniforms, terrain, flight, reduce, fine }) {
   const { heightAt } = terrain;
   const shared = { ...uniforms, ...terrain.shared, uTime: { value: 0 } };
   const view = { uScale: { value: 1 }, uViewport: { value: new THREE.Vector2(1, 1) }, uTitle: { value: new THREE.Vector4(2, 2, 2, 2) }, uQuote: { value: new THREE.Vector4(2, 2, 2, 2) }, uQuoteOn: { value: 0 } };
@@ -114,39 +153,10 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce }) {
       matrices.push(m.compose(p.set(hx, (top + bottom) / 2, hz), q.setFromAxisAngle(UP, Math.atan2(dx, dz)), s.set(w, top - bottom, d)).clone());
     }
   }
-  const houses = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.ShaderMaterial({
-    uniforms: { ...shared, uNight: night },
-    vertexShader: /* glsl */ `
-      varying vec3 vWorld;
-      varying vec3 vNormal;
-      varying float vTone;
-      void main() {
-        vec4 world = modelMatrix * instanceMatrix * vec4(position, 1.0);
-        vWorld = world.xyz;
-        vNormal = normalize(mat3(instanceMatrix) * normal); // boxes: every face's normal stays on its axis
-        vTone = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
-        gl_Position = projectionMatrix * viewMatrix * world;
-      }`,
-    fragmentShader: /* glsl */ `
-      ${LIGHT_GLSL}
-      ${terrain.glsl}
-      uniform sampler2D uShadow;
-      uniform float uPassSize, uNight;
-      varying vec3 vWorld;
-      varying vec3 vNormal;
-      varying float vTone;
-      void main() {
-        vec3 n = normalize(vNormal);
-        vec3 stone = mix(vec3(0.78, 0.7, 0.6), vec3(0.9, 0.83, 0.72), vTone); // pale limestone, as in Hewraman
-        vec3 base = n.y > 0.5 ? stone * 0.85 : stone; // the flat earth roofs a little darker than the walls
-        float lit = texture2D(uShadow, cell((vWorld.xz + HALF) / SIZE, uPassSize)).r; // the ridges' shadows fall on them too
-        vec3 col = lightShadowed(base, n, lit, 1.0) + rim(n, vWorld) * lit * 0.5;
-        col += vec3(1.0, 0.68, 0.32) * 0.4 * uNight * step(0.55, fract(vTone * 7.0)) * step(n.y, 0.5); // a lit window, at night
-        gl_FragColor = vec4(haze(col, vWorld), 1.0);
-      }`,
-  }), matrices.length);
+  const houses = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), houseMaterial(shared, terrain.glsl, night, LIMESTONE), matrices.length);
   matrices.forEach((mat, i) => houses.setMatrixAt(i, mat));
   houses.frustumCulled = false;
+  await addCities(scene, { shared, terrain, houseMaterial, night, fine });
 
   // ---- hearth smoke at dawn from the villages in front of the camera at the end ----
   const smokers = PLACES.settlements.filter(([x, z, k]) => {
@@ -401,12 +411,12 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce }) {
   clouds.renderOrder = 4;
 
   // ---- the farms: how near each part of the map is to a village, for the terrain's fields and orchards ----
-  const F = 256, farm = new Uint8Array(F * F);
+  const F = 512, farm = new Uint8Array(F * F);
   for (const [x, z, k] of PLACES.settlements) {
-    const r = [0.35, 0.6, 1.2, 2.5][k] / SIZE * (F - 1), cx = (x / SIZE + 0.5) * (F - 1), cz = (z / SIZE + 0.5) * (F - 1);
-    for (let j = Math.max(0, Math.floor(cz - r)); j <= Math.min(F - 1, Math.ceil(cz + r)); j++) {
-      for (let i = Math.max(0, Math.floor(cx - r)); i <= Math.min(F - 1, Math.ceil(cx + r)); i++) {
-        const v = 1 - ((i - cx) ** 2 + (j - cz) ** 2) / (r * r);
+    const r = [0.35, 0.6, 1.2, 2.5][k], rx = r / SIZE_X * (F - 1), rz = r / SIZE_Z * (F - 1), cx = (x / SIZE_X + 0.5) * (F - 1), cz = (z / SIZE_Z + 0.5) * (F - 1);
+    for (let j = Math.max(0, Math.floor(cz - rz)); j <= Math.min(F - 1, Math.ceil(cz + rz)); j++) {
+      for (let i = Math.max(0, Math.floor(cx - rx)); i <= Math.min(F - 1, Math.ceil(cx + rx)); i++) {
+        const v = 1 - ((i - cx) / rx) ** 2 - ((j - cz) / rz) ** 2;
         if (v > 0) farm[j * F + i] = Math.max(farm[j * F + i], Math.round(v * 255));
       }
     }

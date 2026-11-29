@@ -1,8 +1,9 @@
 """Towns, villages, named peaks and lakes for the 3D hero, from OpenStreetMap (Overpass API).
-Usage: python3 tools/places.py src/data/zagros-places.json   (downloads about 1-3 MB once)
-Area and projection match tools/heightmap.py: lon 44.4-46.4 E, lat 35.2-37.0 N, cropped in Web Mercator, so a place
-lands on the same spot of the terrain as in the elevation data. Positions are in the hero's world units:
-x from -50 (west) to 50 (east), z from -50 (north) to 50 (south).
+Usage: python3 tools/places.py src/data/zagros-places.json [Overpass URL]   (downloads about 3-6 MB once)
+Area and projection match tools/heightmap.py and src/scripts/zagros-terrain.js: lon 42.5-46.4 E, lat 35.0-37.3 N,
+in Web Mercator, so a place lands on the same spot of the terrain as in the elevation data. Positions are in the hero's
+world units (1 unit = 1/50 degree of longitude, about 1.8 km): x from -97.5 (west) to 97.5 (east), z from about -71.2
+(north) to 71.2 (south).
 The output is derived from OpenStreetMap: (c) OpenStreetMap contributors, available under the Open Database License
 (https://www.openstreetmap.org/copyright). The site credits it in the footer."""
 import json
@@ -11,7 +12,9 @@ import sys
 import urllib.parse
 import urllib.request
 
-LON0, LON1, LAT0, LAT1 = 44.4, 46.4, 35.2, 37.0
+LON0, LON1, LAT0, LAT1 = 42.5, 46.4, 35.0, 37.3
+SX = (LON1 - LON0) * 50
+SZ = SX * (math.log(math.tan(math.pi / 4 + math.radians(LAT1) / 2)) - math.log(math.tan(math.pi / 4 + math.radians(LAT0) / 2))) / math.radians(LON1 - LON0)
 KIND = {"hamlet": 0, "village": 1, "town": 2, "city": 3}
 QUERY = f"""[out:json][timeout:120];
 (
@@ -28,12 +31,12 @@ def merc(lat):
 
 
 def world(lat, lon):  # the terrain's x, z for a latitude and longitude
-    x = (lon - LON0) / (LON1 - LON0) * 100 - 50
-    z = (merc(LAT1) - merc(lat)) / (merc(LAT1) - merc(LAT0)) * 100 - 50
+    x = (lon - LON0) / (LON1 - LON0) * SX - SX / 2
+    z = (merc(LAT1) - merc(lat)) / (merc(LAT1) - merc(LAT0)) * SZ - SZ / 2
     return round(x, 3), round(z, 3)
 
 
-req = urllib.request.Request("https://overpass-api.de/api/interpreter", data=urllib.parse.urlencode({"data": QUERY}).encode(),
+req = urllib.request.Request(sys.argv[2] if len(sys.argv) > 2 else "https://overpass-api.de/api/interpreter", data=urllib.parse.urlencode({"data": QUERY}).encode(),
                              headers={"User-Agent": "KurdishHeritageSiteResearch/1.0 (student project)"})
 raw = urllib.request.urlopen(req, timeout=180).read()
 elements = json.loads(raw)["elements"]

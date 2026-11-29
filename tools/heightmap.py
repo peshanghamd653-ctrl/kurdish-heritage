@@ -1,7 +1,7 @@
 """Build the 3D hero's terrain from AWS Terrain Tiles (Mapzen 'terrarium' encoding, SRTM-based), zoom 10.
-Usage: python3 tools/heightmap.py <tile cache dir> public/terrain/zagros.webp   (downloads 42 tiles, about 3.3 MB, once)
-Area: lon 44.4–46.4 E, lat 35.2–37.0 N (Silêmanî, Helebce, Hewraman, Dukan, Helgurd / Cheekha Dar).
-Output: 1024x1024 lossless WebP. Row 0 = north, column 0 = west.
+Usage: python3 tools/heightmap.py <tile cache dir> public/terrain/zagros.webp   (downloads 96 tiles, about 8 MB, once)
+Area: lon 42.5–46.4 E, lat 35.0–37.3 N (Zakho, Duhok, Hewlêr, Kerkûk, Silêmanî, Helebce, Mehabad, Helgurd / Cheekha Dar).
+Output: 2048x2048 lossless WebP (cells about 170 m east-west, 125 m north-south). Row 0 = north, column 0 = west.
   R, G: metres as uint16 (R = high byte, G = low byte).
   B: water, 0–255. Lakes are the dead-flat areas of the elevation data (SRTM flattens water: Dukan, Zrêbar);
      rivers follow the drainage of the elevation itself (where more than RIVER_KM2 drains through), so they are traced
@@ -16,8 +16,8 @@ from PIL import Image
 
 cache, out = Path(sys.argv[1]), Path(sys.argv[2])
 cache.mkdir(parents=True, exist_ok=True)
-Z, N = 10, 1024
-LON0, LON1, LAT0, LAT1 = 44.4, 46.4, 35.2, 37.0
+Z, N = 10, 2048
+LON0, LON1, LAT0, LAT1 = 42.5, 46.4, 35.0, 37.3
 RIVER_KM2 = 150  # catchment above which a stream is drawn as a river
 CELL_KM2 = (LON1 - LON0) * 111.32 * math.cos(math.radians((LAT0 + LAT1) / 2)) / (N - 1) * (LAT1 - LAT0) * 110.57 / (N - 1)
 
@@ -116,9 +116,14 @@ rgb[..., 0], rgb[..., 1], rgb[..., 2] = h >> 8, h & 255, np.rint(water * 255)
 out.parent.mkdir(parents=True, exist_ok=True)
 Image.fromarray(rgb).save(out, "WEBP", lossless=True, quality=100, method=6)
 
+lon = lambda c: LON0 + (LON1 - LON0) * c / (N - 1)
+lat = lambda r: math.degrees(math.atan(math.sinh(merc1 - (merc1 - merc0) * r / (N - 1))))  # rows are even in Web Mercator
+merc0, merc1 = (math.log(math.tan(math.pi / 4 + math.radians(a) / 2)) for a in (LAT0, LAT1))
 r, c = divmod(int(h.argmax()), N)
-print(f"min {h.min()} m, max {h.max()} m at lon {LON0 + (LON1 - LON0) * c / (N - 1):.3f}, lat {LAT1 - (LAT1 - LAT0) * r / (N - 1):.3f} "
+print(f"min {h.min()} m, max {h.max()} m at lon {lon(c):.3f}, lat {lat(r):.3f} "
       f"| lakes {lake.sum()} cells | rivers {(river > 0).sum()} cells | {out.stat().st_size // 1024} KB")
-back = np.asarray(Image.open(out).convert("RGB")).astype(np.int32)  # self-checks: lossless, and the summit is Cheekha Dar
+back = np.asarray(Image.open(out).convert("RGB")).astype(np.int32)  # self-checks: lossless, and Cheekha Dar where it is
 assert np.array_equal(back[..., 0] * 256 + back[..., 1], h) and np.array_equal(back[..., 2], rgb[..., 2])
-assert abs(LON0 + (LON1 - LON0) * c / (N - 1) - 44.92) < 0.02 and abs(LAT1 - (LAT1 - LAT0) * r / (N - 1) - 36.77) < 0.02
+near = [(h[r, c], r, c) for r in range(N) for c in range(N) if abs(lon(c) - 44.92) < 0.1 and abs(lat(r) - 36.77) < 0.1]
+_, r, c = max(near)
+assert abs(lon(c) - 44.92) < 0.02 and abs(lat(r) - 36.77) < 0.02 and 3500 < h[r, c] < 3700, (lon(c), lat(r), h[r, c])

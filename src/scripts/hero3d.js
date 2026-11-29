@@ -1,4 +1,4 @@
-/* 3D Zagros hero: a camera flight at sunrise over the real mountains around Silêmanî, Helebce, Hewraman and Helgurd
+/* 3D Zagros hero: a camera flight at sunrise over the real land and cities of southern Kurdistan, to Helgurd
  * (zagros-terrain.js), lit by the same sunrise the page's sky shows while you scroll, with the 21-ray sun
  * (zagros-sun.js) and the Kurdish flag on the highest peak (zagros-detail.js), all lit by the same shader code.
  * Loaded only where WebGL 2 works; the drawn SVG mountains stay as the fallback everywhere else. */
@@ -8,22 +8,30 @@ import { addSun } from './zagros-sun.js';
 import { addTerrain } from './zagros-terrain.js';
 import { addPlaces, placeAt } from './zagros-places.js';
 
-// Camera flight, low and side-on: from the south-east at night, west and north-west across the land, looking north
-// at each named place in turn (zagros-places.js), then over the Qendîl range to rest about 30 km from the highest
-// peak, where the flag flies. Each key was chosen on the real elevation: 10–18 units from its place, it sees it, as
-// low as the ridges around allow (1.4–2.8 units above them), never looking back along the way. Çoman cannot be seen
-// from a low route (the Qendîl ridges hide it). END.look puts the summit at 65% across, a little
-// below the middle.
+// Camera flight, low and side-on, over the cities of southern Kurdistan in turn: from Zaxo and Dihok in the north-west
+// at night, to Soran, Hewlêr, Kerkûk, Koye, Dûkan, Silêmanî, Helebce, Merîwan, Pêncwên, Bane, Mehabad, Qeladizê and
+// Ranye as the sun rises, then over the Qendîl range to rest about 30 km from the highest peak, where the flag flies.
+// Each key was chosen on the real elevation (a planner in the session's notes, not kept): beside the route, at the
+// city's radius plus 2.5–5 units, as low as lets it see the city over the land between (at least 1.2 above the ground
+// around it). END.look puts the summit at 65% across, a little below the middle.
 const KEYS = [ // the camera's position, and the place it looks at (its OpenStreetMap English name)
-  { pos: [35.22, 6.81, 34.53], at: 'Penjwen' },
-  { pos: [11.32, 3.03, 39.54], at: 'Sulaymaniyah' },
-  { pos: [2.74, 5.37, 24.1], at: 'Mawat' },
-  { pos: [-11.29, 6.95, 11.59], at: 'Qaladiza' },
-  { pos: [-13.76, 5.24, 15.56], at: 'Dukan' },
-  { pos: [-13.65, 5.35, 6.08], at: 'Lake Dukan' }, // with Ranye beyond
-  { pos: [-15.34, 4.55, -0.78], at: 'Ranya' },
+  { pos: [-92.39, 3.94, -57.95], at: 'Zakho' },
+  { pos: [-70.89, 3.82, -49.36], at: 'Duhok' },
+  { pos: [5.82, 4.74, -36.34], at: 'Soran' },
+  { pos: [-12.12, 3.52, -3.48], at: 'Erbil' },
+  { pos: [-4.99, 2.19, 33.61], at: 'Kirkuk' },
+  { pos: [11.23, 2.65, 8.49], at: 'Koy Sanjaq' },
+  { pos: [26.55, 3.12, 9.83], at: 'Dukan' },
+  { pos: [41.82, 4.36, 40.16], at: 'Sulaymaniyah' },
+  { pos: [77.13, 2.81, 55.84], at: 'Halabja' },
+  { pos: [91.09, 5.19, 40.1], at: 'Marivan' },
+  { pos: [78.98, 4.68, 33.11], at: 'Penjwen' },
+  { pos: [67.73, 6.02, 12.89], at: 'Baneh' },
+  { pos: [67.42, 5.17, -41.79], at: 'Mahabad' },
+  { pos: [36.22, 3.24, 1.94], at: 'Qaladiza' },
+  { pos: [17.42, 2.74, -4.31], at: 'Ranya' },
 ];
-const END = { pos: new THREE.Vector3(-17, 12.5, -23), look: new THREE.Vector3(-26.84, 10.31, -36.12) };
+const END = { pos: new THREE.Vector3(30.5, 12.5, -22.32), look: new THREE.Vector3(20.66, 10.31, -36.94) };
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };
@@ -60,15 +68,15 @@ export async function startHero(stage, { reduce }) {
   const points = [...KEYS.map(k => new THREE.Vector3(...k.pos)), END.pos];
   const route = new THREE.CatmullRomCurve3(points, false, 'centripetal');
   const aims = [...KEYS.map(k => { const [x, z] = placeAt(k.at); return new THREE.Vector3(x, terrain.heightAt(x, z) + 0.3, z); }), END.look];
-  // aimed a little above each place, so it sits below the middle with the horizon and sky above it; tilted down at
-  // most 7°, so the sky and the rising sun stay well inside the frame (a near place then sits lower still)
+  // aimed a little above each place, so it sits below the middle with the land around it; tilted down at most 17°,
+  // so the horizon stays in the frame (a near place then sits lower still)
   const views = points.map((p, i) => {
     const d = aims[i].clone().sub(p), tilt = Math.atan2(d.y, Math.hypot(d.x, d.z));
-    return new THREE.Vector3(Math.atan2(d.x, -d.z), i < KEYS.length ? Math.min(0.06, Math.max(-0.12, tilt + 0.1)) : tilt, 0);
+    return new THREE.Vector3(Math.atan2(d.x, -d.z), i < KEYS.length ? Math.min(0.06, Math.max(-0.3, tilt + 0.1)) : tilt, 0);
   });
   views.forEach((v, i) => { if (i) v.x = views[i - 1].x + ((v.x - views[i - 1].x + 3 * Math.PI) % (2 * Math.PI) - Math.PI); }); // turn the short way
   const turning = new THREE.CatmullRomCurve3(views); // x: heading (0 = north, clockwise), y: tilt
-  const STEPS = 400, rise = new Float32Array(STEPS + 1), q = new THREE.Vector3();
+  const STEPS = Math.ceil(route.getLength() / 0.25), rise = new Float32Array(STEPS + 1), q = new THREE.Vector3();
   for (let i = 0; i <= STEPS; i++) {
     route.getPointAt(i / STEPS, q);
     let ground = terrain.heightAt(q.x, q.z);
@@ -76,7 +84,7 @@ export async function startHero(stage, { reduce }) {
     rise[i] = Math.max(0, ground + 0.9 - q.y);
   }
   const lift = rise.map((_, i) => { let m = 0; for (let j = Math.max(0, i - 12); j <= Math.min(STEPS, i + 12); j++) m = Math.max(m, rise[j] * (1 - Math.abs(i - j) / 13)); return m; });
-  const places = await addPlaces(scene, { uniforms, terrain, flight: { path: route.getSpacedPoints(80), end: END.pos, look: END.look }, reduce });
+  const places = await addPlaces(scene, { uniforms, terrain, flight: { path: route.getSpacedPoints(400), end: END.pos, look: END.look }, reduce, fine });
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
   let aside = 0; // set in resize(): how far the view turns left, so the place it looks at stands right of the title
   const canvas = renderer.domElement;
@@ -121,7 +129,7 @@ export async function startHero(stage, { reduce }) {
     const now = performance.now() / 1000, p = progress;
     const waving = detail.update(now);
     // town lights and Newroz fires burn at night and fade at sunrise; hearth smoke rises at dawn; names show mid-flight
-    places.update(now, { night: 1 - smooth(0.15, 0.55, p), fire: 1 - smooth(0.25, 0.6, p), smoke: smooth(0.35, 0.75, p), names: smooth(0.015, 0.06, p) * (1 - smooth(0.86, 0.95, p)), quote: smooth(0.55, 0.62, p) });
+    places.update(now, { night: 1 - smooth(0.15, 0.55, p), fire: 1 - smooth(0.25, 0.6, p), smoke: smooth(0.35, 0.75, p), names: smooth(0.015, 0.06, p) * (1 - smooth(0.9, 0.96, p)), quote: smooth(0.9, 0.94, p) });
     terrain.shade(); // the ridge shadows follow the sun
     renderer.render(scene, camera);
     if (waving || Math.abs(tx - px) + Math.abs(ty - py) > 0.002) request(); // the flag keeps flying while the hero is on screen
