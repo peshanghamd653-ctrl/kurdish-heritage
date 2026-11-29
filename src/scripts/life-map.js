@@ -13,7 +13,7 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const STEP_MS = 6500; // guided tour: time on each chapter
   const CERTAINTY = { documented: 'Documented', approximate: 'Approximate', disputed: 'Disputed' };
-  const KIND = { leader: 'Leader', poet: 'Poet', scholar: 'Writer & thinker', memory: 'Memory' };
+  const KIND = { leader: 'Leader', poet: 'Poet', scholar: 'Writer & thinker' };
 
   const sun = cls => `<svg class="${cls}" viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 21 }, (_, i) =>
     `<polygon points="-7.2,-50 7.2,-50 0,-96" transform="rotate(${(i * 360 / 21).toFixed(2)})"/>`).join('')}<circle r="52"/></svg>`;
@@ -163,8 +163,8 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     markers = {};
     route = done = null;
     const memory = story.kind === 'memory';
-    const pin = (p, extra = '') => L.divIcon({
-      className: `lm-pin${p.approx ? ' approx' : ''}${p.site ? ' site' : ''}${extra}`, iconSize: [20, 20], iconAnchor: [10, 10],
+    const pin = p => L.divIcon({
+      className: `lm-pin${p.approx ? ' approx' : ''}${p.site ? ' site' : ''}`, iconSize: [20, 20], iconAnchor: [10, 10],
       html: `<span class="lm-dot">${memory ? '' : sun('lm-pin-sun')}</span><span class="lm-label">${esc(p.name)}</span>`,
     });
     const used = [...new Set(chapters.map(c => c.place).filter(Boolean))];
@@ -177,7 +177,7 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     // a record's other documented places, its transfers of people, and an approximate area for each stage
     marks = (story.marks || []).map(m => {
       const p = story.places[m.place];
-      const layer = L.marker(p.at, { icon: pin(p, ' lm-mark'), keyboard: true, title: `${p.name}: ${m.text}` })
+      const layer = L.marker(p.at, { icon: pin(p), keyboard: true, title: `${p.name}: ${m.text}` })
         .on('click', () => { stopPlay(); go(m.chapter); })
         .addTo(map);
       return { layer, chapter: m.chapter, site: p.site };
