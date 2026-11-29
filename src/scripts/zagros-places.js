@@ -32,17 +32,22 @@ const NAMES = [
   ['peaks', 'Hallgurd mountain', { latin: 'Helgurd', ckb: 'هەڵگورد' }], // OSM's Sorani name reads "peak of Mount Helgurd"
 ];
 
-// scene: where everything goes; uniforms: the shared light; terrain: from addTerrain; flight: { from, to, look } of
-// the camera; reduce: reduced motion (everything stands still).
+// scene: where everything goes; uniforms: the shared light; terrain: from addTerrain; flight: { path, end, look }: points
+// along the camera's route, where it ends and what it looks at there; reduce: reduced motion (everything stands still).
 export async function addPlaces(scene, { uniforms, terrain, flight, reduce }) {
   const { heightAt } = terrain;
   const shared = { ...uniforms, ...terrain.shared, uTime: { value: 0 } };
   const view = { uScale: { value: 1 }, uViewport: { value: new THREE.Vector2(1, 1) }, uTitle: { value: new THREE.Vector4(2, 2, 2, 2) }, uQuote: { value: new THREE.Vector4(2, 2, 2, 2) }, uQuoteOn: { value: 0 } };
-  const toEnd = flight.to.clone().setY(0), path = flight.from.clone().setY(0);
-  const forward = flight.look.clone().sub(flight.to).setY(0).normalize();
-  const fromPath = (x, z) => { // distance from the camera's flight over the ground
-    const ab = toEnd.clone().sub(path), t = Math.min(1, Math.max(0, (x - path.x) * ab.x / ab.lengthSq() + (z - path.z) * ab.z / ab.lengthSq()));
-    return Math.hypot(x - path.x - ab.x * t, z - path.z - ab.z * t);
+  const toEnd = flight.end.clone().setY(0);
+  const forward = flight.look.clone().sub(flight.end).setY(0).normalize();
+  const fromPath = (x, z) => { // distance from the camera's route over the ground (flight.path: points along it, in order)
+    let best = Infinity;
+    for (let i = 1; i < flight.path.length; i++) {
+      const a = flight.path[i - 1], abx = flight.path[i].x - a.x, abz = flight.path[i].z - a.z;
+      const t = Math.min(1, Math.max(0, ((x - a.x) * abx + (z - a.z) * abz) / (abx * abx + abz * abz || 1)));
+      best = Math.min(best, Math.hypot(x - a.x - abx * t, z - a.z - abz * t));
+    }
+    return best;
   };
 
   // ---- town and village lights: the city and towns spread over their extent, a village is one light ----
@@ -262,12 +267,12 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce }) {
         varying float vDist, vSeen;
         void main() {
           vUv = uv;
-          // is the place itself in sight? a ridge between it and the camera hides the whole name, not a slice of it
-          vec3 place = uAnchor - vec3(0.0, 0.4, 0.0);
+          // is the name's own spot, just above its place, in sight? a ridge between it and the camera hides the whole
+          // name, not a slice of it
           vSeen = 1.0;
           for (int i = 1; i < 24; i++) {
-            vec3 p = mix(cameraPosition, place, float(i) / 24.0);
-            vSeen = min(vSeen, smoothstep(-0.05, 0.12, p.y - height(p.xz)));
+            vec3 p = mix(cameraPosition, uAnchor, float(i) / 24.0);
+            vSeen = min(vSeen, smoothstep(-0.05, 0.05, p.y - height(p.xz)));
           }
           vec4 clip = projectionMatrix * viewMatrix * vec4(uAnchor, 1.0); // a fixed size on screen, standing on its place
           vec2 offset = vec2(position.x, position.y + 0.5) * uSize * 0.5 * uLabelScale / (uViewport * 0.5);
