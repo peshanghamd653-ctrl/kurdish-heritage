@@ -47,7 +47,7 @@ for (const [id, s] of Object.entries<any>({ ...LIFE_STORIES, ...MEMORY_STORIES }
     const fail = (why: string) => { throw new Error(`story ${id}, chapter ${i}: ${why}`); };
     if (c.place && !s.places[c.place]) fail(`unknown place "${c.place}"`);
     for (const pid of c.area || []) known(pid, `chapter ${i}'s area`);
-    if (c.media && !(c.media.alt && c.media.credit && existsSync(`public${c.media.src}`))) fail(`picture ${c.media.src} needs its file, alt text and credit`);
+    if (c.media && !(c.media.alt && c.media.credit && c.media.size?.length === 2 && existsSync(`public${c.media.src}`))) fail(`picture ${c.media.src} needs its file, size, alt text and credit`);
     if (!['documented', 'approximate', 'disputed'].includes(c.certainty)) fail('certainty must be documented, approximate or disputed');
     if (c.certainty !== 'documented' && !c.note) fail('explain the uncertainty in a note');
     if (!s.sources[c.src ?? 0]) fail('unknown source index');

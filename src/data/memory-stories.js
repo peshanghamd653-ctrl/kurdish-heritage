@@ -16,7 +16,8 @@
  * - marks: documented places that are not chapter places, lit (or shown) from `chapter` on, with their facts.
  * - lines: documented transfers of people, drawn from `chapter` on: { from, to, chapter, label }.
  * - names: true on a chapter brings every remembered place back up in a pale glow (the last chapter).
- * - media (optional): { src, alt, caption, credit } for a licensed image in public/memory/.
+ * - media (optional): { src, size: [width, height], alt, caption, credit } for a licensed image in public/memory/;
+ *   size lets the panel keep the picture's space before it loads.
  */
 const HRW = 'https://www.hrw.org/reports/1993/iraqanfal/';
 
@@ -113,7 +114,7 @@ export const MEMORY_STORIES = {
       { when: '16 March 1988', place: 'halabja', type: 'Halabja', title: 'Helebce',
         text: 'Halabja was a busy Kurdish town near the Iranian border; villagers displaced by the war had swollen its 40,000 people to 60,000 or more. After Iranian forces and Kurdish peshmerga entered it, Iraqi aircraft attacked the town on 16 March: from mid-morning with bombs, in the afternoon with chemical weapons. Between 3,200 and 5,000 of its people died. Those who could fled toward Iran.',
         certainty: 'documented', note: 'More than 3,200 of the dead were named by survivors to Human Rights Watch; other estimates are higher. The regime did not count Halabja as part of Anfal.', src: 1,
-        media: { src: '/memory/halabja-monument.webp', alt: 'The Halabja Monument: a tall, tapering tower with a sculpted crown, against a clear sky', caption: 'The Halabja Monument and Peace Museum, 2018', credit: 'Photo: Aya sh.yusuf, CC BY-SA 4.0, Wikimedia Commons' } },
+        media: { src: '/memory/halabja-monument.webp', size: [1200, 900], alt: 'The Halabja Monument: a tall, tapering tower with a sculpted crown, against a clear sky', caption: 'The Halabja Monument and Peace Museum, 2018', credit: 'Photo: Aya sh.yusuf, CC BY-SA 4.0, Wikimedia Commons' } },
       { when: '22 Mar – 1 Apr 1988', place: 'qara-dagh', area: ['qara-dagh', 'sayw-senan', 'jafaran'], type: 'Second Anfal', title: 'Qara Dagh',
         text: 'Then the army turned to Qara Dagh. Its villages were attacked with chemical weapons; at Sayw Senan, 78 to 87 people died on the first day. Families fled into Germian, or toward Silêmanî.',
         certainty: 'documented', src: 2 },
@@ -132,18 +133,18 @@ export const MEMORY_STORIES = {
       { when: '25 Aug – 6 Sep 1988', place: 'birjinni', area: ['zewa', 'birjinni', 'tuka'], type: 'Final Anfal', title: 'Badinan',
         text: 'On the morning of 25 August, chemical weapons struck more than thirty villages of Badinan at the same time. The 36 Kurdish villages in Human Rights Watch’s sample alone lost 632 of their men and boys; Christian and Yezidi villages were not spared. Women and children were held in the fort at Dohuk, then moved to a prison at Salamiyeh, south of Mosul.',
         certainty: 'documented', src: 7,
-        media: { src: '/memory/akre-mural.webp', alt: 'A mural on a cracked wall: pale figures of women and children walking with bundles across a blue ground', caption: 'A mural of the Anfal refugees, Akre, 2017', credit: 'Photo: Levi Clancy, CC BY-SA 4.0, Wikimedia Commons' } },
+        media: { src: '/memory/akre-mural.webp', size: [1200, 798], alt: 'A mural on a cracked wall: pale figures of women and children walking with bundles across a blue ground', caption: 'A mural of the Anfal refugees, Akre, 2017', credit: 'Photo: Levi Clancy, CC BY-SA 4.0, Wikimedia Commons' } },
       { when: '6 September 1988', place: 'sumoud', type: 'Amnesty', title: 'What was left',
         text: 'On 6 September 1988 the regime declared a general amnesty. The survivors were dumped in more than a dozen resettlement complexes: Sumoud outside Kalar, Shoresh outside Chamchamal, Benaslawa south of Erbil. Some 2,000 villages had been destroyed. At least 50,000 people had been killed, and possibly twice as many.',
         certainty: 'documented', note: 'The death toll is HRW’s most conservative estimate; later estimates reach 180,000.', src: 8,
-        media: { src: '/memory/rizgary-sumud.webp', alt: 'A dirt street between low concrete and mud-brick houses, under power lines, on a grey day', caption: 'Rizgary, built as the Sumoud complex for Anfal survivors, 2011', credit: 'Photo: Adam Jones, CC BY-SA 3.0, Wikimedia Commons' } },
+        media: { src: '/memory/rizgary-sumud.webp', size: [1200, 800], alt: 'A dirt street between low concrete and mud-brick houses, under power lines, on a grey day', caption: 'Rizgary, built as the Sumoud complex for Anfal survivors, 2011', credit: 'Photo: Adam Jones, CC BY-SA 3.0, Wikimedia Commons' } },
       { when: '24 June 2007', place: null, type: 'Justice', title: 'A verdict of genocide',
         text: 'On 24 June 2007, an Iraqi court sentenced Ali Hassan al-Majid, who directed Anfal, to death for genocide, crimes against humanity and war crimes.',
         certainty: 'documented', src: 12 },
       { when: '2019–2024', place: 'samawah', type: 'Mass graves', title: 'Found in the desert',
         text: 'In the desert of Al Muthanna, in the south of Iraq, graves of Anfal victims are still being found. The 172 bodies recovered from one of them, in the Samawa desert, are being identified and returned to their families, to be buried at the Anfal cemetery in Chamchamal. In December 2024 another grave, of women and children, was opened at Tel Al Sheikhiya.',
         certainty: 'documented', src: 11,
-        media: { src: '/memory/anfal-belongings.webp', alt: 'A wristwatch, beads and a few small objects laid out on white cotton in a box', caption: 'Belongings recovered from Anfal graves, shown at a conference on Iraq’s mass graves, Erbil, 2011', credit: 'Photo: Adam Jones, CC BY-SA 3.0, Wikimedia Commons' } },
+        media: { src: '/memory/anfal-belongings.webp', size: [1200, 800], alt: 'A wristwatch, beads and a few small objects laid out on white cotton in a box', caption: 'Belongings recovered from Anfal graves, shown at a conference on Iraq’s mass graves, Erbil, 2011', credit: 'Photo: Adam Jones, CC BY-SA 3.0, Wikimedia Commons' } },
       { when: 'Today', place: null, names: true, type: 'Remembrance', title: 'They were here',
         text: 'Sergalou. Helebce. Sayw Senan. Tazashar. Goktapa. Askar. Sheikh Wasan. Balisan. Malakan. Zewa Shkan. Birjinni. Tuka. And some 2,000 villages more, whose names this map cannot yet show. They had families, homes and fields. They were here. We remember.',
         certainty: 'documented', src: 0 },
