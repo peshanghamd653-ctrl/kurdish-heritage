@@ -24,7 +24,10 @@ const UPRIGHT = /* glsl */ `vec3 cameraRight() { return normalize(vec3(viewMatri
 
 // The names shown, by their OpenStreetMap English name, in Kurdish (Latin from OSM name:ku, Sorani from name:ckb).
 const NAMES = [
-  ['towns', 'Sulaymaniyah'], ['towns', 'Penjwen'], ['towns', 'Mawat'], ['towns', 'Dukan'], ['lakes', 'Lake Dukan'],
+  ['towns', 'Sulaymaniyah'], ['towns', 'Penjwen'], ['towns', 'Mawat'], ['towns', 'Dukan'],
+  // OSM's point for the lake is the middle of its bounds, which falls on the shore; Wikipedia's (36.1333 N, 44.9167 E)
+  // is on the water as drawn
+  ['lakes', 'Lake Dukan', { x: -24.165, z: -1.564 }],
   ['towns', 'Qaladiza'], ['towns', 'Ranya'], ['towns', 'Choman'], ['towns', 'Haji Omaran'], ['towns', 'Rawandiz'],
   ['peaks', 'Hallgurd mountain', { latin: 'Helgurd', ckb: 'هەڵگورد' }], // OSM's Sorani name reads "peak of Mount Helgurd"
 ];
@@ -246,8 +249,8 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce }) {
     }
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.NoColorSpace; // the scene's colours are display values
-    const ground = heightAt(pl.x, pl.z), anchor = new THREE.Vector3(pl.x, ground + 0.55, pl.z);
-    stems.push(pl.x, ground + 0.02, pl.z, anchor.x, anchor.y, anchor.z);
+    const x = own?.x ?? pl.x, z = own?.z ?? pl.z, ground = heightAt(x, z), anchor = new THREE.Vector3(x, ground + 0.55, z);
+    stems.push(x, ground + 0.02, z, anchor.x, anchor.y, anchor.z);
     const label = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
       uniforms: { ...view, ...terrain.shared, uMap: { value: map }, uAnchor: { value: anchor }, uSize: { value: new THREE.Vector2(canvas.width, canvas.height) }, uShow: namesShown, uLabelScale: labelScale },
       vertexShader: /* glsl */ `
