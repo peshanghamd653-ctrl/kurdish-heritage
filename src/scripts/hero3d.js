@@ -52,7 +52,7 @@ const DAWN = { sky: [0.27, 0.21, 0.38], ground: [0.09, 0.06, 0.09], // sky light
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mixRGB = (color, a, b, t) => color.setRGB(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
 
-// glide(y): scrolls the page to y, smoothly where motion is allowed (site.js)
+// glide(y, seconds): scrolls the page to y in one eased move, smoothly where motion is allowed (site.js)
 export async function startHero(stage, { reduce, glide }) {
   const hero = stage.closest('.hero');
   const uniforms = {
@@ -95,12 +95,12 @@ export async function startHero(stage, { reduce, glide }) {
   // The route, written on the page beside the flight: every stop in order, the one the camera is at marked. Shown
   // only with the 3D view (site.css), as the flight is.
   const lengths = route.getLengths(4000), stopAt = points.map((_, i) => lengths[Math.round(i / (points.length - 1) * 4000)] / lengths[4000]);
-  // While you scroll, the camera slows almost to a stop at each place and hurries between them: every stop gets the
-  // same share of the scroll, however far apart the places are (x − k·sin 2πx / 2π: at each stop 0.15× the pace).
+  // Every stop gets the same share of the scroll, however far apart the places are; between two stops the camera
+  // moves at an even pace (the eased glides below give each move its start and stop).
   const LAST = points.length - 1;
   const flyAt = p => {
-    const u = p * LAST, i = Math.min(LAST - 1, Math.floor(u)), x = u - i;
-    return stopAt[i] + (stopAt[i + 1] - stopAt[i]) * (x - 0.85 * Math.sin(2 * Math.PI * x) / (2 * Math.PI));
+    const u = p * LAST, i = Math.min(LAST - 1, Math.floor(u));
+    return stopAt[i] + (stopAt[i + 1] - stopAt[i]) * (u - i);
   };
   const scrollFor = i => { const r = hero.getBoundingClientRect(); return scrollY + r.top + i / LAST * (r.height - innerHeight); }; // stop i's scroll
   const list = Object.assign(document.createElement('ol'), { className: 'route' });
@@ -112,7 +112,7 @@ export async function startHero(stage, { reduce, glide }) {
     b.addEventListener('click', () => {
       if (!story) return; // no flight without the scroll story: a still dawn
       stopPlaying();
-      glide(scrollFor(i));
+      flyTo(i);
     });
     li.append(b);
     return li;
@@ -159,9 +159,56 @@ export async function startHero(stage, { reduce, glide }) {
   const story = getComputedStyle(hero).viewTimelineName === '--hero';
   let progress = story ? 0 : 1, raf = 0, visible = true, px = 0, py = 0, tx = 0, ty = 0;
 
-  // Play the flight: the page scrolls itself from stop to stop, about 3.5 s each, to the flag. Any wheel, touch, key
-  // (but on this button) or click on a stop ends it.
-  let playing = false, playTimer = 0;
+  // One gesture, one city. While the hero is on screen, a wheel flick, a swipe, an arrow key, Page Up/Down or the space
+  // bar moves exactly one stop: the page glides there (the scroll drives the flight, so the camera, the sky and the
+  // text move together) in one eased move of 1.4–2.8 s by the distance, and input during the move is ignored, so no
+  // city can be scrolled past. At the last stop (or the first) the next gesture scrolls the page on as usual.
+  let moving = false, playing = false, playTimer = 0, lastWheel = 0, touchY = null;
+  const flyTo = (i, then) => {
+    i = Math.max(0, Math.min(LAST, i));
+    const seconds = Math.min(2.8, 1.4 + Math.abs(stopAt[i] - flyAt(progress)) * lengths[4000] / 40);
+    moving = true;
+    glide(scrollFor(i), seconds);
+    setTimeout(() => { moving = false; then?.(); }, seconds * 1000 + 60);
+  };
+  const pinned = () => { const r = hero.getBoundingClientRect(); return story && r.top <= 1 && r.bottom >= innerHeight - 1; };
+  const between = () => Math.abs(progress * LAST - Math.round(progress * LAST)) > 0.02;
+  const releases = dir => !between() && (dir > 0 ? Math.round(progress * LAST) >= LAST : Math.round(progress * LAST) <= 0);
+  const gesture = dir => {
+    stopPlaying();
+    if (moving) return;
+    const u = progress * LAST;
+    flyTo(between() ? (dir > 0 ? Math.ceil(u) : Math.floor(u)) : Math.round(u) + dir);
+  };
+  // captured before Lenis (site.js) sees the wheel; a new gesture starts after 180 ms without wheel events, so a
+  // trackpad's long momentum or a quick spin of the wheel is one gesture
+  addEventListener('wheel', e => {
+    const fresh = e.timeStamp - lastWheel > 180;
+    lastWheel = e.timeStamp;
+    const dir = Math.sign(e.deltaY);
+    if (!dir || !pinned() || releases(dir)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (fresh) gesture(dir);
+  }, { passive: false, capture: true });
+  addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchmove', e => {
+    if (touchY === null || !pinned()) return;
+    const dy = touchY - e.touches[0].clientY, dir = Math.sign(dy);
+    if (!dir || releases(dir)) return;
+    e.preventDefault();
+    if (Math.abs(dy) > 30) { touchY = null; gesture(dir); }
+  }, { passive: false });
+  addEventListener('keydown', e => {
+    if (e.target.closest?.('input, textarea, select, [contenteditable]') || (e.key === ' ' && e.target.closest?.('button, a'))) return;
+    const dir = { ArrowDown: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+    if (!dir || !pinned() || releases(dir)) return;
+    e.preventDefault();
+    gesture(dir);
+  });
+
+  // Play the flight: the same moves, one after another with a breath at each place, to the flag. Any gesture or a
+  // click on a stop ends it.
   const play = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Play the flight' });
   play.setAttribute('aria-pressed', 'false');
   const stopPlaying = () => {
@@ -171,30 +218,21 @@ export async function startHero(stage, { reduce, glide }) {
     play.setAttribute('aria-pressed', 'false');
     play.textContent = 'Play the flight';
   };
-  const step = () => {
-    const i = Math.min(LAST, Math.round(progress * LAST) + 1);
-    glide(scrollFor(i));
-    playTimer = setTimeout(i < LAST ? step : stopPlaying, 3500);
+  const advance = () => {
+    if (!playing) return;
+    if (Math.round(progress * LAST) >= LAST) return stopPlaying();
+    flyTo(Math.round(progress * LAST) + 1, () => { playTimer = setTimeout(advance, 1200); });
   };
   play.addEventListener('click', () => {
     if (playing) return stopPlaying();
     playing = true;
     play.setAttribute('aria-pressed', 'true');
     play.textContent = 'Stop the flight';
-    step();
+    if (!pinned()) scrollTo({ top: scrollFor(0) }); // from above the hero: start at the first stop
+    advance();
   });
   if (story) { const li = Object.assign(document.createElement('li'), { className: 'play' }); li.append(play); list.prepend(li); }
-  addEventListener('wheel', stopPlaying, { passive: true });
-  addEventListener('touchstart', stopPlaying, { passive: true });
-  addEventListener('keydown', e => { if (e.target !== play) stopPlaying(); });
 
-  // Stopped between two stops? Glide to the nearest, so no place is passed by half-seen.
-  let snapTimer = 0;
-  const snap = () => {
-    if (!story || playing || !visible || progress <= 0 || progress >= 1) return;
-    const y = scrollFor(Math.round(progress * LAST));
-    if (Math.abs(y - scrollY) > 4) glide(y);
-  };
   const measure = () => {
     if (!story) return;
     const r = hero.getBoundingClientRect();
@@ -238,7 +276,15 @@ export async function startHero(stage, { reduce, glide }) {
     request();
   };
 
-  addEventListener('scroll', () => { measure(); request(); clearTimeout(snapTimer); snapTimer = setTimeout(snap, 250); }, { passive: true });
+  // Scrolling into the hero from outside carries momentum the hero never saw: catch it at the first stop on that side
+  let wasPinned = pinned();
+  addEventListener('scroll', () => {
+    measure();
+    request();
+    const now = pinned();
+    if (now && !wasPinned && !moving) flyTo(progress > 0.5 ? LAST : 0); // also stops the momentum where it is
+    wasPinned = now;
+  }, { passive: true });
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; request(); }).observe(stage);
   if (!reduce && fine) {
