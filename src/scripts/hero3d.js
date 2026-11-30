@@ -52,7 +52,8 @@ const DAWN = { sky: [0.27, 0.21, 0.38], ground: [0.09, 0.06, 0.09], // sky light
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mixRGB = (color, a, b, t) => color.setRGB(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
 
-export async function startHero(stage, { reduce }) {
+// glide(y): scrolls the page to y, smoothly where motion is allowed (site.js)
+export async function startHero(stage, { reduce, glide }) {
   const hero = stage.closest('.hero');
   const uniforms = {
     uSunDir: { value: new THREE.Vector3() }, uSunColor: { value: new THREE.Color() },
@@ -96,9 +97,16 @@ export async function startHero(stage, { reduce }) {
   const lengths = route.getLengths(4000), stopAt = points.map((_, i) => lengths[Math.round(i / (points.length - 1) * 4000)] / lengths[4000]);
   const list = Object.assign(document.createElement('ol'), { className: 'route' });
   list.setAttribute('aria-label', 'The flight, city by city');
-  list.append(...[...KEYS, END].map(({ at, part }) => {
-    const li = Object.assign(document.createElement('li'), { textContent: placeName(at).latin });
-    li.append(Object.assign(document.createElement('small'), { textContent: part }));
+  list.append(...[...KEYS, END].map(({ at, part }, i) => {
+    // each stop is a button that flies there: the scroll that puts the camera at it (fly = smoothstep of the scroll)
+    const li = document.createElement('li'), b = Object.assign(document.createElement('button'), { type: 'button', textContent: placeName(at).latin });
+    b.append(Object.assign(document.createElement('small'), { textContent: part }));
+    b.addEventListener('click', () => {
+      if (!story) return; // no flight without the scroll story: a still dawn
+      const p = 0.5 - Math.sin(Math.asin(1 - 2 * stopAt[i]) / 3), r = hero.getBoundingClientRect();
+      glide(scrollY + r.top + p * (r.height - innerHeight));
+    });
+    li.append(b);
     return li;
   }));
   stage.append(list);

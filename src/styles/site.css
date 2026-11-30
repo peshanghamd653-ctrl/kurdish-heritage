@@ -93,7 +93,10 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 .has-3d .terrain-note { display: block; }
 /* the flight's route (hero3d.js): every city in order, the one the camera is at in gold with its part of Kurdistan */
 .route { position: absolute; z-index: 2; right: var(--gut); top: 50%; translate: 0 -50%; list-style: none; text-align: right; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-shadow: 0 1px 8px #000a; pointer-events: none; }
-.route li { padding: 2px 0; transition: color .4s var(--ease); }
+.route li { transition: color .4s var(--ease); }
+.route button { padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-shadow: inherit; cursor: pointer; pointer-events: auto; }
+.route button:hover { color: var(--cream); }
+.route button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
 .route small { display: none; margin-left: .9em; font-size: inherit; color: var(--cream); opacity: .75; }
 .route li[aria-current] { color: var(--gold); }
 .route li[aria-current]::before { content: ""; display: inline-block; width: 22px; height: 1px; margin-right: 10px; vertical-align: middle; background: var(--gold); }
@@ -563,7 +566,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes grow { from { scale: 0 1; } }
 
     /* hero: pinned sunrise */
-    .hero { height: 480vh; view-timeline: --hero block; } /* a long flight: nineteen cities */
+    .hero { height: 260vh; view-timeline: --hero block; } /* nineteen cities, quickly: the route list jumps to any */
     .stage { position: sticky; top: 0; }
     .night, .stars { animation: to-day linear both; animation-timeline: --hero; animation-range: contain 0% contain 55%; }
     @keyframes to-day { from { opacity: 1; } }      .hero .sun-wrap { animation: sunrise linear both; animation-timeline: --hero; animation-range: contain 0% contain 70%; }
@@ -584,7 +587,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes away { to { opacity: 0; visibility: hidden; } }
     .stage::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, var(--bg) 80%); pointer-events: none; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 84% contain 100%; }
     .land { box-shadow: 0 -3px 0 var(--bg); } /* covers the half-pixel of sky that shows at the faded stage's bottom edge */
-    @media (max-width: 700px) { .hero { height: 360vh; } } /* a shorter flight on phones */
+    @media (max-width: 700px) { .hero { height: 220vh; } } /* a shorter flight on phones */
 
     .big .word { animation: lit linear both; animation-timeline: view(); animation-range: cover 20% cover 42%; }
     @keyframes lit { from { opacity: .14; } }

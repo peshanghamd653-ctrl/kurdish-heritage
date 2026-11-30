@@ -223,8 +223,9 @@ import Lenis from 'lenis';
   [document.getElementById('top'), ...railLinks.map(a => document.querySelector(a.hash))].forEach(s => chapterIO.observe(s));
 
   // Smooth, weighted scrolling (skipped for reduced motion).
+  let lenis = null;
   if (!reduce) {
-    const lenis = new Lenis({ lerp: .1 });
+    lenis = new Lenis({ lerp: .1 });
     // "Begin the journey" glides through the whole sunrise instead of jumping past it.
     document.querySelector('.cue').addEventListener('click', e => {
       e.preventDefault();
@@ -237,7 +238,7 @@ import Lenis from 'lenis';
   // 3D Zagros in the hero: loaded separately, only where WebGL 2 works. The drawn mountains stay otherwise.
   if (document.documentElement.classList.contains('webgl')) { // set in the page head
     import('./hero3d.js')
-      .then(m => m.startHero(document.querySelector('.stage'), { reduce }))
+      .then(m => m.startHero(document.querySelector('.stage'), { reduce, glide: y => lenis ? lenis.scrollTo(y, { duration: 2.4 }) : scrollTo({ top: y }) }))
       .catch(err => { document.documentElement.classList.remove('webgl'); console.warn('3D hero unavailable, keeping the drawn mountains:', err); });
   }
 
