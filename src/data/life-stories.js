@@ -15,7 +15,7 @@
  */
 export const LIFE_STORIES = {
   saladin: {
-    name: 'Saladin', native: 'Selahedînê Eyûbî', ku: 'سەلاحەدین', pronoun: 'his',
+    name: 'Saladin', native: 'Salah al-Din al-Ayyubi', ku: 'سەلاحەدین', pronoun: 'his',
     years: 'c. 1137–1193', role: 'Sultan of Egypt and Syria', kind: 'leader',
     intro: 'A Sunni Muslim ruler of Kurdish origin who founded the Ayyubid dynasty, ended the Fatimid Caliphate and recaptured Jerusalem.',
     sources: [{ label: 'Wikipedia: Saladin', url: 'https://en.wikipedia.org/wiki/Saladin' }],
@@ -67,23 +67,23 @@ export const LIFE_STORIES = {
   },
 
   khani: {
-    name: 'Ehmedê Xanî', native: 'Ahmad Khani', ku: 'ئەحمەدی خانی', pronoun: 'his',
+    name: 'Ahmad Khani', ku: 'ئەحمەدی خانی', pronoun: 'his',
     years: '1650–1707', role: 'Poet and scholar', kind: 'poet',
-    intro: 'Author of Mem û Zîn, the most famous work of Kurdish literature, sometimes viewed as the Kurdish national epic.',
+    intro: 'Author of Mem and Zin, the most famous work of Kurdish literature, sometimes viewed as the Kurdish national epic.',
     works: [
-      { title: 'Mem û Zîn', when: '1692', note: 'a long romantic epic of two lovers kept apart' },
-      { title: 'Nûbihara Biçûkan', note: '“The Spring of Children”, a versified Arabic–Kurdish vocabulary' },
-      { title: 'Eqîdeya Îmanê', note: 'a religious poem' },
+      { title: 'Mem and Zin', when: '1692', note: 'a long romantic epic of two lovers kept apart' },
+      { title: 'Nubihara Bichukan', note: '“The Spring of Children”, a versified Arabic–Kurdish vocabulary' },
+      { title: 'Aqidaya Imane', note: 'a religious poem' },
     ],
     sources: [
-      { label: 'Wikipedia: Ehmedê Xanî', url: 'https://en.wikipedia.org/wiki/Ahmad_Khani' },
+      { label: 'Wikipedia: Ahmad Khani', url: 'https://en.wikipedia.org/wiki/Ahmad_Khani' },
       { label: 'Wikipedia: Mem and Zin', url: 'https://en.wikipedia.org/wiki/Mem_and_Zin' },
     ],
     places: {
       hakkari: { name: 'Xan village, Hakkari region', at: [37.574, 43.741], approx: true,
         note: 'The village is not located in our sources; the marker shows the Hakkari region.' },
       cizre: { name: 'Jizir (Cizre)', at: [37.327, 42.190] },
-      bayazid: { name: 'Bazîd (Doğubayazıt)', at: [39.547, 44.084] },
+      bayazid: { name: 'Bazid (Doğubayazıt)', at: [39.547, 44.084] },
     },
     chapters: [
       { year: 1650, when: '1650', place: 'hakkari', type: 'Birth', title: 'Born in the Hakkari region',
@@ -92,37 +92,37 @@ export const LIFE_STORIES = {
       { when: 'Date unknown', place: 'cizre', type: 'Life', title: 'Years in Jizir',
         text: 'Indications in his poetry suggest that he lived for a long time in Jizir, capital of the Kurdish principality of Botan.',
         certainty: 'approximate', note: 'Inferred from his poetry; no dates are known.', src: 0 },
-      { year: 1670, when: 'About 1670', place: 'bayazid', type: 'Work', title: 'Secretary at the court of Bazîd',
-        text: 'At about twenty he became a clerical secretary at the princely court of Bazîd.',
+      { year: 1670, when: 'About 1670', place: 'bayazid', type: 'Work', title: 'Secretary at the court of Bazid',
+        text: 'At about twenty he became a clerical secretary at the princely court of Bazid.',
         certainty: 'approximate', note: 'The source gives his age, twenty, not the year.', src: 0 },
-      { year: 1692, when: '1692', place: 'cizre', type: 'Writing', title: 'Mem û Zîn',
-        text: 'He completed Mem û Zîn, a long romantic epic based on a story passed down through oral tradition. The story is set in Jizir, in Botan, where the lovers are said to be buried. The poem’s introduction laments Kurdish subjugation under the Ottomans and Safavids and wishes for a Kurdish ruler.',
+      { year: 1692, when: '1692', place: 'cizre', type: 'Writing', title: 'Mem and Zin',
+        text: 'He completed Mem and Zin, a long romantic epic based on a story passed down through oral tradition. The story is set in Jizir, in Botan, where the lovers are said to be buried. The poem’s introduction laments Kurdish subjugation under the Ottomans and Safavids and wishes for a Kurdish ruler.',
         context: 'In the 20th century the poem was hailed as the earliest expression of Kurdish nationalism. Some historians question that reading.',
         certainty: 'documented', note: 'Where he wrote it is not recorded: the map shows the setting of the story. One source says he finished it at 44, which does not quite match 1692.', src: 1 },
-      { when: 'Last years', place: 'bayazid', type: 'Teaching', title: 'Teacher in Bazîd',
-        text: 'In the last years of his life he worked as a teacher in Bazîd. His works were studied in Kurdish schools until the 1930s.',
+      { when: 'Last years', place: 'bayazid', type: 'Teaching', title: 'Teacher in Bazid',
+        text: 'In the last years of his life he worked as a teacher in Bazid. His works were studied in Kurdish schools until the 1930s.',
         certainty: 'approximate', note: 'The period is given only as his last years.', src: 0 },
-      { year: 1707, when: '1707', place: 'bayazid', type: 'Death & burial', title: 'Death in Bazîd',
-        text: 'Most scholars agree that he died in Bazîd in 1707. His mausoleum (türbe) is in Bazîd.',
+      { year: 1707, when: '1707', place: 'bayazid', type: 'Death & burial', title: 'Death in Bazid',
+        text: 'Most scholars agree that he died in Bazid in 1707. His mausoleum (türbe) is in Bazid.',
         certainty: 'documented', src: 0 },
     ],
   },
 
   nali: {
-    name: 'Nalî', native: 'Mela Xidir', ku: 'نالی', pronoun: 'his',
+    name: 'Nali', native: 'Mala Khidir', ku: 'نالی', pronoun: 'his',
     years: '1797/1800 – 1855/56', role: 'Poet, scholar and linguist', kind: 'poet',
     intro: 'One of the most influential figures in classical Kurdish literature and a pioneer of Central Kurdish (Sorani) as a literary language.',
-    works: [{ title: 'Dîwanî Nalî', note: 'his collected poems, on love, mysticism and Kurdish identity' }],
+    works: [{ title: 'Diwani Nali', note: 'his collected poems, on love, mysticism and Kurdish identity' }],
     sources: [{ label: 'Wikipedia: Nalî', url: 'https://en.wikipedia.org/wiki/Nal%C3%AE' }],
     places: {
-      sharazur: { name: 'Xak û Xol, Şarezûr', ku: 'شارەزوور', at: [35.33, 45.76], approx: true,
-        note: 'The village is not located in our source; the marker shows the Şarezûr plain.' },
+      sharazur: { name: 'Khak u Khol, Sharazur', ku: 'شارەزوور', at: [35.33, 45.76], approx: true,
+        note: 'The village is not located in our source; the marker shows the Sharazur plain.' },
       slemani: { name: 'Slemani region', ku: 'سلێمانی', at: [35.557, 45.435] },
       eyup: { name: 'Eyüp, Istanbul', at: [41.048, 28.934], zoom: 10 },
     },
     chapters: [
-      { year: 1798.5, when: '1797 or 1800', place: 'sharazur', type: 'Birth', title: 'Born in Şarezûr',
-        text: 'Mela Xidir, known as Nalî, was born in the village of Xak û Xol in Şarezûr, then part of the Baban principality.',
+      { year: 1798.5, when: '1797 or 1800', place: 'sharazur', type: 'Birth', title: 'Born in Sharazur',
+        text: 'Mala Khidir, known as Nali, was born in the village of Khak u Khol in Sharazur, then part of the Baban principality.',
         certainty: 'approximate', note: 'Sources give 1797 or 1800.', src: 0 },
       { when: '19th century', place: 'slemani', type: 'Poetry', title: 'A new literary language',
         text: 'Remembered as a poet of the Slemani region, he was a pioneer in shaping Central Kurdish into a literary language. His poetry treats love, mysticism and Kurdish identity, and he also worked in translation, jurisprudence and mathematics.',
@@ -134,11 +134,11 @@ export const LIFE_STORIES = {
   },
 
   mastura: {
-    name: 'Mestûre Erdelan', native: 'Mah Şeref Xanim', ku: 'مەستوورە ئەردەڵان', pronoun: 'her',
+    name: 'Mastoureh Ardalan', native: 'Mah Sharaf Khanum', ku: 'مەستوورە ئەردەڵان', pronoun: 'her',
     years: '1805–1848', role: 'Poet and historian', kind: 'scholar',
     intro: 'A poet and historian of the Ardalan court who wrote mainly in Gorani and Persian, with a few poems in Central Kurdish.',
     works: [
-      { title: 'Dîwan', note: 'poems, mainly in Gorani (Hewramî) and Persian' },
+      { title: 'Diwan', note: 'poems, mainly in Gorani (Hawrami) and Persian' },
       { title: 'History of the Ardalan dynasty', note: 'a chronicle of the principality’s rulers' },
     ],
     sources: [{ label: 'Wikipedia: Mastoureh Ardalan', url: 'https://en.wikipedia.org/wiki/Mastoureh_Ardalan' }],
@@ -163,10 +163,10 @@ export const LIFE_STORIES = {
   },
 
   'haji-qadir': {
-    name: 'Hacî Qadirê Koyî', native: 'Haji Qadir Koyi', ku: 'حاجی قادری کۆیی', pronoun: 'his',
+    name: 'Haji Qadir Koyi', ku: 'حاجی قادری کۆیی', pronoun: 'his',
     years: 'c. 1817–1897', role: 'Poet and early nationalist thinker', kind: 'scholar',
-    intro: 'He carried on Ehmedê Xanî’s national message, insisted that a Kurd is one who speaks Kurdish, and urged Kurds to publish their own newspapers.',
-    works: [{ title: 'Dîwanî Hacî Qadirî Koyî', note: 'his collected poems (modern edition, Baghdad 1986)' }],
+    intro: 'He carried on Ahmad Khani’s national message, insisted that a Kurd is one who speaks Kurdish, and urged Kurds to publish their own newspapers.',
+    works: [{ title: 'Diwani Haji Qadiri Koyi', note: 'his collected poems (modern edition, Baghdad 1986)' }],
     sources: [{ label: 'Wikipedia: Haji Qadiri Koyi', url: 'https://en.wikipedia.org/wiki/Haji_Qadiri_Koyi' }],
     places: {
       koya: { name: 'Koya', ku: 'کۆیە', at: [36.084, 44.629] },
@@ -195,10 +195,10 @@ export const LIFE_STORIES = {
   },
 
   mahwi: {
-    name: 'Mehwî', native: 'Mela Mihemed Ballxî', ku: 'مەحوی', pronoun: 'his',
+    name: 'Mahwi', native: 'Mala Muhammad Balkhi', ku: 'مەحوی', pronoun: 'his',
     years: '1830–1906', role: 'Sufi poet and judge', kind: 'poet',
     intro: 'One of the most prominent classical Kurdish poets and Sufis. His poems turn to faith, the human condition and the meaning of life.',
-    works: [{ title: 'Dîwanî Mehwî', when: '1922', note: 'first printed in Slemani' }],
+    works: [{ title: 'Diwani Mahwi', when: '1922', note: 'first printed in Slemani' }],
     sources: [{ label: 'Wikipedia: Mahwi', url: 'https://en.wikipedia.org/wiki/Mahwi' }],
     places: {
       slemani: { name: 'Slemani (Sulaymaniyah)', ku: 'سلێمانی', at: [35.557, 45.435] },
@@ -208,7 +208,7 @@ export const LIFE_STORIES = {
     },
     chapters: [
       { year: 1830, when: '1830', place: 'slemani', type: 'Birth', title: 'Born in Slemani',
-        text: 'Mela Mihemed, son of Osman, later known as Mehwî, was born in Slemani.',
+        text: 'Mala Muhammad, son of Osman, later known as Mahwi, was born in Slemani.',
         certainty: 'documented', src: 0 },
       { when: 'Date unknown', place: 'sablax', type: 'Study', title: 'Studies in Sablax',
         text: 'He studied in Sablax, today’s Mahabad.',
@@ -232,7 +232,7 @@ export const LIFE_STORIES = {
   },
 
   qazi: {
-    name: 'Qazî Mihemed', native: 'Qazi Muhammad', ku: 'قازی محەمەد', pronoun: 'his',
+    name: 'Qazi Muhammad', ku: 'قازی محەمەد', pronoun: 'his',
     years: '1893–1947', role: 'President of the Republic of Mahabad', kind: 'leader',
     intro: 'A judge from Mahabad who led the short-lived Republic of Mahabad, also called the Republic of Kurdistan, in 1946.',
     sources: [
@@ -276,15 +276,15 @@ export const LIFE_STORIES = {
   },
 
   goran: {
-    name: 'Goran', native: 'Ebdulla Goran', ku: 'گۆران', pronoun: 'his',
+    name: 'Goran', native: 'Abdulla Goran', ku: 'گۆران', pronoun: 'his',
     years: '1904–1962', role: 'Poet, translator and editor', kind: 'poet',
     intro: 'The leading Kurdish poet of the twentieth century, who abandoned classical metre and brought blank verse and the prose poem into Kurdish.',
     works: [
-      { title: 'Geşt le Hewraman', note: '“Journey to Hewraman”, an early romantic poem' },
-      { title: 'Behest û Yadgar', when: '1950' },
-      { title: 'Firmêsk û Huner', when: '1950' },
-      { title: 'Gulî Xwênawî', when: '1950', note: '“The Bloody Rose”, a verse drama' },
-      { title: 'Sirûşt û Derûn', when: '1968', note: 'published after his death' },
+      { title: 'Gasht la Hawraman', note: '“Journey to Hawraman”, an early romantic poem' },
+      { title: 'Behesht u Yadgar', when: '1950' },
+      { title: 'Firmesk u Hunar', when: '1950' },
+      { title: 'Guli Khwenawi', when: '1950', note: '“The Bloody Rose”, a verse drama' },
+      { title: 'Srusht u Darun', when: '1968', note: 'published after his death' },
     ],
     sources: [
       { label: 'Wikipedia: Abdullah Goran', url: 'https://en.wikipedia.org/wiki/Abdullah_Goran' },
@@ -310,7 +310,7 @@ export const LIFE_STORIES = {
         text: 'From the 1930s he was active in radical political and social causes, and he was frequently arrested and imprisoned until the overthrow of the monarchy in 1958.',
         certainty: 'approximate', note: 'The places of his arrests are not recorded, so the map shows his whole life.', src: 1 },
       { year: 1950, when: '1950', place: null, type: 'Poetry', title: 'A new Kurdish verse',
-        text: 'In 1950 he published Behest û Yadgar and Firmêsk û Huner. In the poem “Distant Longing” he abandoned the classical ʿaruz metre altogether. In the early 1950s he edited the weekly Jîn (“Life”), turning it into a militant voice of the poor.',
+        text: 'In 1950 he published Behesht u Yadgar and Firmesk u Hunar. In the poem “Distant Longing” he abandoned the classical ʿaruz metre altogether. In the early 1950s he edited the weekly Zhin (“Life”), turning it into a militant voice of the poor.',
         certainty: 'documented', note: 'Where he wrote is not recorded, so the map shows his whole life.', src: 1 },
       { year: 1951, when: '1951', place: null, type: 'Prison', title: 'Imprisoned for a poem',
         text: 'He was imprisoned after publishing a poem praising North Korea.',

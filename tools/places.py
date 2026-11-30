@@ -48,7 +48,7 @@ for e in elements:
     if not (LAT0 <= lat <= LAT1 and LON0 <= lon <= LON1):
         continue
     x, z = world(lat, lon)
-    names = {k: t[k] for k in ("name", "name:en", "name:ku", "name:ckb") if k in t}
+    names = {k: t[k] for k in ("name", "name:en", "name:ckb") if k in t}
     if t.get("place") in KIND:
         settlements.append([x, z, KIND[t["place"]]])
         if t["place"] in ("town", "city"):

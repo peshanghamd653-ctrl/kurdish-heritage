@@ -57,21 +57,21 @@ for (const [id, s] of Object.entries<any>({ ...LIFE_STORIES, ...MEMORY_STORIES }
 // II. Through time, as an excavation: the newest layer on top, each one down older. Texts as before, years ago from the build year.
 const NOW = new Date().getFullYear();
 const LAYERS = [
-  { when: '1932', ago: `${NOW - 1932} years ago`, art: 'letters', title: 'Hawar', sub: 'Celadet Alî Bedirxan', lang: 'ku', soil: '#211a15',
+  { when: '1932', ago: `${NOW - 1932} years ago`, art: 'letters', title: 'Hawar', sub: 'Jaladat Ali Badirkhan', soil: '#211a15',
     text: 'In Damascus, the journal Hawar publishes the Latin Kurdish alphabet, still used by millions today.' },
   { when: '1898', ago: `${NOW - 1898} years ago`, art: 'paper', title: 'Kurdistan', sub: 'the first Kurdish newspaper', soil: '#2a1e15',
     text: 'Printed in Cairo on 22 April. The date is now marked every year as Kurdish Journalism Day.' },
-  { when: '1692', ago: `${NOW - 1692} years ago`, art: 'book', title: 'Mem û Zîn', sub: 'Ehmedê Xanî', lang: 'ku', soil: '#34241a',
-    text: 'Xanî completes his epic of two lovers kept apart, the great classic of Kurdish literature.' },
-  { when: '1597', ago: `${NOW - 1597} years ago`, art: 'page', title: 'Şerefname', sub: 'Şerefxanê Bedlîsî', lang: 'ku', soil: '#2b1c13',
+  { when: '1692', ago: `${NOW - 1692} years ago`, art: 'book', title: 'Mem and Zin', sub: 'Ahmad Khani', soil: '#34241a',
+    text: 'Khani completes his epic of two lovers kept apart, the great classic of Kurdish literature.' },
+  { when: '1597', ago: `${NOW - 1597} years ago`, art: 'page', title: 'Sharafnama', sub: 'Sharafkhan Bidlisi', soil: '#2b1c13',
     text: 'The prince of Bitlis writes the first known history of the Kurds, their dynasties and their principalities.' },
   { when: '6,000+', ago: 'years of people living here', art: 'citadel', title: 'Hawler Citadel', sub: 'قەڵای هەولێر', lang: 'ckb', soil: '#3a2516',
     text: 'Rising above Erbil, one of the oldest continuously inhabited places in the world. A UNESCO World Heritage Site since 2014.' },
-  { when: 'c. 7000 BCE', ago: 'about 9,000 years ago', art: 'wheat', title: 'Jarmo', sub: 'near Çemçemal', soil: '#30251a',
+  { when: 'c. 7000 BCE', ago: 'about 9,000 years ago', art: 'wheat', title: 'Jarmo', sub: 'near Chamchamal', soil: '#30251a',
     text: 'One of the earliest farming villages ever found: wheat, barley, and the first steps from foraging to settled life.' },
-  { when: 'c. 9600 BCE', ago: 'about 11,600 years ago', art: 'pillar', title: 'Göbekli Tepe', sub: 'near Riha (Şanlıurfa)', soil: '#37302a',
+  { when: 'c. 9600 BCE', ago: 'about 11,600 years ago', art: 'pillar', title: 'Göbekli Tepe', sub: 'near Urfa', soil: '#37302a',
     text: 'Hunter-gatherers raised giant carved stone pillars here, among the oldest monumental structures known anywhere on Earth.' },
-  { when: 'Paleolithic', ago: 'tens of thousands of years ago', art: 'cave', title: 'Shanidar Cave', sub: 'Şaneder', lang: 'ku', soil: '#181412',
+  { when: 'Paleolithic', ago: 'tens of thousands of years ago', art: 'cave', title: 'Shanidar Cave', sub: 'Shanidar', soil: '#181412',
     text: 'Tens of thousands of years ago, Neanderthals lived and buried their dead in this cave in the Bradost mountains. Its excavations changed how the world understands them.' },
 ];
 // Each layer's find, drawn in gold line art (pathLength="1" lets the lines draw themselves as the layer is uncovered).
@@ -81,7 +81,7 @@ const ART: Record<string, string> = {
   paper: svg('<path pathLength="1" d="M48 28h104v150H48z"/><path pathLength="1" d="M58 64h84M58 69h84"/><path pathLength="1" d="M58 82h38M58 92h38M58 102h38M58 112h38M58 122h28M104 82h38M104 92h38M104 102h38M104 112h38M104 122h38M104 132h22M58 142h84M58 152h84M58 162h56"/>',
     '<text x="100" y="54" text-anchor="middle" font-size="22" fill="currentColor" font-family="Noto Naskh Arabic Variable, serif">کوردستان</text>'),
   book: svg('<path pathLength="1" d="M100 62C82 50 52 50 28 58v96c24-8 54-8 72 4 18-12 48-12 72-4V58c-24-8-54-8-72 4zM100 62v96"/><path pathLength="1" d="M40 80c16-5 34-5 48 0M40 95c16-5 34-5 48 0M40 110c16-5 34-5 48 0M112 80c16-5 32-5 48 0M112 95c16-5 32-5 48 0M112 110c16-5 32-5 48 0"/>',
-    '<text x="64" y="138" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor" font-family="Fraunces Variable, serif">Mem</text><text x="136" y="138" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor" font-family="Fraunces Variable, serif">Zîn</text>'),
+    '<text x="64" y="138" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor" font-family="Fraunces Variable, serif">Mem</text><text x="136" y="138" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor" font-family="Fraunces Variable, serif">Zin</text>'),
   page: svg('<path pathLength="1" d="M52 30h96v142H52z"/><path pathLength="1" d="M64 74c10-24 62-24 72 0M64 74h72"/><circle pathLength="1" cx="100" cy="58" r="6"/><path pathLength="1" d="M66 92h68M66 102h68M66 112h68M66 122h68M66 132h68M66 142h68M66 152h44"/>'),
   citadel: svg('<path pathLength="1" d="M4 168c36 0 46-58 76-62h40c30 4 40 62 76 62"/><path pathLength="1" d="M80 106V86h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v20"/><path pathLength="1" d="M96 106V96a5 5 0 0 1 10 0v10"/><path pathLength="1" d="M42 156h116M60 138h80M72 122h56"/>'),
   wheat: svg('<path pathLength="1" d="M100 184C100 140 98 96 100 34"/><path pathLength="1" d="M100 52c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22zm0 24c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22zm0 24c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22zm0 24c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22z"/><path pathLength="1" d="M100 34l-3-20M89 30l-9-15M111 30l9-15"/><path pathLength="1" d="M100 154c-20-6-34-20-40-36 18 4 32 16 40 36z"/>'),
@@ -104,7 +104,7 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="progress" aria-hidden="true"></div>
-<div class="intro" aria-hidden="true"><svg data-sun viewBox="-100 -100 200 200"></svg><p><span lang="ku">Bi xêr hatin</span><span lang="ckb" dir="rtl">بەخێربێن</span></p></div>
+<div class="intro" aria-hidden="true"><svg data-sun viewBox="-100 -100 200 200"></svg><p><span lang="ckb-Latn">Bakherbin</span><span lang="ckb" dir="rtl">بەخێربێن</span></p></div>
 
 <header class="nav">
   <a class="brand" href="#top"><svg data-sun viewBox="-100 -100 200 200" aria-hidden="true"></svg>Kurdish Heritage</a>
@@ -163,22 +163,22 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
 
   <section class="land pad" id="land" aria-labelledby="land-h">
     <div>
-      <p class="eyebrow"><span class="n">I</span> The land <span lang="ku">Welat</span> <span lang="ckb" dir="rtl">نیشتمان</span></p>
+      <p class="eyebrow"><span class="n">I</span> The land <span lang="ckb-Latn">Nishtiman</span> <span lang="ckb" dir="rtl">نیشتمان</span></p>
       <h2 id="land-h" class="sr-only">The land</h2>
       <p class="big" data-words>Kurdistan stretches across the mountains and plains where Turkey, Iraq, Iran and Syria meet. It is home to an estimated 30 to 40 million Kurds, with a diaspora reaching from Berlin to Nashville. This is a window into what they carry with them.</p>
     </div>
     <ul class="quarters">
-      <li><b lang="ku">Bakur</b><span>North · Turkey</span></li>
-      <li><b lang="ku">Bashur</b><span>South · Iraq</span></li>
-      <li><b lang="ku">Rojhalat</b><span>East · Iran</span></li>
-      <li><b lang="ku">Rojava</b><span>West · Syria</span></li>
+      <li><b lang="ckb-Latn">Bakur</b><span>North · Turkey</span></li>
+      <li><b lang="ckb-Latn">Bashur</b><span>South · Iraq</span></li>
+      <li><b lang="ckb-Latn">Rojhalat</b><span>East · Iran</span></li>
+      <li><b lang="ckb-Latn">Rojava</b><span>West · Syria</span></li>
     </ul>
   </section>
 
   <section class="moon" aria-labelledby="moon-h">
     <div class="moon-pin" style={`--moon-bg: url(${moonBg.src})`}>
       <div class="moon-copy">
-        <p class="eyebrow">Interlude <span lang="ku">Hawler</span> <span lang="ckb" dir="rtl">هەولێر</span></p>
+        <p class="eyebrow">Interlude <span lang="ckb-Latn">Hawler</span> <span lang="ckb" dir="rtl">هەولێر</span></p>
         <h2 id="moon-h">Six thousand years <em>on one hill</em></h2>
         <p class="prose">At night the walls of Hawler Citadel glow above the city. People have lived on this hill for more than 6,000 years.</p>
       </div>
@@ -188,7 +188,7 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
 
   <section class="time" id="time" aria-labelledby="time-h">
     <div class="dig-head">
-      <p class="eyebrow"><span class="n">II</span> <span lang="ku">Dîrok</span> <span lang="ckb" dir="rtl">مێژوو</span></p>
+      <p class="eyebrow"><span class="n">II</span> <span lang="ckb-Latn">Mezhu</span> <span lang="ckb" dir="rtl">مێژوو</span></p>
       <h2 id="time-h">Through <em>time</em></h2>
       <p class="dig-lede">Dig down. Every layer is older than the one above it, from the first Kurdish alphabet in Latin letters to the first people of these mountains.</p>
       <p class="dig-cue" aria-hidden="true">Start digging</p>
@@ -216,42 +216,42 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
   </section>
 
   <section class="lang pad" id="language" aria-labelledby="lang-h">
-    <p class="eyebrow"><span class="n">III</span> <span lang="ku">Ziman</span> <span lang="ckb" dir="rtl">زمان</span></p>
+    <p class="eyebrow"><span class="n">III</span> <span lang="ckb-Latn">Ziman</span> <span lang="ckb" dir="rtl">زمان</span></p>
     <h2 id="lang-h" class="reveal">One language, <em>many voices</em></h2>
     <p class="sr-only">Kurdistan, written in Latin, Arabic-based and Cyrillic scripts.</p>
     <p class="morph" aria-hidden="true">
-      <span class="on" lang="ku">Kurdistan</span>
+      <span class="on" lang="ckb-Latn">Kurdistan</span>
       <span lang="ckb" dir="rtl">کوردستان</span>
       <span lang="ku-Cyrl">Кӧрдьстан</span>
     </p>
     <p class="morph-cap" aria-hidden="true">One word, three scripts. Kurds in the Soviet Union wrote Kurdish in Cyrillic.</p>
     <div class="split lang-split">
       <figure class="photo tilt rise">
-        <Picture src={kurdiElders} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 760px) 90vw, 520px" loading="lazy" decoding="async" alt="Three elderly Kurdish men in traditional dress and patterned turbans sit on a red carpet beneath the word Kurdî in large Sorani script" />
+        <Picture src={kurdiElders} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 760px) 90vw, 520px" loading="lazy" decoding="async" alt="Three elderly Kurdish men in traditional dress and patterned turbans sit on a red carpet beneath the word Kurdi in large Sorani script" />
         <figcaption><span lang="ckb" dir="rtl">کوردی</span> means “Kurdish”. Artwork: twanbaaa</figcaption>
       </figure>
       <div class="facts reveal">
         <div><b>Indo-European</b><p>Kurdish belongs to the Iranian branch of the Indo-European family: a cousin of Persian, and a distant relative of English.</p></div>
-        <div><b lang="ku">Kurmanji</b><p>The most widely spoken variety, written mostly in the Latin alphabet across Bakur and Rojava.</p></div>
-        <div><b lang="ku">Soranî</b><p>Spoken across much of Bashur and Rojhalat, written right to left in an Arabic-based script.</p></div>
+        <div><b lang="ckb-Latn">Kurmanji</b><p>The most widely spoken variety, written mostly in the Latin alphabet across Bakur and Rojava.</p></div>
+        <div><b lang="ckb-Latn">Sorani</b><p>Spoken across much of Bashur and Rojhalat, written right to left in an Arabic-based script.</p></div>
       </div>
     </div>
     <p class="hint">Tap a word to see it in Sorani.</p>
     <div class="words">
-      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">roj</b><small>sun</small></span><span class="b"><b lang="ckb" dir="rtl">ڕۆژ</b><small>roj · Sorani</small></span></span></button>
-      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">çiya</b><small>mountain</small></span><span class="b"><b lang="ckb" dir="rtl">چیا</b><small>çiya · Sorani</small></span></span></button>
-      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">agir</b><small>fire</small></span><span class="b"><b lang="ckb" dir="rtl">ئاگر</b><small>agir · Sorani</small></span></span></button>
-      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">av</b><small>water</small></span><span class="b"><b lang="ckb" dir="rtl">ئاو</b><small>aw · Sorani</small></span></span></button>
-      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">nan</b><small>bread</small></span><span class="b"><b lang="ckb" dir="rtl">نان</b><small>nan · Sorani</small></span></span></button>
-      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">welat</b><small>homeland</small></span><span class="b"><b lang="ckb" dir="rtl">نیشتمان</b><small>niştiman · Sorani</small></span></span></button>
-      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">azadî</b><small>freedom</small></span><span class="b"><b lang="ckb" dir="rtl">ئازادی</b><small>azadî · Sorani</small></span></span></button>
-      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ku">dil</b><small>heart</small></span><span class="b"><b lang="ckb" dir="rtl">دڵ</b><small>dił · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ckb-Latn">rozh</b><small>sun</small></span><span class="b"><b lang="ckb" dir="rtl">ڕۆژ</b><small>rozh · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ckb-Latn">chiya</b><small>mountain</small></span><span class="b"><b lang="ckb" dir="rtl">چیا</b><small>chiya · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ckb-Latn">agir</b><small>fire</small></span><span class="b"><b lang="ckb" dir="rtl">ئاگر</b><small>agir · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ckb-Latn">aw</b><small>water</small></span><span class="b"><b lang="ckb" dir="rtl">ئاو</b><small>aw · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ckb-Latn">nan</b><small>bread</small></span><span class="b"><b lang="ckb" dir="rtl">نان</b><small>nan · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ckb-Latn">nishtiman</b><small>homeland</small></span><span class="b"><b lang="ckb" dir="rtl">نیشتمان</b><small>nishtiman · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ckb-Latn">azadi</b><small>freedom</small></span><span class="b"><b lang="ckb" dir="rtl">ئازادی</b><small>azadi · Sorani</small></span></span></button>
+      <button class="wcard" type="button"><span class="in"><span class="f"><b lang="ckb-Latn">dil</b><small>heart</small></span><span class="b"><b lang="ckb" dir="rtl">دڵ</b><small>dil · Sorani</small></span></span></button>
     </div>
   </section>
 
   <section class="figures pad" id="figures" aria-labelledby="figs-h">
     <div class="figs-head">
-      <p class="eyebrow"><span class="n">IV</span> <span lang="ku">Navdar</span> <span lang="ckb" dir="rtl">ناودار</span></p>
+      <p class="eyebrow"><span class="n">IV</span> <span lang="ckb-Latn">Nawdar</span> <span lang="ckb" dir="rtl">ناودار</span></p>
       <h2 id="figs-h">The people who <em>carried it</em></h2>
     </div>
     <div class="gallery">
@@ -304,8 +304,8 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
   </section>
 
   <div class="kinetic" aria-hidden="true">
-    <p class="k1"><span lang="ku">Azadî</span><span lang="ckb" dir="rtl">ئازادی</span><span lang="ku">Newroz</span><span lang="ckb" dir="rtl">نەورۆز</span><span lang="ku">Kurdistan</span><span lang="ckb" dir="rtl">کوردستان</span><span lang="ku">Azadî</span><span lang="ckb" dir="rtl">ئازادی</span><span lang="ku">Newroz</span><span lang="ckb" dir="rtl">نەورۆز</span><span lang="ku">Kurdistan</span><span lang="ckb" dir="rtl">کوردستان</span></p>
-    <p class="k2"><span lang="ku">Bi xêr hatin</span><span lang="ckb" dir="rtl">بەخێربێن</span><span lang="ku">Welat</span><span lang="ckb" dir="rtl">نیشتمان</span><span lang="ku">Bi xêr hatin</span><span lang="ckb" dir="rtl">بەخێربێن</span><span lang="ku">Welat</span><span lang="ckb" dir="rtl">نیشتمان</span><span lang="ku">Bi xêr hatin</span><span lang="ckb" dir="rtl">بەخێربێن</span><span lang="ku">Welat</span><span lang="ckb" dir="rtl">نیشتمان</span></p>
+    <p class="k1"><span lang="ckb-Latn">Azadi</span><span lang="ckb" dir="rtl">ئازادی</span><span lang="ckb-Latn">Newroz</span><span lang="ckb" dir="rtl">نەورۆز</span><span lang="ckb-Latn">Kurdistan</span><span lang="ckb" dir="rtl">کوردستان</span><span lang="ckb-Latn">Azadi</span><span lang="ckb" dir="rtl">ئازادی</span><span lang="ckb-Latn">Newroz</span><span lang="ckb" dir="rtl">نەورۆز</span><span lang="ckb-Latn">Kurdistan</span><span lang="ckb" dir="rtl">کوردستان</span></p>
+    <p class="k2"><span lang="ckb-Latn">Bakherbin</span><span lang="ckb" dir="rtl">بەخێربێن</span><span lang="ckb-Latn">Nishtiman</span><span lang="ckb" dir="rtl">نیشتمان</span><span lang="ckb-Latn">Bakherbin</span><span lang="ckb" dir="rtl">بەخێربێن</span><span lang="ckb-Latn">Nishtiman</span><span lang="ckb" dir="rtl">نیشتمان</span><span lang="ckb-Latn">Bakherbin</span><span lang="ckb" dir="rtl">بەخێربێن</span><span lang="ckb-Latn">Nishtiman</span><span lang="ckb" dir="rtl">نیشتمان</span></p>
   </div>
 
   <section class="newroz pad" id="newroz" aria-labelledby="newroz-h">
@@ -317,9 +317,9 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
       </div>
       <div>
         <p class="eyebrow"><span class="n">V</span> The new day <span lang="ckb" dir="rtl">نەورۆز</span></p>
-        <h2 id="newroz-h" class="reveal" lang="ku">Newroz</h2>
+        <h2 id="newroz-h" class="reveal" lang="ckb-Latn">Newroz</h2>
         <p class="prose reveal">Legend tells of Zahhak, a tyrant king, and of Kawa the blacksmith, who rose against him. When the tyrant fell, fires were lit on the mountaintops to carry the news from valley to valley. Kurds have lit them every spring since.</p>
-        <p class="prose reveal">Newroz means “new day”. In Akrê, thousands climb the mountainside with torches until the whole slope glows like a river of fire.</p>
+        <p class="prose reveal">Newroz means “new day”. In Akre, thousands climb the mountainside with torches until the whole slope glows like a river of fire.</p>
         <p class="aside reveal">The sun at the heart of the Kurdish flag has 21 rays, often said to recall the 21st of March.</p>
       </div>
     </div>
@@ -328,14 +328,14 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
   <section class="music pad" id="music" aria-labelledby="music-h">
     <div class="split">
       <div>
-        <p class="eyebrow"><span class="n">VI</span> <span lang="ku">Dengbêj</span> <span lang="ckb" dir="rtl">دەنگبێژ</span></p>
+        <p class="eyebrow"><span class="n">VI</span> <span lang="ckb-Latn">Dengbezh</span> <span lang="ckb" dir="rtl">دەنگبێژ</span></p>
         <h2 id="music-h" class="reveal">The voice of the <em>mountains</em></h2>
-        <p class="prose reveal">For centuries, history was sung. The dengbêj, singer-storytellers, carried epics of love, war and exile from village to village, often with no instrument but the human voice.</p>
+        <p class="prose reveal">For centuries, history was sung. The dengbezh, singer-storytellers, carried epics of love, war and exile from village to village, often with no instrument but the human voice.</p>
         <dl class="instruments reveal">
-          <div><dt lang="ku">Def</dt><dd>Large frame drum lined with metal rings that shimmer on every stroke.</dd></div>
-          <div><dt lang="ku">Tembûr</dt><dd>Long-necked lute, sacred in Yarsan ritual music.</dd></div>
-          <div><dt lang="ku">Bilûr</dt><dd>The shepherd’s flute of the high pastures.</dd></div>
-          <div><dt lang="ku">Zirne û dehol</dt><dd>Shawm and drum: the sound of every wedding.</dd></div>
+          <div><dt lang="ckb-Latn">Daf</dt><dd>Large frame drum lined with metal rings that shimmer on every stroke.</dd></div>
+          <div><dt lang="ckb-Latn">Tambur</dt><dd>Long-necked lute, sacred in Yarsan ritual music.</dd></div>
+          <div><dt lang="ckb-Latn">Bilwer</dt><dd>The shepherd’s flute of the high pastures.</dd></div>
+          <div><dt lang="ckb-Latn">Zurna u dahol</dt><dd>Shawm and drum: the sound of every wedding.</dd></div>
         </dl>
       </div>
       <div class="player" role="region" aria-labelledby="songs-h">
@@ -363,11 +363,11 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
       <div class="stage3d" aria-hidden="true"><div class="ring"></div></div>
       <div>
         <p class="eyebrow">Dance <span lang="ckb" dir="rtl">هەڵپەڕکێ</span></p>
-        <h3 class="h3 reveal" lang="ku">Govend</h3>
-        <p class="prose reveal">At weddings and at Newroz, dancers link little fingers and move as one, shoulder to shoulder, stepping to the drum. At the head of the line the <i lang="ku">serçopî</i> leads, spinning a handkerchief in the air.</p>
+        <h3 class="h3 reveal" lang="ckb-Latn">Halparke</h3>
+        <p class="prose reveal">At weddings and at Newroz, dancers link little fingers and move as one, shoulder to shoulder, stepping to the drum. At the head of the line the <i lang="ckb-Latn">sarchopi</i> leads, spinning a handkerchief in the air.</p>
         <figure class="photo tilt govend-photo rise">
           <Picture src={govendWomen} formats={["avif"]} fallbackFormat="webp" widths={[400, 683]} sizes="(max-width: 760px) 90vw, 520px" loading="lazy" decoding="async" alt="Women in sequined traditional dresses dance govend in a line at night, the leader at the front waving a scarf" />
-          <figcaption>The serçopî leads the line.</figcaption>
+          <figcaption>The sarchopi leads the line.</figcaption>
         </figure>
       </div>
     </div>
@@ -417,7 +417,7 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
       <div>
         <h3 class="h3 reveal">Dressed for <em>celebration</em></h3>
         <div class="garments reveal">
-          <div><b lang="ku">Şal û şapik</b><p>The men’s suit: a woollen jacket and wide trousers, tied with a long sash.</p></div>
+          <div><b lang="ckb-Latn">Shal u shapik</b><p>The men’s suit: a woollen jacket and wide trousers, tied with a long sash.</p></div>
           <div><b>Women’s dress</b><p>Long, layered dresses in brilliant colours, with sequins, coins and gold for celebrations.</p></div>
         </div>
       </div>
@@ -429,7 +429,7 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
       <div class="bz-stage">
         <Picture src={bazaarHall} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000, 1200]} sizes="100vw" class="bz-hall" loading="lazy" decoding="async" alt="The long vaulted brick corridor of the covered bazaar in Hawler, lined with sweet and spice stalls, a Kurdish flag hanging at its far end" />
         <div class="bz-copy">
-          <p class="eyebrow">Interlude <span lang="ku">Bazar</span></p>
+          <p class="eyebrow">Interlude <span lang="ckb-Latn">Bazar</span></p>
           <h2 id="bazaar-h">Walk into <em>the bazaar</em></h2>
           <p class="prose">Below Hawler Citadel, under vaults of yellow brick, the covered bazaar still sells everything: sweets, spices, cloth, kilims and caps. Keep scrolling to walk in.</p>
         </div>
@@ -445,7 +445,7 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
   <section class="table pad" id="table" aria-labelledby="table-h">
     <div class="split">
       <div>
-        <p class="eyebrow"><span class="n">VIII</span> <span lang="ku">Mêvanî</span> <span lang="ckb" dir="rtl">میوانداری</span></p>
+        <p class="eyebrow"><span class="n">VIII</span> <span lang="ckb-Latn">Mewandari</span> <span lang="ckb" dir="rtl">میوانداری</span></p>
         <h2 id="table-h" class="reveal">A seat at <em>the table</em></h2>
         <p class="prose reveal">In a Kurdish home, a guest is never just a guest. There is always tea, and there is always more food than anyone can finish.</p>
       </div>
@@ -458,21 +458,21 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
       </figure>
     </div>
     <ul class="dishes">
-      <li><i>01</i><b lang="ku">Dolme</b><p>Vine leaves, onions and peppers stuffed with rice and slow-cooked together in one pot.</p></li>
-      <li><i>02</i><b lang="ku">Kutilk</b><p>Crisp bulgur shells filled with spiced minced meat.</p></li>
-      <li><i>03</i><b lang="ku">Mastaw</b><p>A cold, lightly salted yogurt drink, often with dried mint.</p></li>
-      <li><i>04</i><b lang="ku">Çay</b><p>Strong black tea in small glasses, offered to every guest.</p></li>
+      <li><i>01</i><b lang="ckb-Latn">Dolma</b><p>Vine leaves, onions and peppers stuffed with rice and slow-cooked together in one pot.</p></li>
+      <li><i>02</i><b lang="ckb-Latn">Kubba</b><p>Crisp bulgur shells filled with spiced minced meat.</p></li>
+      <li><i>03</i><b lang="ckb-Latn">Mastaw</b><p>A cold, lightly salted yogurt drink, often with dried mint.</p></li>
+      <li><i>04</i><b lang="ckb-Latn">Cha</b><p>Strong black tea in small glasses, offered to every guest.</p></li>
     </ul>
   </section>
 
   <section class="memory pad" id="memory" aria-labelledby="memory-h">
     <div class="candle" aria-hidden="true"><svg class="spin" data-sun viewBox="-100 -100 200 200"></svg><span class="flame"></span><i></i></div>
-    <p class="eyebrow"><span class="n">IX</span> <span lang="ku">Bîranîn</span></p>
+    <p class="eyebrow"><span class="n">IX</span> <span lang="ckb-Latn">Yadawari</span></p>
     <h2 id="memory-h" class="reveal">Heritage is also <em>memory</em></h2>
     <ul class="dates">
       <li class="recall"><b>Halabja · 16 March 1988</b><span>Thousands of civilians killed in a chemical attack.</span></li>
       <li class="recall"><b>Anfal · 1988</b><span>A campaign that destroyed thousands of villages and took tens of thousands of lives.</span></li>
-      <li class="recall"><b>Shingal · 3 August 2014</b><span>Genocide against the Êzidî Kurds.</span></li>
+      <li class="recall"><b>Shingal · 3 August 2014</b><span>Genocide against the Yazidi Kurds.</span></li>
     </ul>
     <div class="mem-record reveal">
       <p class="mem-note">A record of Anfal and the attack on Halabja, place by place: mass killings, a chemical attack, the camps and the graves. It shows places, dates and numbers from Human Rights Watch and later reports. It shows no images of the dead and names no victims.</p>
@@ -482,16 +482,16 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
   </section>
 
   <section class="close" aria-labelledby="close-h">
-    <p class="close-text reveal">Kurdistan is not only a place on a map. It is a language spoken at kitchen tables in Hawler and in Berlin, a song carried by a dengbêj, a fire lit on a mountain every spring.</p>
+    <p class="close-text reveal">Kurdistan is not only a place on a map. It is a language spoken at kitchen tables in Hawler and in Berlin, a song carried by a dengbezh, a fire lit on a mountain every spring.</p>
     <div class="close-flag" role="img" aria-label="The Kurdish flag waving: red, white and green stripes with a golden sun of 21 rays"><span class="pole"></span><div class="flag" data-strips="44"></div></div>
-    <h2 id="close-h" class="piroz reveal"><span lang="ku">Newroz pîroz be</span><span lang="ckb" dir="rtl">نەورۆز پیرۆز بێت</span></h2>
+    <h2 id="close-h" class="piroz reveal"><span lang="ckb-Latn">Newroz piroz bet</span><span lang="ckb" dir="rtl">نەورۆز پیرۆز بێت</span></h2>
   </section>
 </main>
 
 <footer>
   <div><b>Kurdish Heritage</b>A university project by [Your name]. Designed and built with AI assistance. The 3D mountains use real elevation data from the AWS Terrain Tiles dataset (SRTM and others); their towns, villages and peaks are placed and named from OpenStreetMap, <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.</div>
   <div><b>Further reading</b>UNESCO World Heritage Centre · Encyclopaedia Britannica · Encyclopædia Iranica · Kurdish Heritage Institute, Slemani</div>
-  <div><b>Photographs</b>Traditional dress: ANEI Photography · “Kurdî” artwork: twanbaaa · Citadel at night, bazaar, govend and tea photographs: [add photographer credits]</div>
+  <div><b>Photographs</b>Traditional dress: ANEI Photography · “Kurdi” artwork: twanbaaa · Citadel at night, bazaar, halparke and tea photographs: [add photographer credits]</div>
 </footer>
 
 <script>
