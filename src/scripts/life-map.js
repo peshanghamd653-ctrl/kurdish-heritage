@@ -255,7 +255,7 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     media.hidden = !c.media;
     if (c.media) {
       const [width, height] = c.media.size; // the space is kept before the picture arrives, so the text below stays put
-      Object.assign(media.querySelector('img'), { width, height, src: c.media.src, alt: c.media.alt });
+      Object.assign(media.querySelector('img'), { width, height, src: import.meta.env.BASE_URL.replace(/\/$/, '') + c.media.src, alt: c.media.alt });
       media.querySelector('figcaption').textContent = [c.media.caption, c.media.credit].filter(Boolean).join(' · ');
     }
 

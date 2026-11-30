@@ -184,7 +184,7 @@ import Lenis from 'lenis';
   const load = i => {
     cur = (i + SONGS.length) % SONGS.length;
     const s = SONGS[cur];
-    audioEl.src = s.src;
+    audioEl.src = import.meta.env.BASE_URL.replace(/\/$/, '') + s.src; // the site's base path (GitHub Pages)
     npTitle.textContent = s.title;
     npArtist.textContent = s.artist;
     list.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === cur));

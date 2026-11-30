@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { LIGHT_GLSL } from './zagros-detail.js';
 
-const HEIGHTMAP = '/terrain/zagros.webp'; // R, G: metres (high, low byte); B: water 0–255; row 0 = north
+const HEIGHTMAP = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/terrain/zagros.webp`; // R, G: metres (high, low byte); B: water 0–255; row 0 = north
 // The area (as in tools/heightmap.py and tools/places.py): lon 41.95–46.4 E, lat 35.0–37.45 N, in Web Mercator, so
 // places keep their real shape. 1 unit ≈ 1.8 km; x from west to east, z from north to south, 0 in the middle.
 const LON0 = 41.95, LON1 = 46.4, LAT0 = 35.0, LAT1 = 37.45;

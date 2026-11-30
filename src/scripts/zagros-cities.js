@@ -23,7 +23,7 @@ const rand = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
 // screen and a mouse).
 export async function addCities(scene, { shared, terrain, houseMaterial, night, fine }) {
   const { heightAt } = terrain;
-  const res = await fetch('/terrain/cities.bin');
+  const res = await fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/terrain/cities.bin`);
   if (!res.ok) throw new Error(`cities: HTTP ${res.status}`);
   const data = new Int16Array(await res.arrayBuffer());
   const cityOf = (x, z) => CITIES.cities.find(c => Math.hypot(x - c.x, z - c.z) < c.r);
