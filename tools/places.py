@@ -1,9 +1,9 @@
 """Towns, villages, named peaks and lakes for the 3D hero, from OpenStreetMap (Overpass API).
 Usage: python3 tools/places.py src/data/zagros-places.json [Overpass URL]   (downloads about 3-6 MB once)
-Area and projection match tools/heightmap.py and src/scripts/zagros-terrain.js: lon 42.5-46.4 E, lat 35.0-37.3 N,
+Area and projection match tools/heightmap.py and src/scripts/zagros-terrain.js: lon 41.95-46.4 E, lat 35.0-37.45 N,
 in Web Mercator, so a place lands on the same spot of the terrain as in the elevation data. Positions are in the hero's
-world units (1 unit = 1/50 degree of longitude, about 1.8 km): x from -97.5 (west) to 97.5 (east), z from about -71.2
-(north) to 71.2 (south).
+world units (1 unit = 1/50 degree of longitude, about 1.8 km): x from -111.25 (west) to 111.25 (east), z from about
+-75.9 (north) to 75.9 (south).
 The output is derived from OpenStreetMap: (c) OpenStreetMap contributors, available under the Open Database License
 (https://www.openstreetmap.org/copyright). The site credits it in the footer."""
 import json
@@ -12,7 +12,7 @@ import sys
 import urllib.parse
 import urllib.request
 
-LON0, LON1, LAT0, LAT1 = 42.5, 46.4, 35.0, 37.3
+LON0, LON1, LAT0, LAT1 = 41.95, 46.4, 35.0, 37.45
 SX = (LON1 - LON0) * 50
 SZ = SX * (math.log(math.tan(math.pi / 4 + math.radians(LAT1) / 2)) - math.log(math.tan(math.pi / 4 + math.radians(LAT0) / 2))) / math.radians(LON1 - LON0)
 KIND = {"hamlet": 0, "village": 1, "town": 2, "city": 3}

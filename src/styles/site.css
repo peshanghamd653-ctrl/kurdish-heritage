@@ -91,9 +91,18 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 /* the 3D terrain is one part of the Zagros, not a map of Kurdistan */
 .terrain-note { display: none; position: absolute; z-index: 2; left: var(--gut); right: var(--gut); top: clamp(78px, 11vh, 120px); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .has-3d .terrain-note { display: block; }
+/* the flight's route (hero3d.js): every city in order, the one the camera is at in gold with its part of Kurdistan */
+.route { position: absolute; z-index: 2; right: var(--gut); top: 50%; translate: 0 -50%; list-style: none; text-align: right; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-shadow: 0 1px 8px #000a; pointer-events: none; }
+.route li { padding: 2px 0; transition: color .4s var(--ease); }
+.route small { display: none; margin-left: .9em; font-size: inherit; color: var(--cream); opacity: .75; }
+.route li[aria-current] { color: var(--gold); }
+.route li[aria-current]::before { content: ""; display: inline-block; width: 22px; height: 1px; margin-right: 10px; vertical-align: middle; background: var(--gold); }
+.route li[aria-current] small { display: inline; }
 @media (max-width: 700px) {
   .hero .sun-wrap { left: 66%; top: 64%; width: 50vw; }
   .terrain-note .where { display: none; } /* keeps the note to two lines above the title */
+  .route { top: auto; bottom: 28px; translate: none; } /* phones: only the city the camera is at */
+  .route li:not([aria-current]) { display: none; }
 }
 
 /* 3D Zagros: hero3d.js adds the canvas when WebGL is available; the drawn ranges stay as the fallback */
@@ -549,7 +558,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes grow { from { scale: 0 1; } }
 
     /* hero: pinned sunrise */
-    .hero { height: 900vh; view-timeline: --hero block; } /* a long flight: fifteen cities */
+    .hero { height: 980vh; view-timeline: --hero block; } /* a long flight: seventeen cities */
     .stage { position: sticky; top: 0; }
     .night, .stars { animation: to-day linear both; animation-timeline: --hero; animation-range: contain 0% contain 55%; }
     @keyframes to-day { from { opacity: 1; } }      .hero .sun-wrap { animation: sunrise linear both; animation-timeline: --hero; animation-range: contain 0% contain 70%; }
@@ -570,7 +579,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes away { to { opacity: 0; visibility: hidden; } }
     .stage::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, var(--bg) 80%); pointer-events: none; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 84% contain 100%; }
     .land { box-shadow: 0 -3px 0 var(--bg); } /* covers the half-pixel of sky that shows at the faded stage's bottom edge */
-    @media (max-width: 700px) { .hero { height: 650vh; } } /* a shorter flight on phones */
+    @media (max-width: 700px) { .hero { height: 700vh; } } /* a shorter flight on phones */
 
     .big .word { animation: lit linear both; animation-timeline: view(); animation-range: cover 20% cover 42%; }
     @keyframes lit { from { opacity: .14; } }

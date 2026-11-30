@@ -9,9 +9,9 @@ import * as THREE from 'three';
 import { LIGHT_GLSL } from './zagros-detail.js';
 
 const HEIGHTMAP = '/terrain/zagros.webp'; // R, G: metres (high, low byte); B: water 0–255; row 0 = north
-// The area (as in tools/heightmap.py and tools/places.py): lon 42.5–46.4 E, lat 35.0–37.3 N, in Web Mercator, so
+// The area (as in tools/heightmap.py and tools/places.py): lon 41.95–46.4 E, lat 35.0–37.45 N, in Web Mercator, so
 // places keep their real shape. 1 unit ≈ 1.8 km; x from west to east, z from north to south, 0 in the middle.
-const LON0 = 42.5, LON1 = 46.4, LAT0 = 35.0, LAT1 = 37.3;
+const LON0 = 41.95, LON1 = 46.4, LAT0 = 35.0, LAT1 = 37.45;
 const merc = lat => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360));
 export const SIZE_X = (LON1 - LON0) * 50, SIZE_Z = SIZE_X * (merc(LAT1) - merc(LAT0)) / ((LON1 - LON0) * Math.PI / 180);
 export const toWorld = (lon, lat) => [(lon - LON0) / (LON1 - LON0) * SIZE_X - SIZE_X / 2, (merc(LAT1) - merc(lat)) / (merc(LAT1) - merc(LAT0)) * SIZE_Z - SIZE_Z / 2];

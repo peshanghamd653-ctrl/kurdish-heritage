@@ -14,14 +14,14 @@ import sys
 import urllib.parse
 import urllib.request
 
-LON0, LON1, LAT0, LAT1 = 42.5, 46.4, 35.0, 37.3
+LON0, LON1, LAT0, LAT1 = 41.95, 46.4, 35.0, 37.45
 SX = (LON1 - LON0) * 50
 merc = lambda lat: math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
 SZ = SX * (merc(LAT1) - merc(LAT0)) / math.radians(LON1 - LON0)
 STEP = 250  # Int16 steps per world unit
 URL = sys.argv[3] if len(sys.argv) > 3 else "https://overpass-api.de/api/interpreter"
 # OSM English name: how far its streets reach, in km (from the built-up area on the map, generous)
-CITIES = {"Erbil": 13, "Sulaymaniyah": 9, "Kirkuk": 10, "Duhok": 7, "Zakho": 5, "Halabja": 3.5, "Koy Sanjaq": 3.5,
+CITIES = {"Cizre": 4, "Al-Malikiya": 2.5, "Erbil": 13, "Sulaymaniyah": 9, "Kirkuk": 10, "Duhok": 7, "Zakho": 5, "Halabja": 3.5, "Koy Sanjaq": 3.5,
           "Soran": 4.5, "Ranya": 3.5, "Mahabad": 4.5, "Baneh": 3.5, "Marivan": 4, "Penjwen": 2, "Dukan": 2.5, "Qaladiza": 3}
 MAIN = "motorway|trunk|primary|secondary"
 STREET = "tertiary|unclassified|residential|living_street"
@@ -51,10 +51,11 @@ def simplify(pts, tol):  # Douglas-Peucker
 
 
 names = "|".join(CITIES)
-_, nodes = overpass(f'[out:json][timeout:120];node["place"~"^(city|town)$"]["name:en"~"^({names})$"]({LAT0},{LON0},{LAT1},{LON1});out;')
+_, nodes = overpass(f'[out:json][timeout:120];(node["place"~"^(city|town)$"]["name:en"~"^({names})$"]({LAT0},{LON0},{LAT1},{LON1});'
+                    f'node["place"~"^(city|town)$"]["name"~"^({names})$"]({LAT0},{LON0},{LAT1},{LON1}););out;')
 centre = {}
 for e in nodes:  # a name can be on more than one node; keep the city's (the bigger place)
-    n = e["tags"]["name:en"]
+    n = e["tags"].get("name:en", e["tags"]["name"])  # OSM has no English name for some (Cizre)
     if n not in centre or e["tags"]["place"] == "city":
         centre[n] = (e["lat"], e["lon"])
 assert set(centre) == set(CITIES), set(CITIES) - set(centre)

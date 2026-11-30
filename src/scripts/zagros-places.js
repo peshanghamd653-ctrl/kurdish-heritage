@@ -60,9 +60,9 @@ export const houseMaterial = (shared, glsl, night, stone) => new THREE.ShaderMat
       }`,
 });
 
-// The names shown, by their OpenStreetMap English name, in Kurdish (Latin from OSM name:ku, Sorani from name:ckb).
+// The names shown, by their OpenStreetMap English name (or name, where it has none), in Kurdish (Latin from OSM name:ku, Sorani from name:ckb).
 const NAMES = [
-  ['towns', 'Zakho'], ['towns', 'Duhok'], ['towns', 'Soran'], ['towns', 'Erbil'], ['towns', 'Kirkuk'], ['towns', 'Koy Sanjaq'],
+  ['towns', 'Al-Malikiya'], ['towns', 'Cizre'], ['towns', 'Zakho'], ['towns', 'Duhok'], ['towns', 'Soran'], ['towns', 'Erbil'], ['towns', 'Kirkuk'], ['towns', 'Koy Sanjaq'],
   ['towns', 'Dukan'], ['towns', 'Sulaymaniyah'], ['towns', 'Halabja'], ['towns', 'Marivan'], ['towns', 'Penjwen', { latin: 'Pêncwên' }], ['towns', 'Baneh'],
   ['towns', 'Mahabad'], ['towns', 'Qaladiza'], ['towns', 'Ranya'],
   // OSM's point for the lake is the middle of its bounds, which falls on the shore; Wikipedia's is on the water as drawn
@@ -71,8 +71,13 @@ const NAMES = [
 ];
 // where a named place stands (x, z), as its name is drawn; the hero's camera aims at the same spots
 export const placeAt = english => {
-  const [list, , own] = NAMES.find(n => n[1] === english), pl = PLACES[list].find(x => x['name:en'] === english);
+  const [list, , own] = NAMES.find(n => n[1] === english), pl = PLACES[list].find(x => (x['name:en'] ?? x.name) === english);
   return own?.lon ? toWorld(own.lon, own.lat) : [pl.x, pl.z];
+};
+// a named place's name in Kurdish: { latin, ckb } (Sorani may be empty)
+export const placeName = english => {
+  const [list, , own] = NAMES.find(n => n[1] === english), pl = PLACES[list].find(x => (x['name:en'] ?? x.name) === english);
+  return { latin: own?.latin ?? pl['name:ku']?.split(' / ').at(-1) ?? english, ckb: own?.ckb ?? pl['name:ckb'] ?? '' };
 };
 
 // scene: where everything goes; uniforms: the shared light; terrain: from addTerrain; flight: { path, end, look }: points
@@ -81,7 +86,7 @@ export const placeAt = english => {
 export async function addPlaces(scene, { uniforms, terrain, flight, reduce, fine }) {
   const { heightAt } = terrain;
   const shared = { ...uniforms, ...terrain.shared, uTime: { value: 0 } };
-  const view = { uScale: { value: 1 }, uViewport: { value: new THREE.Vector2(1, 1) }, uTitle: { value: new THREE.Vector4(2, 2, 2, 2) }, uQuote: { value: new THREE.Vector4(2, 2, 2, 2) }, uQuoteOn: { value: 0 } };
+  const view = { uScale: { value: 1 }, uViewport: { value: new THREE.Vector2(1, 1) }, uTitle: { value: new THREE.Vector4(2, 2, 2, 2) }, uQuote: { value: new THREE.Vector4(2, 2, 2, 2) }, uRoute: { value: new THREE.Vector4(2, 2, 2, 2) }, uQuoteOn: { value: 0 } };
   const toEnd = flight.end.clone().setY(0);
   const forward = flight.look.clone().sub(flight.end).setY(0).normalize();
   const fromPath = (x, z) => { // distance from the camera's route over the ground (flight.path: points along it, in order)
@@ -245,10 +250,9 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce, fine
   await Promise.all([document.fonts.load('600 44px "Fraunces Variable"'), document.fonts.load('600 36px "Noto Naskh Arabic Variable"', 'سلێمانی')]).catch(() => {});
   const namesShown = { value: 0 }, labelScale = { value: 1 };
   const labels = new THREE.Group(), stems = [];
-  for (const [list, english, own] of NAMES) {
-    const pl = PLACES[list].find(x => x['name:en'] === english);
-    if (!pl) continue;
-    const latin = own?.latin ?? pl['name:ku']?.split(' / ').at(-1) ?? english, ckb = own?.ckb ?? pl['name:ckb'] ?? '';
+  for (const [list, english] of NAMES) {
+    if (!PLACES[list].some(x => (x['name:en'] ?? x.name) === english)) continue;
+    const { latin, ckb } = placeName(english);
     const canvas = document.createElement('canvas'), g = canvas.getContext('2d');
     const fonts = ['600 44px "Fraunces Variable", serif', '600 36px "Noto Naskh Arabic Variable", serif'];
     g.font = fonts[0];
@@ -297,7 +301,7 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce, fine
         }`,
       fragmentShader: /* glsl */ `
         uniform sampler2D uMap;
-        uniform vec4 uTitle, uQuote;
+        uniform vec4 uTitle, uQuote, uRoute;
         uniform float uShow, uQuoteOn;
         varying vec2 vUv, vNdc;
         varying float vDist, vSeen;
@@ -307,7 +311,7 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce, fine
         void main() {
           vec4 t = texture2D(uMap, vUv);
           // out of the way of the title and the proverb, and only at a readable distance
-          float clear = (1.0 - inside(uTitle)) * (1.0 - inside(uQuote) * uQuoteOn);
+          float clear = (1.0 - inside(uTitle)) * (1.0 - inside(uRoute)) * (1.0 - inside(uQuote) * uQuoteOn);
           gl_FragColor = vec4(t.rgb, t.a * uShow * clear * vSeen * smoothstep(75.0, 50.0, vDist) * smoothstep(2.0, 5.0, vDist));
         }`,
       transparent: true, depthWrite: false, depthTest: false,
@@ -329,13 +333,13 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce, fine
         vDist = gl_Position.w;
       }`,
     fragmentShader: /* glsl */ `
-      uniform vec4 uTitle, uQuote;
+      uniform vec4 uTitle, uQuote, uRoute;
       uniform float uShow, uQuoteOn;
       varying vec2 vNdc;
       varying float vDist;
       float inside(vec4 b) { return step(b.x, vNdc.x) * step(vNdc.x, b.z) * step(b.y, vNdc.y) * step(vNdc.y, b.w); }
       void main() {
-        float clear = (1.0 - inside(uTitle)) * (1.0 - inside(uQuote) * uQuoteOn);
+        float clear = (1.0 - inside(uTitle)) * (1.0 - inside(uRoute)) * (1.0 - inside(uQuote) * uQuoteOn);
         gl_FragColor = vec4(0.96, 0.92, 0.85, 0.4 * uShow * clear * smoothstep(75.0, 50.0, vDist) * smoothstep(2.0, 5.0, vDist));
       }`,
     transparent: true, depthWrite: false,
@@ -444,12 +448,13 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce, fine
       labels.visible = names > 0.002;
     },
     // width, height: the drawing buffer's, in pixels; fov: the camera's, degrees; title, quote: the boxes of the
-    // page's title and proverb in -1..1 (x0, y0, x1, y1), which the names keep clear of
-    resize({ width, height, fov, title, quote, narrow }) {
+    // page's title, proverb and route list in -1..1 (x0, y0, x1, y1), which the names keep clear of
+    resize({ width, height, fov, title, quote, route, narrow }) {
       view.uScale.value = height / (2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)));
       view.uViewport.value.set(width, height);
       view.uTitle.value.copy(title);
       view.uQuote.value.copy(quote);
+      view.uRoute.value.copy(route);
       labelScale.value = (narrow ? 0.8 : 1) * height / 1000 * 1.1;
     },
   };

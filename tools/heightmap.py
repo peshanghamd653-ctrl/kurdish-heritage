@@ -1,7 +1,7 @@
 """Build the 3D hero's terrain from AWS Terrain Tiles (Mapzen 'terrarium' encoding, SRTM-based), zoom 10.
 Usage: python3 tools/heightmap.py <tile cache dir> public/terrain/zagros.webp   (downloads 96 tiles, about 8 MB, once)
-Area: lon 42.5–46.4 E, lat 35.0–37.3 N (Zakho, Duhok, Hewlêr, Kerkûk, Silêmanî, Helebce, Mehabad, Helgurd / Cheekha Dar).
-Output: 2048x2048 lossless WebP (cells about 170 m east-west, 125 m north-south). Row 0 = north, column 0 = west.
+Area: lon 41.95–46.4 E, lat 35.0–37.45 N (Dêrik, Cizîr, Zakho, Duhok, Hewlêr, Kerkûk, Silêmanî, Helebce, Mehabad, Helgurd / Cheekha Dar).
+Output: 2048x2048 lossless WebP (cells about 195 m east-west, 135 m north-south). Row 0 = north, column 0 = west.
   R, G: metres as uint16 (R = high byte, G = low byte).
   B: water, 0–255. Lakes are the dead-flat areas of the elevation data (SRTM flattens water: Dukan, Zrêbar);
      rivers follow the drainage of the elevation itself (where more than RIVER_KM2 drains through), so they are traced
@@ -17,7 +17,7 @@ from PIL import Image
 cache, out = Path(sys.argv[1]), Path(sys.argv[2])
 cache.mkdir(parents=True, exist_ok=True)
 Z, N = 10, 2048
-LON0, LON1, LAT0, LAT1 = 42.5, 46.4, 35.0, 37.3
+LON0, LON1, LAT0, LAT1 = 41.95, 46.4, 35.0, 37.45
 RIVER_KM2 = 150  # catchment above which a stream is drawn as a river
 CELL_KM2 = (LON1 - LON0) * 111.32 * math.cos(math.radians((LAT0 + LAT1) / 2)) / (N - 1) * (LAT1 - LAT0) * 110.57 / (N - 1)
 

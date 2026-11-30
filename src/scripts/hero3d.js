@@ -6,32 +6,34 @@ import * as THREE from 'three';
 import { addDetail } from './zagros-detail.js';
 import { addSun } from './zagros-sun.js';
 import { addTerrain } from './zagros-terrain.js';
-import { addPlaces, placeAt } from './zagros-places.js';
+import { addPlaces, placeAt, placeName } from './zagros-places.js';
 
-// Camera flight, low and side-on, over the cities of southern Kurdistan in turn: from Zaxo and Dihok in the north-west
-// at night, to Soran, Hewlêr, Kerkûk, Koye, Dûkan, Silêmanî, Helebce, Merîwan, Pêncwên, Bane, Mehabad, Qeladizê and
-// Ranye as the sun rises, then over the Qendîl range to rest about 30 km from the highest peak, where the flag flies.
-// Each key was chosen on the real elevation (a planner in the session's notes, not kept): beside the route, at the
-// city's radius plus 2.5–5 units, as low as lets it see the city over the land between (at least 1.2 above the ground
-// around it). END.look puts the summit at 65% across, a little below the middle.
-const KEYS = [ // the camera's position, and the place it looks at (its OpenStreetMap English name)
-  { pos: [-92.39, 3.94, -57.95], at: 'Zakho' },
-  { pos: [-70.89, 3.82, -49.36], at: 'Duhok' },
-  { pos: [5.82, 4.74, -36.34], at: 'Soran' },
-  { pos: [-12.12, 3.52, -3.48], at: 'Erbil' },
-  { pos: [-4.99, 2.19, 33.61], at: 'Kirkuk' },
-  { pos: [11.23, 2.65, 8.49], at: 'Koy Sanjaq' },
-  { pos: [26.55, 3.12, 9.83], at: 'Dukan' },
-  { pos: [41.82, 4.36, 40.16], at: 'Sulaymaniyah' },
-  { pos: [77.13, 2.81, 55.84], at: 'Halabja' },
-  { pos: [91.09, 5.19, 40.1], at: 'Marivan' },
-  { pos: [78.98, 4.68, 33.11], at: 'Penjwen' },
-  { pos: [67.73, 6.02, 12.89], at: 'Baneh' },
-  { pos: [67.42, 5.17, -41.79], at: 'Mahabad' },
-  { pos: [36.22, 3.24, 1.94], at: 'Qaladiza' },
-  { pos: [17.42, 2.74, -4.31], at: 'Ranya' },
+// Camera flight, low and side-on, over cities in all four parts of Kurdistan: Dêrik (Rojava) and Cizîr (Bakur) in the
+// north-west at night, then Zaxo, Dihok, Soran, Hewlêr, Kerkûk, Koye, Dûkan, Silêmanî and Helebce (Başûr), Merîwan, Bane
+// and Mehabad (Rojhilat), Qeladizê and Ranye as the sun rises, then over the Qendîl range to rest about 30 km from the
+// highest peak, where the flag flies. Each key was chosen on the real elevation (a planner in the session's notes, not
+// kept): beside the route, at the city's radius plus 2.5–5 units, as low as lets it see the city over the land between
+// (at least 1.2 above the ground around it). END.look puts the summit at 65% across, a little below the middle.
+const KEYS = [ // the camera's position, the place it looks at (its OpenStreetMap English name, or name) and its part
+  { pos: [-105.9, 2.62, -57.59], at: 'Al-Malikiya', part: 'Rojava' },
+  { pos: [-100.31, 3.59, -73.33], at: 'Cizre', part: 'Bakur' },
+  { pos: [-71.49, 2.93, -60.9], at: 'Zakho', part: 'Başûr' },
+  { pos: [-58.65, 3.99, -45.14], at: 'Duhok', part: 'Başûr' },
+  { pos: [19.57, 4.74, -31.62], at: 'Soran', part: 'Başûr' },
+  { pos: [1.88, 3.96, -1.17], at: 'Erbil', part: 'Başûr' },
+  { pos: [8.76, 2.19, 38.33], at: 'Kirkuk', part: 'Başûr' },
+  { pos: [19.5, 3.81, 6.13], at: 'Koy Sanjaq', part: 'Başûr' },
+  { pos: [41.82, 3.91, 15.77], at: 'Dukan', part: 'Başûr' },
+  { pos: [55.57, 4.37, 44.88], at: 'Sulaymaniyah', part: 'Başûr' },
+  { pos: [89.77, 2.7, 60.49], at: 'Halabja', part: 'Başûr' },
+  { pos: [104.84, 5.18, 44.82], at: 'Marivan', part: 'Rojhilat' },
+  { pos: [92.33, 4.9, 37.02], at: 'Penjwen', part: 'Başûr' },
+  { pos: [81.48, 6.01, 17.61], at: 'Baneh', part: 'Rojhilat' },
+  { pos: [79.97, 4.73, -37.43], at: 'Mahabad', part: 'Rojhilat' },
+  { pos: [51.63, 3.46, 5.4], at: 'Qaladiza', part: 'Başûr' },
+  { pos: [31.17, 2.74, 0.41], at: 'Ranya', part: 'Başûr' },
 ];
-const END = { pos: new THREE.Vector3(30.5, 12.5, -22.32), look: new THREE.Vector3(20.66, 10.31, -36.94) };
+const END = { pos: new THREE.Vector3(44.25, 12.5, -17.6), look: new THREE.Vector3(34.41, 10.31, -32.22), at: 'Hallgurd mountain', part: 'Başûr' };
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };
@@ -85,6 +87,18 @@ export async function startHero(stage, { reduce }) {
   }
   const lift = rise.map((_, i) => { let m = 0; for (let j = Math.max(0, i - 12); j <= Math.min(STEPS, i + 12); j++) m = Math.max(m, rise[j] * (1 - Math.abs(i - j) / 13)); return m; });
   const places = await addPlaces(scene, { uniforms, terrain, flight: { path: route.getSpacedPoints(400), end: END.pos, look: END.look }, reduce, fine });
+  // The route, written on the page beside the flight: every stop in order, the one the camera is at marked. Shown
+  // only with the 3D view (site.css), as the flight is.
+  const lengths = route.getLengths(4000), stopAt = points.map((_, i) => lengths[Math.round(i / (points.length - 1) * 4000)] / lengths[4000]);
+  const list = Object.assign(document.createElement('ol'), { className: 'route' });
+  list.setAttribute('aria-label', 'The flight, city by city');
+  list.append(...[...KEYS, END].map(({ at, part }) => {
+    const li = Object.assign(document.createElement('li'), { lang: 'ku', textContent: placeName(at).latin });
+    li.append(Object.assign(document.createElement('small'), { textContent: part }));
+    return li;
+  }));
+  stage.append(list);
+  let marked = -1;
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
   let aside = 0; // set in resize(): how far the view turns left, so the place it looks at stands right of the title
   const canvas = renderer.domElement;
@@ -98,6 +112,13 @@ export async function startHero(stage, { reduce }) {
     const s = fly * STEPS, i = Math.min(STEPS - 1, Math.floor(s));
     route.getPointAt(fly, camera.position).add(look.set(px * 0.6, lift[i] + (lift[i + 1] - lift[i]) * (s - i) - py * 0.3, 0));
     turning.getPoint(route.getUtoTmapping(fly), view);
+    const stop = stopAt.reduce((best, f, i) => Math.abs(f - fly) < Math.abs(stopAt[best] - fly) ? i : best, 0);
+    if (stop !== marked) {
+      list.children[marked]?.removeAttribute('aria-current');
+      list.children[stop].setAttribute('aria-current', 'location');
+      marked = stop;
+    }
+    list.style.opacity = 1 - smooth(0.9, 0.96, p); // gone with the names, before the flag
     const heading = view.x - aside * (1 - smooth(0.85, 1, p)); // the final view is framed by END.look alone
     camera.lookAt(look.set(Math.sin(heading) * Math.cos(view.y), Math.sin(view.y), -Math.cos(heading) * Math.cos(view.y)).add(camera.position));
     const elevation = THREE.MathUtils.lerp(-0.07, sunTop, dawn); // radians: below the ridges at night, low at dawn
@@ -155,7 +176,7 @@ export async function startHero(stage, { reduce }) {
       return new THREE.Vector4((x0 - s.left) / w * 2 - 1, 1 - (y1 - s.top) / h * 2, (x1 - s.left) / w * 2 - 1, 1 - (y0 - s.top) / h * 2);
     };
     const buffer = renderer.getDrawingBufferSize(new THREE.Vector2());
-    places.resize({ width: buffer.x, height: buffer.y, fov: camera.fov, narrow, title: box('h1 .w > span', '.h1-ku', '.lede'), quote: box('.proverb') });
+    places.resize({ width: buffer.x, height: buffer.y, fov: camera.fov, narrow, title: box('h1 .w > span', '.h1-ku', '.lede'), quote: box('.proverb'), route: box('.route') });
     request();
   };
 
