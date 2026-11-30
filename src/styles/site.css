@@ -91,25 +91,19 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 /* the 3D terrain is one part of the Zagros, not a map of Kurdistan */
 .terrain-note { display: none; position: absolute; z-index: 2; left: var(--gut); right: var(--gut); top: clamp(78px, 11vh, 120px); font-size: .66rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .has-3d .terrain-note { display: block; }
-/* the flight's route (hero3d.js): every city in order, the one the camera is at in gold with its part of Kurdistan */
-.route { position: absolute; z-index: 2; right: var(--gut); top: 50%; translate: 0 -50%; list-style: none; text-align: right; font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-shadow: 0 1px 8px #000a; pointer-events: none; }
-.route li { transition: color .4s var(--ease); }
-.route button { padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-shadow: inherit; cursor: pointer; pointer-events: auto; }
-.route button:hover { color: var(--cream); }
-.route button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
-.route .play { margin-bottom: 10px; }
-.route .play button { color: var(--gold); }
-.route .play button::before { content: "\25B6"; margin-right: 8px; font-size: .9em; }
-.route .play button[aria-pressed="true"]::before { content: "\25A0"; }
-.route small { display: none; margin-left: .9em; font-size: inherit; color: var(--cream); opacity: .75; }
-.route li[aria-current] { color: var(--gold); }
-.route li[aria-current]::before { content: ""; display: inline-block; width: 22px; height: 1px; margin-right: 10px; vertical-align: middle; background: var(--gold); }
-.route li[aria-current] small { display: inline; }
+/* the 3D film (hero3d.js): each place's name, large, while the camera is there; and Skip / Watch again */
+.film-cap { position: absolute; z-index: 2; left: var(--gut); bottom: 12%; display: grid; justify-items: start; gap: 6px; text-align: left; pointer-events: none; opacity: 0; translate: 0 12px; transition: opacity .45s var(--ease), translate .9s var(--ease); text-shadow: 0 4px 34px #000d; }
+.film-cap.on { opacity: 1; translate: 0 0; }
+.film-cap b { font: 800 clamp(2.6rem, 8vw, 7rem)/.9 var(--serif); letter-spacing: -.01em; transition: letter-spacing 1.6s var(--ease); }
+.film-cap.on b { letter-spacing: .04em; }
+.film-cap span { font: 600 clamp(1.3rem, 2.8vw, 2.2rem)/1.3 var(--serif); color: var(--gold); }
+.film-cap small { font: 600 .72rem var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--cream); opacity: .8; }
+.film-btn { position: absolute; z-index: 3; right: var(--gut); bottom: 28px; padding: 9px 16px; border: 1px solid #f4ead84d; border-radius: 999px; background: #0b090766; color: var(--cream); font: 600 .66rem var(--sans); letter-spacing: .22em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(6px); }
+.film-btn:hover, .film-btn:focus-visible { border-color: var(--gold); color: var(--gold); }
 @media (max-width: 700px) {
   .hero .sun-wrap { left: 66%; top: 64%; width: 50vw; }
   .terrain-note .where { display: none; } /* keeps the note to two lines above the title */
-  .route { top: auto; bottom: 28px; translate: none; } /* phones: only the city the camera is at */
-  .route li:not([aria-current], .play) { display: none; }
+  .film-cap { right: var(--gut); bottom: 90px; justify-items: center; text-align: center; } /* phones: centred, above the button */
 }
 
 /* 3D Zagros: hero3d.js adds the canvas when WebGL is available; the drawn ranges stay as the fallback */
@@ -557,8 +551,22 @@ html.lenis, html.lenis body { height: auto; }
   @keyframes intro-text { 30%, 75% { opacity: 1; } 100% { opacity: 0; } }
   .paused :is(.spin, .ring, .dancer svg, .kerchief, .flame, .flag i) { animation-play-state: paused; }
   /* the 3D land fades up out of the night sky, then its notes; backwards fill only, so hero3d.js's own opacity takes over after */
-  .has-3d :is(.terrain, .terrain-note, .route) { animation: show 1.8s var(--ease) backwards; }
-  .has-3d :is(.terrain-note, .route) { animation-delay: .5s; }
+  .has-3d :is(.terrain, .terrain-note, .film-btn) { animation: show 1.8s var(--ease) backwards; }
+  .has-3d :is(.terrain-note, .film-btn) { animation-delay: .5s; }
+  /* the 3D film is one screen, timed by the film rather than the scroll (hero3d.js sets --night, .film, .filmed); the
+     scroll story below stays for the drawn hero */
+  html.webgl .hero { height: auto; view-timeline: none; }
+  html.webgl .stage { position: relative; }
+  html.webgl :is(.night, .stars) { animation: none; opacity: var(--night, 1); }
+  html.webgl .lede { animation: fade 1.4s var(--ease) both 2.3s; transition: opacity .8s var(--ease); }
+  html.webgl :is(.film, .filmed) .lede { opacity: 0; } /* the intro line steps aside for the film, and the proverb */
+  html.webgl .proverb { animation: none; opacity: 0; translate: 0 3vh; transition: opacity 1.2s var(--ease), translate 1.2s var(--ease); }
+  html.webgl .filmed .proverb { opacity: 1; translate: 0 0; }
+  html.webgl .proverb { bottom: max(calc(7% + 64px), 172px); } /* above Begin the journey */
+  html.webgl .cue { display: block; animation: none; opacity: 0; visibility: hidden; transition: opacity 1s var(--ease) .8s, visibility 0s 1.8s; }
+  html.webgl .filmed .cue { opacity: 1; visibility: visible; transition-delay: .8s, 0s; }
+  html.webgl .stage::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, var(--bg) 80%); pointer-events: none; animation: none; opacity: 0; transition: opacity 1.4s var(--ease); }
+  html.webgl .filmed .stage::after { opacity: 1; }
   @keyframes show { from { opacity: 0; } }
 
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
@@ -570,7 +578,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes grow { from { scale: 0 1; } }
 
     /* hero: pinned sunrise */
-    .hero { height: 260vh; view-timeline: --hero block; } /* nineteen cities, quickly: the route list jumps to any */
+    .hero { height: 240vh; view-timeline: --hero block; } /* the drawn hero's scroll sunrise */
     .stage { position: sticky; top: 0; }
     .night, .stars { animation: to-day linear both; animation-timeline: --hero; animation-range: contain 0% contain 55%; }
     @keyframes to-day { from { opacity: 1; } }      .hero .sun-wrap { animation: sunrise linear both; animation-timeline: --hero; animation-range: contain 0% contain 70%; }
@@ -591,7 +599,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes away { to { opacity: 0; visibility: hidden; } }
     .stage::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, var(--bg) 80%); pointer-events: none; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 84% contain 100%; }
     .land { box-shadow: 0 -3px 0 var(--bg); } /* covers the half-pixel of sky that shows at the faded stage's bottom edge */
-    @media (max-width: 700px) { .hero { height: 220vh; } } /* a shorter flight on phones */
+    @media (max-width: 700px) { .hero { height: 180vh; } } /* a shorter sunrise on phones */
 
     .big .word { animation: lit linear both; animation-timeline: view(); animation-range: cover 20% cover 42%; }
     @keyframes lit { from { opacity: .14; } }
