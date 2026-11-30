@@ -174,7 +174,9 @@ import Lenis from 'lenis';
 
   // Kurdish songs. Put the audio files in public/songs/ and list them here in play order, e.g.
   // { title: 'Song title', artist: 'Singer', src: '/songs/song-title.mp3' },
-  const SONGS = [];
+  const SONGS = [
+    { title: 'Newroz', artist: 'Hasan Zirak', src: '/songs/hasan-zirak-newroz.mp3' }, // words by Piramerd; credited in the footer
+  ];
   const player = document.querySelector('.player'), audioEl = document.getElementById('audio'), list = player.querySelector('.tracklist');
   const playBtn = document.getElementById('play'), seek = document.getElementById('seek');
   const npTitle = document.getElementById('np-title'), npArtist = document.getElementById('np-artist');
