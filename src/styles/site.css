@@ -563,7 +563,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes grow { from { scale: 0 1; } }
 
     /* hero: pinned sunrise */
-    .hero { height: 480vh; view-timeline: --hero block; } /* a long flight: seventeen cities */
+    .hero { height: 480vh; view-timeline: --hero block; } /* a long flight: nineteen cities */
     .stage { position: sticky; top: 0; }
     .night, .stars { animation: to-day linear both; animation-timeline: --hero; animation-range: contain 0% contain 55%; }
     @keyframes to-day { from { opacity: 1; } }      .hero .sun-wrap { animation: sunrise linear both; animation-timeline: --hero; animation-range: contain 0% contain 70%; }

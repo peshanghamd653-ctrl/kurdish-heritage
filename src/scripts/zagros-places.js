@@ -64,7 +64,7 @@ export const houseMaterial = (shared, glsl, night, stone) => new THREE.ShaderMat
 // in plain English letters (the owner's list), with the Sorani script below from OSM name:ckb.
 const NAMES = [
   ['towns', 'Al-Malikiya', { latin: 'Derik' }], ['towns', 'Cizre', { latin: 'Jizir' }], ['towns', 'Zakho', { latin: 'Zakho' }],
-  ['towns', 'Duhok', { latin: 'Duhok' }], ['towns', 'Soran', { latin: 'Soran' }], ['towns', 'Erbil', { latin: 'Hawler' }],
+  ['towns', 'Duhok', { latin: 'Duhok' }], ['towns', 'Bardarash', { latin: 'Bardarash', ckb: 'بەردەڕەش' }], ['towns', 'Akre', { latin: 'Akre' }], ['towns', 'Soran', { latin: 'Soran' }], ['towns', 'Erbil', { latin: 'Hawler' }],
   ['towns', 'Kirkuk', { latin: 'Karkuk' }], ['towns', 'Koy Sanjaq', { latin: 'Koya' }], ['towns', 'Dukan', { latin: 'Dukan' }],
   ['towns', 'Sulaymaniyah', { latin: 'Slemani' }], ['towns', 'Halabja', { latin: 'Halabja' }], ['towns', 'Marivan', { latin: 'Mariwan' }],
   ['towns', 'Penjwen', { latin: 'Penjwen' }], ['towns', 'Baneh', { latin: 'Bana' }], ['towns', 'Mahabad', { latin: 'Mahabad' }],

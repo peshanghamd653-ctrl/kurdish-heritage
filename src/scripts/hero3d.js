@@ -9,7 +9,7 @@ import { addTerrain } from './zagros-terrain.js';
 import { addPlaces, placeAt, placeName } from './zagros-places.js';
 
 // Camera flight over cities in all four parts of Kurdistan: Derik (Rojava) and Jizir (Bakur) in the north-west at
-// night, then Zakho, Duhok, Soran, Hawler, Karkuk, Koya, Dukan, Slemani and Halabja (Bashur), Mariwan, Bana and Mahabad
+// night, then Zakho, Duhok, Bardarash, Akre, Soran, Hawler, Karkuk, Koya, Dukan, Slemani and Halabja (Bashur), Mariwan, Bana and Mahabad
 // (Rojhalat), Qaladze and Ranya as the sun rises, then over the Qendîl range to rest about 30 km from the
 // highest peak, where the flag flies. Each key was chosen on the real elevation (a planner in the session's notes, not
 // kept): beside the route and a little ahead, at the city's radius plus 4–8 units, high enough for an overview (at
@@ -19,8 +19,10 @@ const KEYS = [ // the camera's position, the place it looks at (its OpenStreetMa
   { pos: [-97.24, 4.33, -53.79], at: 'Al-Malikiya', part: 'Rojava' },
   { pos: [-104.27, 4.42, -62.65], at: 'Cizre', part: 'Bakur' },
   { pos: [-82.49, 5.61, -54.05], at: 'Zakho', part: 'Bashur' },
-  { pos: [-66.83, 4.68, -32.79], at: 'Duhok', part: 'Bashur' },
-  { pos: [10.73, 6.21, -23.98], at: 'Soran', part: 'Bashur' },
+  { pos: [-68.49, 4.14, -36.31], at: 'Duhok', part: 'Bashur' },
+  { pos: [-33.95, 3.85, -11.99], at: 'Bardarash', part: 'Bashur' },
+  { pos: [-17.79, 4.67, -24.5], at: 'Akre', part: 'Bashur' },
+  { pos: [11.09, 7.49, -29.34], at: 'Soran', part: 'Bashur' },
   { pos: [-18.66, 3.84, -6.24], at: 'Erbil', part: 'Bashur' },
   { pos: [2.48, 3.66, 55.0], at: 'Kirkuk', part: 'Bashur' },
   { pos: [23.88, 4.65, 16.42], at: 'Koy Sanjaq', part: 'Bashur' },
