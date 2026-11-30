@@ -166,7 +166,8 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce, fine
   matrices.forEach((mat, i) => houses.setMatrixAt(i, mat));
   houses.frustumCulled = false;
   await new Promise(r => setTimeout(r)); // let the page breathe between the heavy steps (no long freeze while it loads)
-  await addCities(scene, { shared, terrain, houseMaterial, night, fine });
+  // the cities are one layer of the scene: if their streets cannot be loaded, the rest still shows
+  await addCities(scene, { shared, terrain, houseMaterial, night, fine }).catch(err => console.warn('cities unavailable:', err));
 
   // ---- hearth smoke at dawn from the villages in front of the camera at the end ----
   const smokers = PLACES.settlements.filter(([x, z, k]) => {

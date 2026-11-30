@@ -20,8 +20,11 @@ export const Y_PER_M = 0.0026;   // world units per metre: about 4.7× the real 
 const CONTOUR_M = 100;    // a gold contour line every 100 m
 const f = x => x.toFixed(6);
 
+// fetch(), tried once more past the cache if the network drops it (a dropped download should not cost the 3D hero)
+export const fetchTwice = url => fetch(url).catch(() => fetch(url, { cache: 'reload' }));
+
 async function loadData() {
-  const res = await fetch(HEIGHTMAP);
+  const res = await fetchTwice(HEIGHTMAP);
   if (!res.ok) throw new Error(`heightmap: HTTP ${res.status}`);
   const bitmap = await createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const n = bitmap.width;

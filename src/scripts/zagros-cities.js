@@ -8,7 +8,7 @@
  * grain, not its exact buildings. All of it is lit and hazed by the code the terrain uses (zagros-detail.js). */
 import * as THREE from 'three';
 import { LIGHT_GLSL } from './zagros-detail.js';
-import { SIZE_X, SIZE_Z, Y_PER_M } from './zagros-terrain.js';
+import { SIZE_X, SIZE_Z, Y_PER_M, fetchTwice } from './zagros-terrain.js';
 import CITIES from '../data/zagros-cities.json';
 
 const STEP = 250; // cities.bin: Int16 steps per world unit
@@ -23,7 +23,7 @@ const rand = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
 // screen and a mouse).
 export async function addCities(scene, { shared, terrain, houseMaterial, night, fine }) {
   const { heightAt } = terrain;
-  const res = await fetch(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/terrain/cities.bin`);
+  const res = await fetchTwice(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/terrain/cities.bin`);
   if (!res.ok) throw new Error(`cities: HTTP ${res.status}`);
   const data = new Int16Array(await res.arrayBuffer());
   const cityOf = (x, z) => CITIES.cities.find(c => Math.hypot(x - c.x, z - c.z) < c.r);
