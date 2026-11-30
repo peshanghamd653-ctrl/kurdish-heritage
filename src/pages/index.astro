@@ -65,7 +65,7 @@ const LAYERS = [
     text: 'Xanî completes his epic of two lovers kept apart, the great classic of Kurdish literature.' },
   { when: '1597', ago: `${NOW - 1597} years ago`, art: 'page', title: 'Şerefname', sub: 'Şerefxanê Bedlîsî', lang: 'ku', soil: '#2b1c13',
     text: 'The prince of Bitlis writes the first known history of the Kurds, their dynasties and their principalities.' },
-  { when: '6,000+', ago: 'years of people living here', art: 'citadel', title: 'Hewlêr Citadel', sub: 'قەڵای هەولێر', lang: 'ckb', soil: '#3a2516',
+  { when: '6,000+', ago: 'years of people living here', art: 'citadel', title: 'Hawler Citadel', sub: 'قەڵای هەولێر', lang: 'ckb', soil: '#3a2516',
     text: 'Rising above Erbil, one of the oldest continuously inhabited places in the world. A UNESCO World Heritage Site since 2014.' },
   { when: 'c. 7000 BCE', ago: 'about 9,000 years ago', art: 'wheat', title: 'Jarmo', sub: 'near Çemçemal', soil: '#30251a',
     text: 'One of the earliest farming villages ever found: wheat, barley, and the first steps from foraging to settled life.' },
@@ -169,8 +169,8 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
     </div>
     <ul class="quarters">
       <li><b lang="ku">Bakur</b><span>North · Turkey</span></li>
-      <li><b lang="ku">Başûr</b><span>South · Iraq</span></li>
-      <li><b lang="ku">Rojhilat</b><span>East · Iran</span></li>
+      <li><b lang="ku">Bashur</b><span>South · Iraq</span></li>
+      <li><b lang="ku">Rojhalat</b><span>East · Iran</span></li>
       <li><b lang="ku">Rojava</b><span>West · Syria</span></li>
     </ul>
   </section>
@@ -178,11 +178,11 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
   <section class="moon" aria-labelledby="moon-h">
     <div class="moon-pin" style={`--moon-bg: url(${moonBg.src})`}>
       <div class="moon-copy">
-        <p class="eyebrow">Interlude <span lang="ku">Hewlêr</span> <span lang="ckb" dir="rtl">هەولێر</span></p>
+        <p class="eyebrow">Interlude <span lang="ku">Hawler</span> <span lang="ckb" dir="rtl">هەولێر</span></p>
         <h2 id="moon-h">Six thousand years <em>on one hill</em></h2>
-        <p class="prose">At night the walls of Hewlêr Citadel glow above the city. People have lived on this hill for more than 6,000 years.</p>
+        <p class="prose">At night the walls of Hawler Citadel glow above the city. People have lived on this hill for more than 6,000 years.</p>
       </div>
-      <Picture src={citadelNight} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000, 1122]} sizes="(max-width: 760px) 100vw, 45vw" class="moon-img" loading="lazy" decoding="async" alt="Hewlêr Citadel at night under a full moon, its walls lit by warm windows and the Kurdish flag flying above" />
+      <Picture src={citadelNight} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000, 1122]} sizes="(max-width: 760px) 100vw, 45vw" class="moon-img" loading="lazy" decoding="async" alt="Hawler Citadel at night under a full moon, its walls lit by warm windows and the Kurdish flag flying above" />
     </div>
   </section>
 
@@ -233,7 +233,7 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
       <div class="facts reveal">
         <div><b>Indo-European</b><p>Kurdish belongs to the Iranian branch of the Indo-European family: a cousin of Persian, and a distant relative of English.</p></div>
         <div><b lang="ku">Kurmanji</b><p>The most widely spoken variety, written mostly in the Latin alphabet across Bakur and Rojava.</p></div>
-        <div><b lang="ku">Soranî</b><p>Spoken across much of Başûr and Rojhilat, written right to left in an Arabic-based script.</p></div>
+        <div><b lang="ku">Soranî</b><p>Spoken across much of Bashur and Rojhalat, written right to left in an Arabic-based script.</p></div>
       </div>
     </div>
     <p class="hint">Tap a word to see it in Sorani.</p>
@@ -427,11 +427,11 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
   <section class="bazaar" aria-labelledby="bazaar-h">
     <div class="bz-pin">
       <div class="bz-stage">
-        <Picture src={bazaarHall} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000, 1200]} sizes="100vw" class="bz-hall" loading="lazy" decoding="async" alt="The long vaulted brick corridor of the covered bazaar in Hewlêr, lined with sweet and spice stalls, a Kurdish flag hanging at its far end" />
+        <Picture src={bazaarHall} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000, 1200]} sizes="100vw" class="bz-hall" loading="lazy" decoding="async" alt="The long vaulted brick corridor of the covered bazaar in Hawler, lined with sweet and spice stalls, a Kurdish flag hanging at its far end" />
         <div class="bz-copy">
           <p class="eyebrow">Interlude <span lang="ku">Bazar</span></p>
           <h2 id="bazaar-h">Walk into <em>the bazaar</em></h2>
-          <p class="prose">Below Hewlêr Citadel, under vaults of yellow brick, the covered bazaar still sells everything: sweets, spices, cloth, kilims and caps. Keep scrolling to walk in.</p>
+          <p class="prose">Below Hawler Citadel, under vaults of yellow brick, the covered bazaar still sells everything: sweets, spices, cloth, kilims and caps. Keep scrolling to walk in.</p>
         </div>
       </div>
       <div class="stalls">
@@ -475,14 +475,14 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
       <li class="recall"><b>Shingal · 3 August 2014</b><span>Genocide against the Êzidî Kurds.</span></li>
     </ul>
     <div class="mem-record reveal">
-      <p class="mem-note">A record of Anfal and the attack on Helebce, place by place: mass killings, a chemical attack, the camps and the graves. It shows places, dates and numbers from Human Rights Watch and later reports. It shows no images of the dead and names no victims.</p>
+      <p class="mem-note">A record of Anfal and the attack on Halabja, place by place: mass killings, a chemical attack, the camps and the graves. It shows places, dates and numbers from Human Rights Watch and later reports. It shows no images of the dead and names no victims.</p>
       <button type="button" class="mem-open" data-open-story="anfal" aria-haspopup="dialog">Open the record <span aria-hidden="true">→</span></button>
     </div>
     <p class="prose reveal">We remember, so that what was lost is never forgotten.</p>
   </section>
 
   <section class="close" aria-labelledby="close-h">
-    <p class="close-text reveal">Kurdistan is not only a place on a map. It is a language spoken at kitchen tables in Hewlêr and in Berlin, a song carried by a dengbêj, a fire lit on a mountain every spring.</p>
+    <p class="close-text reveal">Kurdistan is not only a place on a map. It is a language spoken at kitchen tables in Hawler and in Berlin, a song carried by a dengbêj, a fire lit on a mountain every spring.</p>
     <div class="close-flag" role="img" aria-label="The Kurdish flag waving: red, white and green stripes with a golden sun of 21 rays"><span class="pole"></span><div class="flag" data-strips="44"></div></div>
     <h2 id="close-h" class="piroz reveal"><span lang="ku">Newroz pîroz be</span><span lang="ckb" dir="rtl">نەورۆز پیرۆز بێت</span></h2>
   </section>
@@ -490,7 +490,7 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
 
 <footer>
   <div><b>Kurdish Heritage</b>A university project by [Your name]. Designed and built with AI assistance. The 3D mountains use real elevation data from the AWS Terrain Tiles dataset (SRTM and others); their towns, villages and peaks are placed and named from OpenStreetMap, <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>.</div>
-  <div><b>Further reading</b>UNESCO World Heritage Centre · Encyclopaedia Britannica · Encyclopædia Iranica · Kurdish Heritage Institute, Silêmanî</div>
+  <div><b>Further reading</b>UNESCO World Heritage Centre · Encyclopaedia Britannica · Encyclopædia Iranica · Kurdish Heritage Institute, Slemani</div>
   <div><b>Photographs</b>Traditional dress: ANEI Photography · “Kurdî” artwork: twanbaaa · Citadel at night, bazaar, govend and tea photographs: [add photographer credits]</div>
 </footer>
 
