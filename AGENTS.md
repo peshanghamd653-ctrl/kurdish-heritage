@@ -8,6 +8,7 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 - `npm ci` once, then `npm run dev` and open http://localhost:4321
 - To test on a phone on the same network: `npm run dev -- --host`, then open the Network address it prints.
 - `npm run build` writes the static site to `dist/`. It must build with no errors before you finish a change.
+- Live at https://peshanghamd653-ctrl.github.io/kurdish-heritage/ (GitHub Pages, repository `peshanghamd653-ctrl/kurdish-heritage`). Every push to `main` rebuilds and publishes it (`.github/workflows/pages.yml`), so push only with the owner's go-ahead. Files in `public/` are loaded with the base path (`import.meta.env.BASE_URL`), never a bare `/`.
 
 ## Stack
 
