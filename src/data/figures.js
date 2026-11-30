@@ -29,7 +29,7 @@ export const FIGURES = [
     "portrait": "khani.webp",
     "portraitKind": "interpretation",
     "portraitAlt": "Bust of Ehmedê Xanî in a turban and Kurdish jacket, on a plinth inscribed with his name.",
-    "portraitCredit": "Statue in Silêmanî; photo Diyar Muhammed, 2015, cropped · CC BY-SA 4.0",
+    "portraitCredit": "Statue in Slemani; photo Diyar Muhammed, 2015, cropped · CC BY-SA 4.0",
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Statue_of_Kurdish_poet_and_writer_Ahmadi_Xani_in_Sulaymaniyah,_Kurdistan,_Iraq.JPG",
     "years": "1650–1707",
     "role": "Poet and scholar",
@@ -42,7 +42,7 @@ export const FIGURES = [
     "portrait": "nali.webp",
     "portraitKind": "interpretation",
     "portraitAlt": "Bust of Nalî in a turban and Kurdish jacket, on a plinth inscribed with his name.",
-    "portraitCredit": "Statue in Silêmanî; photo Diyar Muhammed, 2015, cropped · CC BY-SA 4.0",
+    "portraitCredit": "Statue in Slemani; photo Diyar Muhammed, 2015, cropped · CC BY-SA 4.0",
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Statue_of_Kurdish_poet_Nali_in_general_garden_of_Sulaymaniyah,_Kurdistan,_Iraq.JPG",
     "years": "1797/1800–1855/56",
     "role": "Poet, scholar and linguist",
@@ -55,7 +55,7 @@ export const FIGURES = [
     "portrait": "mastura-ardalan.webp",
     "portraitKind": "interpretation",
     "portraitAlt": "Green statue of Mestûre Erdelan in a tasselled headdress and beads, looking down.",
-    "portraitCredit": "Statue in Hewlêr; photo Jamal Ahmadi Ayin, 2006 · CC BY-SA 4.0",
+    "portraitCredit": "Statue in Hawler; photo Jamal Ahmadi Ayin, 2006 · CC BY-SA 4.0",
     "portraitSource": "https://commons.wikimedia.org/wiki/File:%D9%85%D8%AC%D8%B3%D9%85%D9%87_%D9%85%D8%B3%D8%AA%D9%88%D8%B1%D9%87_%D8%A7%D8%B1%D8%AF%D9%84%D8%A7%D9%86_%D8%AF%D8%B1_%D9%BE%D8%A7%D8%B1%DA%A9_%D8%B3%D8%A7%D9%85%DB%8C_%D8%B9%D8%A8%D8%AF%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D8%A7%D9%86_%D8%A7%D8%B1%D8%A8%DB%8C%D9%84_%D8%B9%D8%B1%D8%A7%D9%82.jpg",
     "years": "1805–1848",
     "role": "Poet and historian",
@@ -72,7 +72,7 @@ export const FIGURES = [
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Haji_qadir_Koyi.jpg",
     "years": "c. 1817–1897",
     "role": "Poet and early nationalist thinker",
-    "text": "Born in Koye, he carried on Xanî’s national message and urged Kurds to write in Kurdish and publish newspapers."
+    "text": "Born in Koya, he carried on Xanî’s national message and urged Kurds to write in Kurdish and publish newspapers."
   },
   {
     "story": "mahwi",
@@ -81,11 +81,11 @@ export const FIGURES = [
     "portrait": "mahwi.webp",
     "portraitKind": "interpretation",
     "portraitAlt": "Bust of Mehwî in a turban, on a plinth inscribed with his name.",
-    "portraitCredit": "Statue in Silêmanî; photo Diyar Muhammed, 2015 · CC BY-SA 4.0",
+    "portraitCredit": "Statue in Slemani; photo Diyar Muhammed, 2015 · CC BY-SA 4.0",
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Statue_of_Kurdish_poet_Mahwi_in_Sulaymaniyah,_Kurdistan,_Iraq.JPG",
     "years": "1830–1906",
     "role": "Sufi poet and judge",
-    "text": "A Sufi poet and judge of Silêmanî whose poems turn to faith and the meaning of life."
+    "text": "A Sufi poet and judge of Slemani whose poems turn to faith and the meaning of life."
   },
   {
     "ku": "شێخ مەحمودی حەفید",
@@ -96,7 +96,7 @@ export const FIGURES = [
     "portraitSource": "https://commons.wikimedia.org/wiki/File:%C5%9Eeyh_Mahmut_Berzenci.jpg",
     "years": "1878–1956",
     "role": "King of Kurdistan",
-    "text": "Leader of revolts against British rule, he proclaimed the Kingdom of Kurdistan in Silêmanî in 1922 and reigned as its king until 1924."
+    "text": "Leader of revolts against British rule, he proclaimed the Kingdom of Kurdistan in Slemani in 1922 and reigned as its king until 1924."
   },
   {
     "story": "qazi",
@@ -108,7 +108,7 @@ export const FIGURES = [
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Qazi_Muhammed_wearing_Kurdish_clothes.jpg",
     "years": "1893–1947",
     "role": "President of the Republic of Mahabad",
-    "text": "In Mehabad in 1946 he led the short-lived Republic of Mahabad, also called the Republic of Kurdistan. He was executed there in 1947."
+    "text": "In Mahabad in 1946 he led the short-lived Republic of Mahabad, also called the Republic of Kurdistan. He was executed there in 1947."
   },
   {
     "ku": "مستەفا بارزانی",
@@ -131,7 +131,7 @@ export const FIGURES = [
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Abdullah_Goran.jpg",
     "years": "1904–1962",
     "role": "Poet",
-    "text": "Born in Helebce, he abandoned classical metre and became the leading Kurdish poet of the twentieth century."
+    "text": "Born in Halabja, he abandoned classical metre and became the leading Kurdish poet of the twentieth century."
   },
   {
     "ku": "شێرکۆ بێکەس",
@@ -142,6 +142,6 @@ export const FIGURES = [
     "portraitSource": "https://commons.wikimedia.org/wiki/File:Xaliqi_and_Sherko.jpg",
     "years": "1940–2013",
     "role": "Poet",
-    "text": "From Silêmanî, one of the most celebrated Kurdish poets of his time, translated into many languages."
+    "text": "From Slemani, one of the most celebrated Kurdish poets of his time, translated into many languages."
   }
 ];

@@ -23,7 +23,7 @@ const HRW = 'https://www.hrw.org/reports/1993/iraqanfal/';
 
 export const MEMORY_STORIES = {
   anfal: {
-    name: 'Anfal and Helebce', ku: 'ئەنفال و هەڵەبجە', kind: 'memory', even: true,
+    name: 'Anfal and Halabja', ku: 'ئەنفال و هەڵەبجە', kind: 'memory', even: true,
     years: '1987–1988', role: 'The destruction of the Kurdish villages of Iraq, and the chemical attack on Halabja',
     intro: 'In 1988 the Iraqi regime destroyed the Kurdish countryside in eight military stages it called Anfal. Human Rights Watch documented the campaign as genocide.',
     sources: [
@@ -45,7 +45,7 @@ export const MEMORY_STORIES = {
     places: {
       sergalou: { name: 'Sergalou', ku: 'سەرگەڵو', at: [35.9588, 45.462] },
       shanakhseh: { name: 'Shanakhseh', ku: 'شاناخسێ', at: [35.9778, 45.5221] },
-      halabja: { name: 'Helebce (Halabja)', ku: 'هەڵەبجە', at: [35.1792, 45.9874] },
+      halabja: { name: 'Halabja', ku: 'هەڵەبجە', at: [35.1792, 45.9874] },
       'qara-dagh': { name: 'Qara Dagh', ku: 'قەرەداغ', at: [35.3099, 45.3915] },
       'sayw-senan': { name: 'Sayw Senan', ku: 'سێوسێنان', at: [35.2173, 45.5016] },
       jafaran: { name: 'Ja’faran', ku: 'جافەران', at: [35.3166, 45.3334] },
@@ -111,12 +111,12 @@ export const MEMORY_STORIES = {
       { when: '23 Feb – 19 Mar 1988', place: 'sergalou', area: ['sergalou', 'shanakhseh'], type: 'First Anfal', title: 'The siege of the Jafati valley',
         text: 'Anfal began with a siege of the Jafati valley, where the PUK had its headquarters, in Sergalou and Bergalou. For almost four weeks, the villages of the valley were attacked again and again with chemical weapons.',
         certainty: 'documented', src: 1 },
-      { when: '16 March 1988', place: 'halabja', type: 'Halabja', title: 'Helebce',
+      { when: '16 March 1988', place: 'halabja', type: 'Halabja', title: 'Halabja',
         text: 'Halabja was a busy Kurdish town near the Iranian border; villagers displaced by the war had swollen its 40,000 people to 60,000 or more. After Iranian forces and Kurdish peshmerga entered it, Iraqi aircraft attacked the town on 16 March: from mid-morning with bombs, in the afternoon with chemical weapons. Between 3,200 and 5,000 of its people died. Those who could fled toward Iran.',
         certainty: 'documented', note: 'More than 3,200 of the dead were named by survivors to Human Rights Watch; other estimates are higher. The regime did not count Halabja as part of Anfal.', src: 1,
         media: { src: '/memory/halabja-monument.webp', size: [1200, 900], alt: 'The Halabja Monument: a tall, tapering tower with a sculpted crown, against a clear sky', caption: 'The Halabja Monument and Peace Museum, 2018', credit: 'Photo: Aya sh.yusuf, CC BY-SA 4.0, Wikimedia Commons' } },
       { when: '22 Mar – 1 Apr 1988', place: 'qara-dagh', area: ['qara-dagh', 'sayw-senan', 'jafaran'], type: 'Second Anfal', title: 'Qara Dagh',
-        text: 'Then the army turned to Qara Dagh. Its villages were attacked with chemical weapons; at Sayw Senan, 78 to 87 people died on the first day. Families fled into Germian, or toward Silêmanî.',
+        text: 'Then the army turned to Qara Dagh. Its villages were attacked with chemical weapons; at Sayw Senan, 78 to 87 people died on the first day. Families fled into Germian, or toward Slemani.',
         certainty: 'documented', src: 2 },
       { when: '7–20 April 1988', place: 'tazashar', area: ['tazashar', 'qader-karam'], type: 'Third Anfal', title: 'Germian',
         text: 'Germian, the flat “warm country”, was the political heartland of the PUK, and its farming villages gave the party most of its fighters. At Tazashar, 15 to 25 people died in a chemical attack. People were gathered at collection points such as Qader Karam and Leilan and trucked to Topzawa. In Human Rights Watch’s sample, more people disappeared from Germian than in any other stage.',
@@ -146,7 +146,7 @@ export const MEMORY_STORIES = {
         certainty: 'documented', src: 11,
         media: { src: '/memory/anfal-belongings.webp', size: [1200, 800], alt: 'A wristwatch, beads and a few small objects laid out on white cotton in a box', caption: 'Belongings recovered from Anfal graves, shown at a conference on Iraq’s mass graves, Erbil, 2011', credit: 'Photo: Adam Jones, CC BY-SA 3.0, Wikimedia Commons' } },
       { when: 'Today', place: null, names: true, type: 'Remembrance', title: 'They were here',
-        text: 'Sergalou. Helebce. Sayw Senan. Tazashar. Goktapa. Askar. Sheikh Wasan. Balisan. Malakan. Zewa Shkan. Birjinni. Tuka. And some 2,000 villages more, whose names this map cannot yet show. They had families, homes and fields. They were here. We remember.',
+        text: 'Sergalou. Halabja. Sayw Senan. Tazashar. Goktapa. Askar. Sheikh Wasan. Balisan. Malakan. Zewa Shkan. Birjinni. Tuka. And some 2,000 villages more, whose names this map cannot yet show. They had families, homes and fields. They were here. We remember.',
         certainty: 'documented', src: 0 },
     ],
   },
