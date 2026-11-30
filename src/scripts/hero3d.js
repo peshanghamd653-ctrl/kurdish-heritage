@@ -8,32 +8,33 @@ import { addSun } from './zagros-sun.js';
 import { addTerrain } from './zagros-terrain.js';
 import { addPlaces, placeAt, placeName } from './zagros-places.js';
 
-// Camera flight, low and side-on, over cities in all four parts of Kurdistan: Dêrik (Rojava) and Cizîr (Bakur) in the
-// north-west at night, then Zaxo, Dihok, Soran, Hewlêr, Kerkûk, Koye, Dûkan, Silêmanî and Helebce (Başûr), Merîwan, Bane
-// and Mehabad (Rojhilat), Qeladizê and Ranye as the sun rises, then over the Qendîl range to rest about 30 km from the
+// Camera flight over cities in all four parts of Kurdistan: Derik (Rojava) and Jizir (Bakur) in the north-west at
+// night, then Zakho, Duhok, Soran, Hawler, Karkuk, Koya, Dukan, Slemani and Halabja (Bashur), Mariwan, Bana and Mahabad
+// (Rojhalat), Qaladze and Ranya as the sun rises, then over the Qendîl range to rest about 30 km from the
 // highest peak, where the flag flies. Each key was chosen on the real elevation (a planner in the session's notes, not
-// kept): beside the route, at the city's radius plus 2.5–5 units, as low as lets it see the city over the land between
-// (at least 1.2 above the ground around it). END.look puts the summit at 65% across, a little below the middle.
+// kept): beside the route and a little ahead, at the city's radius plus 4–8 units, high enough for an overview (at
+// least 3 above the ground around it) and to see the city over the land between, on the same side of the route as the
+// last key where it can, so the view does not swing from side to side. END.look puts the summit at 65% across, a little below the middle.
 const KEYS = [ // the camera's position, the place it looks at (its OpenStreetMap English name, or name) and its part
-  { pos: [-105.9, 2.62, -57.59], at: 'Al-Malikiya', part: 'Rojava' },
-  { pos: [-100.31, 3.59, -73.33], at: 'Cizre', part: 'Bakur' },
-  { pos: [-71.49, 2.93, -60.9], at: 'Zakho', part: 'Başûr' },
-  { pos: [-58.65, 3.99, -45.14], at: 'Duhok', part: 'Başûr' },
-  { pos: [19.57, 4.74, -31.62], at: 'Soran', part: 'Başûr' },
-  { pos: [1.88, 3.96, -1.17], at: 'Erbil', part: 'Başûr' },
-  { pos: [8.76, 2.19, 38.33], at: 'Kirkuk', part: 'Başûr' },
-  { pos: [19.5, 3.81, 6.13], at: 'Koy Sanjaq', part: 'Başûr' },
-  { pos: [41.82, 3.91, 15.77], at: 'Dukan', part: 'Başûr' },
-  { pos: [55.57, 4.37, 44.88], at: 'Sulaymaniyah', part: 'Başûr' },
-  { pos: [89.77, 2.7, 60.49], at: 'Halabja', part: 'Başûr' },
-  { pos: [104.84, 5.18, 44.82], at: 'Marivan', part: 'Rojhilat' },
-  { pos: [92.33, 4.9, 37.02], at: 'Penjwen', part: 'Başûr' },
-  { pos: [81.48, 6.01, 17.61], at: 'Baneh', part: 'Rojhilat' },
-  { pos: [79.97, 4.73, -37.43], at: 'Mahabad', part: 'Rojhilat' },
-  { pos: [51.63, 3.46, 5.4], at: 'Qaladiza', part: 'Başûr' },
-  { pos: [31.17, 2.74, 0.41], at: 'Ranya', part: 'Başûr' },
+  { pos: [-97.24, 4.33, -53.79], at: 'Al-Malikiya', part: 'Rojava' },
+  { pos: [-104.27, 4.42, -62.65], at: 'Cizre', part: 'Bakur' },
+  { pos: [-82.49, 5.61, -54.05], at: 'Zakho', part: 'Bashur' },
+  { pos: [-66.83, 4.68, -32.79], at: 'Duhok', part: 'Bashur' },
+  { pos: [10.73, 6.21, -23.98], at: 'Soran', part: 'Bashur' },
+  { pos: [-18.66, 3.84, -6.24], at: 'Erbil', part: 'Bashur' },
+  { pos: [2.48, 3.66, 55.0], at: 'Kirkuk', part: 'Bashur' },
+  { pos: [23.88, 4.65, 16.42], at: 'Koy Sanjaq', part: 'Bashur' },
+  { pos: [33.09, 4.68, 20.66], at: 'Dukan', part: 'Bashur' },
+  { pos: [52.67, 5.19, 44.29], at: 'Sulaymaniyah', part: 'Bashur' },
+  { pos: [86.12, 4.84, 70.67], at: 'Halabja', part: 'Bashur' },
+  { pos: [106.56, 6.93, 47.88], at: 'Marivan', part: 'Rojhalat' },
+  { pos: [94.86, 7.48, 38.75], at: 'Penjwen', part: 'Bashur' },
+  { pos: [92.04, 7.94, 17.88], at: 'Baneh', part: 'Rojhalat' },
+  { pos: [83.56, 6.96, -37.92], at: 'Mahabad', part: 'Rojhalat' },
+  { pos: [47.21, 5.22, -3.59], at: 'Qaladiza', part: 'Bashur' },
+  { pos: [41.89, 4.8, 1.85], at: 'Ranya', part: 'Bashur' },
 ];
-const END = { pos: new THREE.Vector3(44.25, 12.5, -17.6), look: new THREE.Vector3(34.41, 10.31, -32.22), at: 'Hallgurd mountain', part: 'Başûr' };
+const END = { pos: new THREE.Vector3(44.25, 12.5, -17.6), look: new THREE.Vector3(34.41, 10.31, -32.22), at: 'Hallgurd mountain', part: 'Bashur' };
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };
@@ -65,7 +66,7 @@ export async function startHero(stage, { reduce }) {
   const terrain = await addTerrain(scene, renderer, uniforms, { fine }).catch(err => { renderer.dispose(); throw err; });
   const sun = addSun(scene);
   const detail = addDetail(scene, { uniforms, summit: terrain.summit, faceFrom: END.pos, reduce });
-  // The route: the keys smoothed into one curve, flown at an even speed, kept at least 0.9 above the land around it
+  // The route: the keys smoothed into one curve, flown at an even speed, kept at least 1.8 above the land around it
   // (lifted early, so the camera rises before a ridge rather than at it). The view turns on the same curve.
   const points = [...KEYS.map(k => new THREE.Vector3(...k.pos)), END.pos];
   const route = new THREE.CatmullRomCurve3(points, false, 'centripetal');
@@ -83,9 +84,9 @@ export async function startHero(stage, { reduce }) {
     route.getPointAt(i / STEPS, q);
     let ground = terrain.heightAt(q.x, q.z);
     for (let a = 0; a < 8; a++) ground = Math.max(ground, terrain.heightAt(q.x + Math.cos(a * Math.PI / 4) * 0.8, q.z + Math.sin(a * Math.PI / 4) * 0.8));
-    rise[i] = Math.max(0, ground + 0.9 - q.y);
+    rise[i] = Math.max(0, ground + 1.8 - q.y);
   }
-  const lift = rise.map((_, i) => { let m = 0; for (let j = Math.max(0, i - 12); j <= Math.min(STEPS, i + 12); j++) m = Math.max(m, rise[j] * (1 - Math.abs(i - j) / 13)); return m; });
+  const lift = rise.map((_, i) => { let m = 0; for (let j = Math.max(0, i - 40); j <= Math.min(STEPS, i + 40); j++) m = Math.max(m, rise[j] * (1 - Math.abs(i - j) / 41)); return m; });
   const places = await addPlaces(scene, { uniforms, terrain, flight: { path: route.getSpacedPoints(400), end: END.pos, look: END.look }, reduce, fine });
   // The route, written on the page beside the flight: every stop in order, the one the camera is at marked. Shown
   // only with the 3D view (site.css), as the flight is.
@@ -93,7 +94,7 @@ export async function startHero(stage, { reduce }) {
   const list = Object.assign(document.createElement('ol'), { className: 'route' });
   list.setAttribute('aria-label', 'The flight, city by city');
   list.append(...[...KEYS, END].map(({ at, part }) => {
-    const li = Object.assign(document.createElement('li'), { lang: 'ku', textContent: placeName(at).latin });
+    const li = Object.assign(document.createElement('li'), { textContent: placeName(at).latin });
     li.append(Object.assign(document.createElement('small'), { textContent: part }));
     return li;
   }));

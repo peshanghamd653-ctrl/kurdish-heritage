@@ -72,7 +72,7 @@ export async function addCities(scene, { shared, terrain, houseMaterial, night, 
         float d = distance(cameraPosition, vWorld);
         vec3 day = haze(vec3(0.2, 0.18, 0.17) * (uSky + uGround + uSunColor * 0.35), vWorld); // asphalt
         vec3 sodium = vec3(1.0, 0.6, 0.27) * vGlow * 1.3 * exp(-d * 0.012);
-        float a = mix(0.55 * (1.0 - smoothstep(10.0, 34.0, d)), 1.0 - smoothstep(60.0, 110.0, d), uNight);
+        float a = mix(0.6 * (1.0 - smoothstep(18.0, 50.0, d)), 1.0 - smoothstep(60.0, 110.0, d), uNight);
         gl_FragColor = vec4(mix(day, sodium, uNight), a);
       }`,
     transparent: true, depthWrite: false,

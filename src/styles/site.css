@@ -558,7 +558,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes grow { from { scale: 0 1; } }
 
     /* hero: pinned sunrise */
-    .hero { height: 980vh; view-timeline: --hero block; } /* a long flight: seventeen cities */
+    .hero { height: 480vh; view-timeline: --hero block; } /* a long flight: seventeen cities */
     .stage { position: sticky; top: 0; }
     .night, .stars { animation: to-day linear both; animation-timeline: --hero; animation-range: contain 0% contain 55%; }
     @keyframes to-day { from { opacity: 1; } }      .hero .sun-wrap { animation: sunrise linear both; animation-timeline: --hero; animation-range: contain 0% contain 70%; }
@@ -579,7 +579,7 @@ html.lenis, html.lenis body { height: auto; }
     @keyframes away { to { opacity: 0; visibility: hidden; } }
     .stage::after { content: ""; position: absolute; z-index: 1; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, var(--bg) 80%); pointer-events: none; animation: away linear both reverse; animation-timeline: --hero; animation-range: contain 84% contain 100%; }
     .land { box-shadow: 0 -3px 0 var(--bg); } /* covers the half-pixel of sky that shows at the faded stage's bottom edge */
-    @media (max-width: 700px) { .hero { height: 700vh; } } /* a shorter flight on phones */
+    @media (max-width: 700px) { .hero { height: 360vh; } } /* a shorter flight on phones */
 
     .big .word { animation: lit linear both; animation-timeline: view(); animation-range: cover 20% cover 42%; }
     @keyframes lit { from { opacity: .14; } }

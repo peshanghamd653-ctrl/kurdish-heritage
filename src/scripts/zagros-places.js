@@ -60,14 +60,18 @@ export const houseMaterial = (shared, glsl, night, stone) => new THREE.ShaderMat
       }`,
 });
 
-// The names shown, by their OpenStreetMap English name (or name, where it has none), in Kurdish (Latin from OSM name:ku, Sorani from name:ckb).
+// The names shown: found by their OpenStreetMap English name (or name, where it has none), written as Sorani is said,
+// in plain English letters (the owner's list), with the Sorani script below from OSM name:ckb.
 const NAMES = [
-  ['towns', 'Al-Malikiya'], ['towns', 'Cizre'], ['towns', 'Zakho'], ['towns', 'Duhok'], ['towns', 'Soran'], ['towns', 'Erbil'], ['towns', 'Kirkuk'], ['towns', 'Koy Sanjaq'],
-  ['towns', 'Dukan'], ['towns', 'Sulaymaniyah'], ['towns', 'Halabja'], ['towns', 'Marivan'], ['towns', 'Penjwen', { latin: 'Pêncwên' }], ['towns', 'Baneh'],
-  ['towns', 'Mahabad'], ['towns', 'Qaladiza'], ['towns', 'Ranya'],
+  ['towns', 'Al-Malikiya', { latin: 'Derik' }], ['towns', 'Cizre', { latin: 'Jizir' }], ['towns', 'Zakho', { latin: 'Zakho' }],
+  ['towns', 'Duhok', { latin: 'Duhok' }], ['towns', 'Soran', { latin: 'Soran' }], ['towns', 'Erbil', { latin: 'Hawler' }],
+  ['towns', 'Kirkuk', { latin: 'Karkuk' }], ['towns', 'Koy Sanjaq', { latin: 'Koya' }], ['towns', 'Dukan', { latin: 'Dukan' }],
+  ['towns', 'Sulaymaniyah', { latin: 'Slemani' }], ['towns', 'Halabja', { latin: 'Halabja' }], ['towns', 'Marivan', { latin: 'Mariwan' }],
+  ['towns', 'Penjwen', { latin: 'Penjwen' }], ['towns', 'Baneh', { latin: 'Bana' }], ['towns', 'Mahabad', { latin: 'Mahabad' }],
+  ['towns', 'Qaladiza', { latin: 'Qaladze' }], ['towns', 'Ranya', { latin: 'Ranya' }],
   // OSM's point for the lake is the middle of its bounds, which falls on the shore; Wikipedia's is on the water as drawn
-  ['lakes', 'Lake Dukan', { lon: 44.9167, lat: 36.1333 }],
-  ['peaks', 'Hallgurd mountain', { latin: 'Helgurd', ckb: 'هەڵگورد' }], // OSM's Sorani name reads "peak of Mount Helgurd"
+  ['lakes', 'Lake Dukan', { latin: 'Dukan Lake', lon: 44.9167, lat: 36.1333 }],
+  ['peaks', 'Hallgurd mountain', { latin: 'Halgurd', ckb: 'هەڵگورد' }], // OSM's Sorani name reads "peak of Mount Helgurd"
 ];
 // where a named place stands (x, z), as its name is drawn; the hero's camera aims at the same spots
 export const placeAt = english => {
@@ -77,7 +81,7 @@ export const placeAt = english => {
 // a named place's name in Kurdish: { latin, ckb } (Sorani may be empty)
 export const placeName = english => {
   const [list, , own] = NAMES.find(n => n[1] === english), pl = PLACES[list].find(x => (x['name:en'] ?? x.name) === english);
-  return { latin: own?.latin ?? pl['name:ku']?.split(' / ').at(-1) ?? english, ckb: own?.ckb ?? pl['name:ckb'] ?? '' };
+  return { latin: own.latin, ckb: own.ckb ?? pl['name:ckb'] ?? '' };
 };
 
 // scene: where everything goes; uniforms: the shared light; terrain: from addTerrain; flight: { path, end, look }: points

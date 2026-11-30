@@ -183,7 +183,7 @@ const terrainFragment = n => /* glsl */ `
     if (orchard > 0.0) base = mix(base, vec3(0.12, 0.17, 0.08), orchard * step(0.6, vnoise(mat2(0.8, 0.6, -0.6, 0.8) * xz * 90.0)) * 0.6);
     // the cities: dusty concrete and plaster between their streets, the farms and woods cleared away
     float urban = texture2D(uUrban, vU).r;
-    base = mix(base, vec3(0.5, 0.46, 0.41) * (0.85 + 0.3 * vnoise(xz * 45.0)), urban * 0.75);
+    base = mix(base, vec3(0.74, 0.69, 0.62) * (0.8 + 0.35 * vnoise(xz * 45.0)), urban * 0.85); // pale, as concrete and plaster look from the air
     // oak woodland (Quercus brantii, the tree of the Zagros) in the mid-mountain belt, about 850–2350 m, on gentler
     // slopes, in clumps; up close it breaks into single crowns, each lit on its sunward side
     float belt = smoothstep(850.0, 1150.0, metres) * (1.0 - smoothstep(2000.0, 2350.0, metres));
