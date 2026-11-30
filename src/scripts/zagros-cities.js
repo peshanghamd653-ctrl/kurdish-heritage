@@ -100,6 +100,7 @@ export async function addCities(scene, { shared, terrain, houseMaterial, night, 
     meshes.push(mesh);
   };
   for (const [city, segments] of byCity) {
+    await new Promise(r => setTimeout(r)); // let the page breathe between the heavy steps (no long freeze while it loads)
     const list = [];
     for (const [ax, az, bx, bz, kind] of segments) {
       const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len, angle = Math.atan2(dx, dz);
@@ -159,6 +160,7 @@ export async function addCities(scene, { shared, terrain, houseMaterial, night, 
     addHouses(list);
   }
 
+  await new Promise(r => setTimeout(r));
   // ---- the built-up ground: how close each part of the map is to a city street, for the terrain ----
   const U = 1024, urban = new Float32Array(U * U);
   for (const [ax, az, bx, bz] of [...byCity.values()].flat()) {

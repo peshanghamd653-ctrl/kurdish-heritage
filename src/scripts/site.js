@@ -235,10 +235,10 @@ import Lenis from 'lenis';
   }
 
   // 3D Zagros in the hero: loaded separately, only where WebGL 2 works. The drawn mountains stay otherwise.
-  if (document.createElement('canvas').getContext('webgl2')) {
+  if (document.documentElement.classList.contains('webgl')) { // set in the page head
     import('./hero3d.js')
       .then(m => m.startHero(document.querySelector('.stage'), { reduce }))
-      .catch(err => console.warn('3D hero unavailable, keeping the drawn mountains:', err));
+      .catch(err => { document.documentElement.classList.remove('webgl'); console.warn('3D hero unavailable, keeping the drawn mountains:', err); });
   }
 
   // Photos tilt toward the pointer.

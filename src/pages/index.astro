@@ -95,6 +95,14 @@ const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script is:inline define:vars={{ base: import.meta.env.BASE_URL.replace(/\/$/, '') }}>
+  // Where the 3D hero will load, the drawn mountains never show (the night sky waits for the land, site.css), and its
+  // two big files start downloading now rather than once the 3D code has loaded.
+  if (document.createElement('canvas').getContext('webgl2')) {
+    document.documentElement.classList.add('webgl');
+    for (const f of ['terrain/zagros.webp', 'terrain/cities.bin']) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: `${base}/${f}` }));
+  }
+</script>
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0f0c0a">
 <title>Kurdish Heritage</title>

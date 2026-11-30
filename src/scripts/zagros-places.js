@@ -165,6 +165,7 @@ export async function addPlaces(scene, { uniforms, terrain, flight, reduce, fine
   const houses = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), houseMaterial(shared, terrain.glsl, night, LIMESTONE), matrices.length);
   matrices.forEach((mat, i) => houses.setMatrixAt(i, mat));
   houses.frustumCulled = false;
+  await new Promise(r => setTimeout(r)); // let the page breathe between the heavy steps (no long freeze while it loads)
   await addCities(scene, { shared, terrain, houseMaterial, night, fine });
 
   // ---- hearth smoke at dawn from the villages in front of the camera at the end ----

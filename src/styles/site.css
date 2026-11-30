@@ -108,6 +108,7 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 /* 3D Zagros: hero3d.js adds the canvas when WebGL is available; the drawn ranges stay as the fallback */
 .terrain { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .has-3d .range { display: none; }
+.webgl .hero :is(.range, .sun-wrap) { visibility: hidden; } /* until the 3D land arrives, only the night sky (set in the page head) */
 .has-3d .sun-wrap { display: none; } /* the sun is in the 3D scene (zagros-sun.js), lighting the land from where it is seen */
 
 /* I. land */
@@ -548,6 +549,10 @@ html.lenis, html.lenis body { height: auto; }
   .intro p [dir="rtl"] { color: var(--gold); }
   @keyframes intro-text { 30%, 75% { opacity: 1; } 100% { opacity: 0; } }
   .paused :is(.spin, .ring, .dancer svg, .kerchief, .flame, .flag i) { animation-play-state: paused; }
+  /* the 3D land fades up out of the night sky, then its notes; backwards fill only, so hero3d.js's own opacity takes over after */
+  .has-3d :is(.terrain, .terrain-note, .route) { animation: show 1.8s var(--ease) backwards; }
+  .has-3d :is(.terrain-note, .route) { animation-delay: .5s; }
+  @keyframes show { from { opacity: 0; } }
 
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     .progress {

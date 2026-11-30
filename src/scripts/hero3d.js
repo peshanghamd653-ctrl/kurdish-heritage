@@ -87,6 +87,7 @@ export async function startHero(stage, { reduce }) {
     rise[i] = Math.max(0, ground + 1.8 - q.y);
   }
   const lift = rise.map((_, i) => { let m = 0; for (let j = Math.max(0, i - 40); j <= Math.min(STEPS, i + 40); j++) m = Math.max(m, rise[j] * (1 - Math.abs(i - j) / 41)); return m; });
+  await new Promise(r => setTimeout(r)); // let the page breathe between the heavy steps (no long freeze while it loads)
   const places = await addPlaces(scene, { uniforms, terrain, flight: { path: route.getSpacedPoints(400), end: END.pos, look: END.look }, reduce, fine });
   // The route, written on the page beside the flight: every stop in order, the one the camera is at marked. Shown
   // only with the 3D view (site.css), as the flight is.
@@ -188,6 +189,7 @@ export async function startHero(stage, { reduce }) {
     stage.addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; request(); });
   }
 
+  await renderer.compileAsync(scene, camera).catch(() => {}); // compile the shaders off the main thread where the GPU allows
   measure();
   resize();
   hero.classList.add('has-3d');

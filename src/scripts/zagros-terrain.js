@@ -236,6 +236,7 @@ const terrainFragment = n => /* glsl */ `
 // Returns the summit (where the flag stands) and shade(), which redoes the ridge shadows after the sun has moved.
 export async function addTerrain(scene, renderer, uniforms, { fine }) {
   const { n, metres, water } = await loadData();
+  await new Promise(r => setTimeout(r)); // let the page breathe between the heavy steps (no long freeze while it loads)
   let maxMetres = 0, peak = 0;
   for (let k = 0; k < metres.length; k++) maxMetres = Math.max(maxMetres, metres[k]);
   const [sx, sz] = toWorld(...SUMMIT), si = Math.round((sx / SIZE_X + 0.5) * (n - 1)), sj = Math.round((sz / SIZE_Z + 0.5) * (n - 1));
