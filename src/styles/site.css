@@ -97,6 +97,10 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 .route button { padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; text-shadow: inherit; cursor: pointer; pointer-events: auto; }
 .route button:hover { color: var(--cream); }
 .route button:focus-visible { outline: 1px solid var(--gold); outline-offset: 3px; }
+.route .play { margin-bottom: 10px; }
+.route .play button { color: var(--gold); }
+.route .play button::before { content: "\25B6"; margin-right: 8px; font-size: .9em; }
+.route .play button[aria-pressed="true"]::before { content: "\25A0"; }
 .route small { display: none; margin-left: .9em; font-size: inherit; color: var(--cream); opacity: .75; }
 .route li[aria-current] { color: var(--gold); }
 .route li[aria-current]::before { content: ""; display: inline-block; width: 22px; height: 1px; margin-right: 10px; vertical-align: middle; background: var(--gold); }
@@ -105,7 +109,7 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
   .hero .sun-wrap { left: 66%; top: 64%; width: 50vw; }
   .terrain-note .where { display: none; } /* keeps the note to two lines above the title */
   .route { top: auto; bottom: 28px; translate: none; } /* phones: only the city the camera is at */
-  .route li:not([aria-current]) { display: none; }
+  .route li:not([aria-current], .play) { display: none; }
 }
 
 /* 3D Zagros: hero3d.js adds the canvas when WebGL is available; the drawn ranges stay as the fallback */

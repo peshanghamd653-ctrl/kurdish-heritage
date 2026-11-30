@@ -95,21 +95,30 @@ export async function startHero(stage, { reduce, glide }) {
   // The route, written on the page beside the flight: every stop in order, the one the camera is at marked. Shown
   // only with the 3D view (site.css), as the flight is.
   const lengths = route.getLengths(4000), stopAt = points.map((_, i) => lengths[Math.round(i / (points.length - 1) * 4000)] / lengths[4000]);
+  // While you scroll, the camera slows almost to a stop at each place and hurries between them: every stop gets the
+  // same share of the scroll, however far apart the places are (x − k·sin 2πx / 2π: at each stop 0.15× the pace).
+  const LAST = points.length - 1;
+  const flyAt = p => {
+    const u = p * LAST, i = Math.min(LAST - 1, Math.floor(u)), x = u - i;
+    return stopAt[i] + (stopAt[i + 1] - stopAt[i]) * (x - 0.85 * Math.sin(2 * Math.PI * x) / (2 * Math.PI));
+  };
+  const scrollFor = i => { const r = hero.getBoundingClientRect(); return scrollY + r.top + i / LAST * (r.height - innerHeight); }; // stop i's scroll
   const list = Object.assign(document.createElement('ol'), { className: 'route' });
   list.setAttribute('aria-label', 'The flight, city by city');
   list.append(...[...KEYS, END].map(({ at, part }, i) => {
-    // each stop is a button that flies there: the scroll that puts the camera at it (fly = smoothstep of the scroll)
+    // each stop is a button that flies there
     const li = document.createElement('li'), b = Object.assign(document.createElement('button'), { type: 'button', textContent: placeName(at).latin });
     b.append(Object.assign(document.createElement('small'), { textContent: part }));
     b.addEventListener('click', () => {
       if (!story) return; // no flight without the scroll story: a still dawn
-      const p = 0.5 - Math.sin(Math.asin(1 - 2 * stopAt[i]) / 3), r = hero.getBoundingClientRect();
-      glide(scrollY + r.top + p * (r.height - innerHeight));
+      stopPlaying();
+      glide(scrollFor(i));
     });
     li.append(b);
     return li;
   }));
   stage.append(list);
+  const stops = [...list.children];
   let marked = -1;
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
   let aside = 0; // set in resize(): how far the view turns left, so the place it looks at stands right of the title
@@ -120,14 +129,14 @@ export async function startHero(stage, { reduce, glide }) {
 
   const look = new THREE.Vector3(), view = new THREE.Vector3();
   const update = (p, px, py) => {
-    const fly = smooth(0, 1, p), dawn = smooth(0, 0.55, p); // same 0–55% as the CSS night-to-dawn fade
+    const fly = flyAt(p), dawn = smooth(0, 0.55, p); // same 0–55% as the CSS night-to-dawn fade
     const s = fly * STEPS, i = Math.min(STEPS - 1, Math.floor(s));
     route.getPointAt(fly, camera.position).add(look.set(px * 0.6, lift[i] + (lift[i + 1] - lift[i]) * (s - i) - py * 0.3, 0));
     turning.getPoint(route.getUtoTmapping(fly), view);
-    const stop = stopAt.reduce((best, f, i) => Math.abs(f - fly) < Math.abs(stopAt[best] - fly) ? i : best, 0);
+    const stop = Math.round(p * LAST);
     if (stop !== marked) {
-      list.children[marked]?.removeAttribute('aria-current');
-      list.children[stop].setAttribute('aria-current', 'location');
+      stops[marked]?.removeAttribute('aria-current');
+      stops[stop].setAttribute('aria-current', 'location');
       marked = stop;
     }
     list.style.opacity = 1 - smooth(0.9, 0.96, p); // gone with the names, before the flag
@@ -149,6 +158,43 @@ export async function startHero(stage, { reduce, glide }) {
   // animations supported). Everywhere else: a still dawn, like the CSS sky there.
   const story = getComputedStyle(hero).viewTimelineName === '--hero';
   let progress = story ? 0 : 1, raf = 0, visible = true, px = 0, py = 0, tx = 0, ty = 0;
+
+  // Play the flight: the page scrolls itself from stop to stop, about 3.5 s each, to the flag. Any wheel, touch, key
+  // (but on this button) or click on a stop ends it.
+  let playing = false, playTimer = 0;
+  const play = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Play the flight' });
+  play.setAttribute('aria-pressed', 'false');
+  const stopPlaying = () => {
+    if (!playing) return;
+    playing = false;
+    clearTimeout(playTimer);
+    play.setAttribute('aria-pressed', 'false');
+    play.textContent = 'Play the flight';
+  };
+  const step = () => {
+    const i = Math.min(LAST, Math.round(progress * LAST) + 1);
+    glide(scrollFor(i));
+    playTimer = setTimeout(i < LAST ? step : stopPlaying, 3500);
+  };
+  play.addEventListener('click', () => {
+    if (playing) return stopPlaying();
+    playing = true;
+    play.setAttribute('aria-pressed', 'true');
+    play.textContent = 'Stop the flight';
+    step();
+  });
+  if (story) { const li = Object.assign(document.createElement('li'), { className: 'play' }); li.append(play); list.prepend(li); }
+  addEventListener('wheel', stopPlaying, { passive: true });
+  addEventListener('touchstart', stopPlaying, { passive: true });
+  addEventListener('keydown', e => { if (e.target !== play) stopPlaying(); });
+
+  // Stopped between two stops? Glide to the nearest, so no place is passed by half-seen.
+  let snapTimer = 0;
+  const snap = () => {
+    if (!story || playing || !visible || progress <= 0 || progress >= 1) return;
+    const y = scrollFor(Math.round(progress * LAST));
+    if (Math.abs(y - scrollY) > 4) glide(y);
+  };
   const measure = () => {
     if (!story) return;
     const r = hero.getBoundingClientRect();
@@ -192,7 +238,7 @@ export async function startHero(stage, { reduce, glide }) {
     request();
   };
 
-  addEventListener('scroll', () => { measure(); request(); }, { passive: true });
+  addEventListener('scroll', () => { measure(); request(); clearTimeout(snapTimer); snapTimer = setTimeout(snap, 250); }, { passive: true });
   new ResizeObserver(resize).observe(stage);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; request(); }).observe(stage);
   if (!reduce && fine) {
