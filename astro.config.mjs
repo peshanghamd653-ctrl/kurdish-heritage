@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config';
 
 // Static site: `npm run build` writes plain HTML, CSS and JS to dist/.
 export default defineConfig({
+  site: 'https://peshanghamd653-ctrl.github.io', // for the language versions' links (hreflang)
   // GitHub Pages serves the site under /kurdish-heritage/ (set by .github/workflows/pages.yml); locally it is at /.
   base: process.env.BASE_PATH ?? '/',
   vite: {

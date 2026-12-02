@@ -37,7 +37,7 @@ const fragmentShader = /* glsl */ `
     vec3 gold = vec3(0.996, 0.76, 0.22);
     float glow = exp(-r * 4.2) * 0.85 + exp(-r * 1.6) * 0.25;
     vec3 col = gold * body + vec3(1.0, 0.62, 0.3) * glow * (1.0 - body);
-    float alpha = max(body, glow * 0.9) * mix(0.55, 1.0, uBright);
+    float alpha = max(body, glow * 0.9) * mix(0.55, 1.0, uBright) * smoothstep(0.0, 0.3, uBright); // none at night, rising with the dawn
     gl_FragColor = vec4(col, alpha);
   }`;
 

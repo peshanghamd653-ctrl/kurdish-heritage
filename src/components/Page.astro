@@ -1,0 +1,501 @@
+---
+// The whole one-page site, in one language: src/pages/index.astro (English), src/pages/ckb/ (Sorani) and
+// src/pages/ar/ (Arabic) each render it. Its texts come from src/i18n/<lang>.js; texts in the data files from tx().
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/noto-naskh-arabic';
+import '@fontsource/noto-serif/cyrillic-700.css';
+import '@fontsource/noto-serif/cyrillic-ext-700.css';
+import '../styles/site.css';
+import '../styles/life-map.css';
+import { Picture, getImage } from 'astro:assets';
+import { FIGURES } from '../data/figures.js';
+import { LIFE_STORIES } from '../data/life-stories.js';
+import { MEMORY_STORIES } from '../data/memory-stories.js';
+import { PAGE, h } from '../i18n/index.js';
+import { LANGS, UI, tx } from '../i18n/ui.js';
+import { existsSync } from 'node:fs';
+import bazaarBeadwork from '../assets/photos/bazaar-beadwork.webp';
+import bazaarHall from '../assets/photos/bazaar-hall.webp';
+import bazaarKilims from '../assets/photos/bazaar-kilims.webp';
+import citadelNight from '../assets/photos/citadel-night.webp';
+import citadelStreet from '../assets/photos/citadel-street.webp';
+import coupleTea from '../assets/photos/couple-tea.webp';
+import govendWomen from '../assets/photos/govend-women.webp';
+import kurdiElders from '../assets/photos/kurdi-elders.webp';
+import traditionalDress from '../assets/photos/traditional-dress.webp';
+
+interface Props { lang: keyof typeof LANGS }
+const { lang } = Astro.props;
+const t = PAGE[lang], L = LANGS[lang], en = PAGE.en;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const urlOf = (l: keyof typeof LANGS) => `${base}/${LANGS[l].path}`; // each language's page
+
+const moonBg = await getImage({ src: citadelNight, width: 640, format: 'webp' }); // blurred backdrop: small is enough
+const roman = (n: number) => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]
+  .reduce((s, [v, r]) => { while (n >= (v as number)) { s += r; n -= v as number; } return s; }, '');
+// Figure portraits live in src/assets/figures/ so Astro can size them: a large one for the stage, a small face for the rail.
+const portraitFiles = import.meta.glob<{ default: ImageMetadata }>('../assets/figures/*.{webp,jpg,jpeg,png}', { eager: true });
+const portraitOf = (f: { portrait?: string }) => f.portrait && portraitFiles[`../assets/figures/${f.portrait}`]?.default;
+// A portrait must exist, and say what it shows and where it comes from (see src/data/figures.js).
+for (const f of FIGURES) {
+  if (f.portrait && !portraitOf(f)) throw new Error(`${tx(f.name, 'en')}: no file src/assets/figures/${f.portrait}`);
+  if (f.portrait && !(f.portraitAlt && f.portraitCredit && f.portraitSource)) throw new Error(`${tx(f.name, 'en')}: a portrait needs portraitAlt, portraitCredit and portraitSource`);
+  if (f.portraitKind && f.portraitKind !== 'interpretation') throw new Error(`${tx(f.name, 'en')}: portraitKind can only be 'interpretation'`);
+  if (f.story && !LIFE_STORIES[f.story]) throw new Error(`${tx(f.name, 'en')}: no life story "${f.story}" in src/data/life-stories.js`);
+}
+// Every life map and record must hold together, or the build stops: known places and sources, uncertainty explained,
+// dates in order, pictures present and credited.
+for (const [id, s] of Object.entries<any>({ ...LIFE_STORIES, ...MEMORY_STORIES })) {
+  if (!s.sources?.length || !s.chapters?.length) throw new Error(`${id}: a story needs sources and chapters`);
+  const known = (pid: string, what: string) => { if (!s.places[pid]) throw new Error(`story ${id}: ${what} names unknown place "${pid}"`); };
+  for (const m of s.marks || []) { known(m.place, 'a mark'); if (!s.chapters[m.chapter]) throw new Error(`story ${id}: mark at ${m.place} has no chapter ${m.chapter}`); }
+  for (const l of s.lines || []) { known(l.from, 'a line'); known(l.to, 'a line'); if (!s.chapters[l.chapter]) throw new Error(`story ${id}: line ${tx(l.label, 'en')} has no chapter ${l.chapter}`); }
+  let last = -Infinity;
+  s.chapters.forEach((c: any, i: number) => {
+    const fail = (why: string) => { throw new Error(`story ${id}, chapter ${i}: ${why}`); };
+    if (c.place && !s.places[c.place]) fail(`unknown place "${c.place}"`);
+    for (const pid of c.area || []) known(pid, `chapter ${i}'s area`);
+    if (c.media && !(c.media.alt && c.media.credit && c.media.size?.length === 2 && existsSync(`public${c.media.src}`))) fail(`picture ${c.media.src} needs its file, size, alt text and credit`);
+    if (!['documented', 'approximate', 'disputed'].includes(c.certainty)) fail('certainty must be documented, approximate or disputed');
+    if (c.certainty !== 'documented' && !c.note) fail('explain the uncertainty in a note');
+    if (!s.sources[c.src ?? 0]) fail('unknown source index');
+    if (typeof c.year === 'number') { if (c.year < last) fail('out of date order'); last = c.year; }
+  });
+}
+// II. Through time, as an excavation: the newest layer on top, each one down older. The texts are in t.time.layers, in
+// this order; the years ago are counted from the build year.
+const NOW = new Date().getFullYear();
+const LAYERS = [
+  { year: 1932, art: 'letters', soil: '#211a15' }, { year: 1898, art: 'paper', soil: '#2a1e15' },
+  { year: 1692, art: 'book', soil: '#34241a' }, { year: 1597, art: 'page', soil: '#2b1c13' },
+  { art: 'citadel', soil: '#3a2516' }, { art: 'wheat', soil: '#30251a' }, { art: 'pillar', soil: '#37302a' }, { art: 'cave', soil: '#181412' },
+].map((l, i) => ({ ...l, ...t.time.layers[i], ago: (t.time.layers[i] as any).ago ?? t.time.ago(NOW - (l.year as number)) }));
+// Each layer's find, drawn in gold line art (pathLength="1" lets the lines draw themselves as the layer is uncovered).
+const svg = (body: string, text = '') => `<svg viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${body}</g>${text}</svg>`;
+const ART: Record<string, string> = {
+  letters: ['Ç', 'Ê', 'Î', 'Ş', 'Û'].map((l, i) => `<span style="--i:${i}">${l}</span>`).join(''),
+  paper: svg('<path pathLength="1" d="M48 28h104v150H48z"/><path pathLength="1" d="M58 64h84M58 69h84"/><path pathLength="1" d="M58 82h38M58 92h38M58 102h38M58 112h38M58 122h28M104 82h38M104 92h38M104 102h38M104 112h38M104 122h38M104 132h22M58 142h84M58 152h84M58 162h56"/>',
+    '<text x="100" y="54" text-anchor="middle" font-size="22" fill="currentColor" font-family="Noto Naskh Arabic Variable, serif">کوردستان</text>'),
+  book: svg('<path pathLength="1" d="M100 62C82 50 52 50 28 58v96c24-8 54-8 72 4 18-12 48-12 72-4V58c-24-8-54-8-72 4zM100 62v96"/><path pathLength="1" d="M40 80c16-5 34-5 48 0M40 95c16-5 34-5 48 0M40 110c16-5 34-5 48 0M112 80c16-5 32-5 48 0M112 95c16-5 32-5 48 0M112 110c16-5 32-5 48 0"/>',
+    '<text x="64" y="138" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor" font-family="Fraunces Variable, serif">Mem</text><text x="136" y="138" text-anchor="middle" font-size="17" font-style="italic" fill="currentColor" font-family="Fraunces Variable, serif">Zin</text>'),
+  page: svg('<path pathLength="1" d="M52 30h96v142H52z"/><path pathLength="1" d="M64 74c10-24 62-24 72 0M64 74h72"/><circle pathLength="1" cx="100" cy="58" r="6"/><path pathLength="1" d="M66 92h68M66 102h68M66 112h68M66 122h68M66 132h68M66 142h68M66 152h44"/>'),
+  citadel: svg('<path pathLength="1" d="M4 168c36 0 46-58 76-62h40c30 4 40 62 76 62"/><path pathLength="1" d="M80 106V86h6v-6h6v6h6v-6h6v6h6v-6h6v6h6v20"/><path pathLength="1" d="M96 106V96a5 5 0 0 1 10 0v10"/><path pathLength="1" d="M42 156h116M60 138h80M72 122h56"/>'),
+  wheat: svg('<path pathLength="1" d="M100 184C100 140 98 96 100 34"/><path pathLength="1" d="M100 52c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22zm0 24c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22zm0 24c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22zm0 24c-10-4-14-12-12-22 9 3 13 11 12 22zm0 0c10-4 14-12 12-22-9 3-13 11-12 22z"/><path pathLength="1" d="M100 34l-3-20M89 30l-9-15M111 30l9-15"/><path pathLength="1" d="M100 154c-20-6-34-20-40-36 18 4 32 16 40 36z"/>'),
+  pillar: svg('<path pathLength="1" d="M62 34h76v28h-20v118H82V62H62z"/><path pathLength="1" d="M84 76c8 6 10 22 6 38h20c-4-16-2-32 6-38"/><path pathLength="1" d="M82 124h36M82 130h36"/><path pathLength="1" d="M100 140c5 4-5 8 0 12s-5 8 0 12"/>'),
+  cave: svg('<path pathLength="1" d="M6 172l46-88 22 26 30-56 34 50 18-18 38 86M0 172h200"/><path pathLength="1" d="M84 172c0-30 10-46 24-46s24 16 24 46"/><path pathLength="1" d="M101 168l7-20 7 20-7 6zM108 148v26"/>'),
+};
+// III. The word cards' backs: each word in Sorani script (their fronts are in t.language.words)
+const SORANI_WORDS = ['ڕۆژ', 'چیا', 'ئاگر', 'ئاو', 'نان', 'نیشتمان', 'ئازادی', 'دڵ'];
+const faces = await Promise.all(FIGURES.map(f => portraitOf(f) ? getImage({ src: portraitOf(f), width: 160, format: 'webp' }) : null));
+const rtlIf = (l?: string) => (l === 'ckb' || l === 'ar' ? 'rtl' : l === 'en' ? 'ltr' : undefined); // a part in another script
+---
+<!doctype html>
+<html lang={lang} dir={L.dir}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script is:inline define:vars={{ base }}>
+  // Where the 3D hero will load, the drawn mountains never show (the night sky waits for the land, site.css), and its
+  // two big files start downloading now rather than once the 3D code has loaded (at low priority, after the fonts and code).
+  if (document.createElement('canvas').getContext('webgl2')) {
+    document.documentElement.classList.add('webgl');
+    for (const f of ['terrain/zagros.webp', 'terrain/cities.bin']) document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', fetchPriority: 'low', href: `${base}/${f}` }));
+  }
+</script>
+{lang === 'en' && (
+  <script is:inline define:vars={{ base, paths: { ckb: LANGS.ckb.path, ar: LANGS.ar.path } }}>
+    // A first visit with no language chosen yet: a browser set to Sorani (or Kurdish in Arabic script) or to Arabic
+    // opens that version. The language switcher's choice is remembered (site.js) and always wins.
+    try {
+      if (!localStorage.getItem('kh-lang')) {
+        const want = navigator.languages.map(l => l.toLowerCase())
+          .map(l => (/^(ckb|ku-arab|ku-iq|ku-ir)/.test(l) ? 'ckb' : /^ar\b/.test(l) ? 'ar' : /^en\b/.test(l) ? 'en' : null)).find(Boolean);
+        if (want && want !== 'en') location.replace(`${base}/${paths[want]}${location.hash}`);
+      }
+    } catch {}
+  </script>
+)}
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f0c0a">
+<title>{t.meta.title}</title>
+<meta name="description" content={t.meta.description}>
+{Object.keys(LANGS).map(l => <link rel="alternate" hreflang={l} href={new URL(urlOf(l as keyof typeof LANGS), Astro.site).href} />)}
+<link rel="alternate" hreflang="x-default" href={new URL(urlOf('en'), Astro.site).href}>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='10' fill='%23f2b632'/%3E%3C/svg%3E">
+</head>
+<body>
+<a class="skip" href="#main">{t.skip}</a>
+<div class="progress" aria-hidden="true"></div>
+<div class="intro" aria-hidden="true"><svg data-sun viewBox="-100 -100 200 200"></svg><p set:html={h(t.intro)} /></div>
+
+<header class="nav">
+  <a class="brand" href="#top"><svg data-sun viewBox="-100 -100 200 200" aria-hidden="true"></svg>{t.brand}</a>
+  <nav aria-label={t.nav.label}>
+    <ul>
+      <li class="hide-sm"><a href="#time">{t.nav.story}</a></li>
+      <li class="hide-sm"><a href="#language">{t.nav.language}</a></li>
+      <li class="hide-sm"><a href="#figures">{t.nav.figures}</a></li>
+      <li class="hide-sm"><a href="#newroz">{t.nav.newroz}</a></li>
+      <li class="hide-sm"><a href="#music">{t.nav.music}</a></li>
+      <li class="hide-sm"><a href="#craft">{t.nav.craft}</a></li>
+      <li class="hide-sm"><a href="#memory">{t.nav.memory}</a></li>
+      <li class="langs" role="group" aria-label={t.nav.languages}>
+        {Object.entries(LANGS).map(([l, info]) => (
+          <a href={urlOf(l as keyof typeof LANGS)} hreflang={l} lang={l} dir={info.dir} data-lang={l} aria-current={l === lang ? 'page' : undefined}>{info.short}</a>
+        ))}
+      </li>
+      <li><button class="pill" id="motion" type="button">{UI[lang].pauseMotion}</button></li>
+    </ul>
+  </nav>
+</header>
+
+<nav class="rail" aria-label={t.rail.label}>
+  <ol>
+    {['land', 'time', 'language', 'figures', 'newroz', 'music', 'craft', 'table', 'memory'].map((id, i) => (
+      <li><a href={`#${id}`}><b>{roman(i + 1)}</b><span>{t.rail.items[i]}</span></a></li>
+    ))}
+  </ol>
+</nav>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="title">
+    <div class="stage">
+      <div class="sky dawn"></div>
+      <div class="sky night"></div>
+      <div class="stars"></div>
+      <div class="sun-wrap"><svg data-sun viewBox="-100 -100 200 200" aria-hidden="true"></svg></div>
+      <svg class="range r1" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 250 90 205l80 23 110-78 80 46 90-36 110-68 90 58 90-32 110 58 110-72 90 46 90-22 110 54 90-42 100 32V400H0Z"/></svg>
+      <svg class="range r2" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="m0 292 110-52 100 36 110-62 100 48 100-36 120 44 120-64 120 50 110-28 110 42 110-54 110 42 120-26V400H0Z"/></svg>
+      <svg class="range r3" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="m0 330 130-42 130 34 120-46 120 36 120-22 120 38 120-44 130 34 120-26 120 38 120-30 90 18V400H0Z"/></svg>
+      <svg class="range r4" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="m0 368 170-34 150 26 150-34 170 32 160-20 160 28 160-34 170 28 150-18V400H0Z"/></svg>
+      <div class="hero-copy">
+        <h1 id="title">
+          <span class="w"><span style="--i:0">{t.hero.title[0]}</span></span>
+          <span class="w"><span style="--i:1"><em>{t.hero.title[1]}</em></span></span>
+        </h1>
+        <p class="h1-ku" lang={t.hero.sub.lang} dir={rtlIf(t.hero.sub.lang)}>{t.hero.sub.text}</p>
+        <p class="lede">{t.hero.lede}</p>
+      </div>
+      <p class="proverb">{t.hero.proverb}<small>{t.hero.proverbBy}</small></p>
+      <a class="cue" href="#land">{t.hero.cue}</a>
+      <p class="terrain-note" set:html={h(t.hero.terrainNote)} />
+    </div>
+  </section>
+
+  <section class="land pad" id="land" aria-labelledby="land-h">
+    <div>
+      <p class="eyebrow" set:html={h(t.land.eyebrow)} />
+      <h2 id="land-h" class="sr-only">{t.land.title}</h2>
+      <p class="big" data-words>{t.land.big}</p>
+    </div>
+    <ul class="quarters">
+      {t.land.quarters.map(([name, where]) => <li><b lang={t.land.quarterLang}>{name}</b><span>{where}</span></li>)}
+    </ul>
+  </section>
+
+  <section class="moon" aria-labelledby="moon-h">
+    <div class="moon-pin" style={`--moon-bg: url(${moonBg.src})`}>
+      <div class="moon-copy">
+        <p class="eyebrow" set:html={h(t.moon.eyebrow)} />
+        <h2 id="moon-h" set:html={h(t.moon.title)} />
+        <p class="prose">{t.moon.prose}</p>
+      </div>
+      <Picture src={citadelNight} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000, 1122]} sizes="(max-width: 760px) 100vw, 64vw" class="moon-img" loading="lazy" decoding="async" alt={t.moon.alt} />
+    </div>
+  </section>
+
+  <section class="time" id="time" aria-labelledby="time-h">
+    <div class="dig-head">
+      <p class="eyebrow" set:html={h(t.time.eyebrow)} />
+      <h2 id="time-h" set:html={h(t.time.title)} />
+      <p class="dig-lede">{t.time.lede}</p>
+      <p class="dig-cue" aria-hidden="true">{t.time.cue}</p>
+    </div>
+    <ol class="strata">
+      {LAYERS.map((l, i) => (
+        <li class="layer" style={`--soil: ${l.soil}; --c: var(--${['gold', 'red', 'green'][i % 3]})`}>
+          <article>
+            <div class="depth">
+              <p class="when">{l.when}</p>
+              <p class="ago">{l.ago}</p>
+            </div>
+            <div class="find">
+              <div class={l.art === 'letters' ? 'art letters' : 'art'} aria-hidden="true" lang={l.art === 'letters' ? 'ku' : undefined} dir={l.art === 'letters' ? 'ltr' : undefined} set:html={ART[l.art]} />
+              <div class="find-text">
+                <h3>{l.title}</h3>
+                <p class="ku" lang={(l as any).subLang} dir={rtlIf((l as any).subLang)}>{l.sub}</p>
+                <p class="txt">{l.text}</p>
+              </div>
+            </div>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="lang pad" id="language" aria-labelledby="lang-h">
+    <p class="eyebrow" set:html={h(t.language.eyebrow)} />
+    <h2 id="lang-h" class="reveal" set:html={h(t.language.title)} />
+    <p class="sr-only">{t.language.morphSr}</p>
+    <p class="morph" aria-hidden="true">
+      <span class="on" lang="ckb-Latn" dir="ltr">Kurdistan</span>
+      <span lang="ckb" dir="rtl">کوردستان</span>
+      <span lang="ku-Cyrl" dir="ltr">Кӧрдьстан</span>
+    </p>
+    <p class="morph-cap" aria-hidden="true">{t.language.morphCap}</p>
+    <div class="split lang-split">
+      <figure class="photo tilt rise">
+        <Picture src={kurdiElders} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 760px) 90vw, 520px" loading="lazy" decoding="async" alt={t.language.photoAlt} />
+        <figcaption set:html={h(t.language.photoCap)} />
+      </figure>
+      <div class="facts reveal">
+        {t.language.facts.map(([name, text]) => <div><b set:html={h(name)} /><p>{text}</p></div>)}
+      </div>
+    </div>
+    <p class="hint">{t.language.hint}</p>
+    <div class="words">
+      {t.language.words.map(([front, small], i) => (
+        <button class="wcard" type="button"><span class="in"><span class="f"><b lang={t.language.wordLang} dir={rtlIf(t.language.wordLang)}>{front}</b>{small && <small>{small}</small>}</span><span class="b"><b lang="ckb" dir="rtl">{SORANI_WORDS[i]}</b><small>{t.language.wordBack(en.language.words[i][0])}</small></span></span></button>
+      ))}
+    </div>
+  </section>
+
+  <section class="figures pad" id="figures" aria-labelledby="figs-h">
+    <div class="figs-head">
+      <p class="eyebrow" set:html={h(t.figures.eyebrow)} />
+      <h2 id="figs-h" set:html={h(t.figures.title)} />
+    </div>
+    <div class="gallery">
+      <p class="fig-hint" id="fig-hint">{t.figures.hint}</p>
+      <div class="fig-rail" role="tablist" focusgroup="tablist nomemory" aria-labelledby="fig-hint">
+        {FIGURES.map((f, i) => (
+          <button type="button" role="tab" id={`fig-tab-${i}`} aria-selected={i === 0 ? 'true' : 'false'} focusgroupstart={i === 0}>
+            {faces[i] ? <img class="r-face" src={faces[i].src} {...faces[i].attributes} alt="" loading="lazy" /> : <span class="r-face" aria-hidden="true"></span>}
+            <span class="r-name">{tx(f.name, lang)}</span>
+            <span class="r-yr">{tx(f.years, lang).split('–')[0]}</span>
+          </button>
+        ))}
+      </div>
+      <div class="fig-bar">
+        <p class="fig-note">{t.figures.note}</p>
+        <div class="fig-steps">
+          <button type="button" class="fig-prev" aria-label={t.figures.prevLabel}><span aria-hidden="true">←</span> {t.figures.prev}</button>
+          <button type="button" class="fig-next" aria-label={t.figures.nextLabel}>{t.figures.next} <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <div class="fig-stage">
+        {FIGURES.map((f, i) => (
+          <div class="fig-panel" role="tabpanel" aria-labelledby={`fig-tab-${i}`} hidden={i > 0 ? 'until-found' : undefined} tabindex={i === 0 && !f.story ? 0 : undefined}>
+            <article class="fig">
+              <figure class="likeness">
+                {f.portrait ? (
+                  <Picture src={portraitOf(f)} alt={tx(f.portraitAlt, lang)} formats={['avif']} fallbackFormat="webp" widths={[420, 840]} sizes="(max-width: 760px) 80vw, 420px" loading="lazy" decoding="async" />
+                ) : (
+                  <div class="interp" aria-hidden="true">
+                    <svg class="spin" data-sun viewBox="-100 -100 200 200"></svg>
+                    <p lang="ckb" dir="rtl">{f.ku}</p>
+                  </div>
+                )}
+                {f.portraitKind && <span class="kind" aria-hidden="true">{t.figures.interpretation}</span>}
+                <figcaption>{f.portrait ? <span>{f.portraitKind ? t.figures.interpretationCap : t.figures.photograph} · <a href={f.portraitSource}>{tx(f.portraitCredit, lang)}</a></span> : t.figures.calligraphy}</figcaption>
+              </figure>
+              <div class="about">
+                <p class="fig-no">{roman(i + 1)} <span>{t.figures.of} {roman(FIGURES.length)}</span></p>
+                {lang !== 'ckb' && <p class="ku-name" lang="ckb" dir="rtl">{f.ku}</p>}
+                <h3>{tx(f.name, lang)}</h3>
+                <p class="yrs" data-story={f.story}>{tx(f.years, lang)}</p>
+                <p class="role">{tx(f.role, lang)}</p>
+                <p class="text">{tx(f.text, lang)}</p>
+              </div>
+            </article>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="kinetic" aria-hidden="true">
+    {t.kinetic.map((row, i) => <p class={`k${i + 1}`} set:html={h(row).repeat(3)} />)}
+  </div>
+
+  <section class="newroz pad" id="newroz" aria-labelledby="newroz-h">
+    <canvas id="embers" aria-hidden="true"></canvas>
+    <div class="split">
+      <div class="n21" aria-hidden="true">
+        <svg class="spin" data-sun viewBox="-100 -100 200 200"></svg>
+        <div><b>{lang === 'en' ? '21' : '٢١'}</b><small>{t.newroz.march}</small></div>
+      </div>
+      <div>
+        <p class="eyebrow" set:html={h(t.newroz.eyebrow)} />
+        <h2 id="newroz-h" class="reveal" lang={t.newroz.titleLang}>{t.newroz.title}</h2>
+        {t.newroz.prose.map(p => <p class="prose reveal">{p}</p>)}
+        <p class="aside reveal">{t.newroz.aside}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="music pad" id="music" aria-labelledby="music-h">
+    <div class="split">
+      <div>
+        <p class="eyebrow" set:html={h(t.music.eyebrow)} />
+        <h2 id="music-h" class="reveal" set:html={h(t.music.title)} />
+        <p class="prose reveal">{t.music.prose}</p>
+        <dl class="instruments reveal">
+          {t.music.instruments.map(([name, text]) => <div><dt lang={t.music.instrumentLang}>{name}</dt><dd>{text}</dd></div>)}
+        </dl>
+      </div>
+      <div class="player" role="region" aria-labelledby="songs-h">
+        <div class="deck" aria-hidden="true">
+          <div class="record"><div class="disc"><div class="label"><svg data-sun viewBox="-100 -100 200 200"></svg></div></div></div>
+          <div class="sleeve"><svg data-sun viewBox="-100 -100 200 200"></svg><b>{t.brand}</b><span lang="ckb" dir="rtl">گۆرانی کوردی</span></div>
+          <div class="arm"></div>
+        </div>
+        <div class="now">
+          <h3 id="songs-h" class="sr-only">{t.music.songs}</h3>
+          <p class="np" aria-live="polite"><b id="np-title">{t.music.songs}</b><span id="np-artist">{t.music.choose}</span></p>
+          <div class="np-ctl">
+            <button class="pill" id="prev" type="button" aria-label={t.music.prevSong}><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+            <button class="play-btn" id="play" type="button" aria-label={t.music.play}><svg class="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+            <button class="pill" id="next" type="button" aria-label={t.music.nextSong}><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+          </div>
+          <input id="seek" type="range" min="0" max="100" step=".1" value="0" aria-label={t.music.position} dir="ltr">
+          <ol class="tracklist"></ol>
+          <audio id="audio" preload="none"></audio>
+        </div>
+      </div>
+    </div>
+
+    <div class="govend split">
+      <div class="stage3d" aria-hidden="true"><div class="ring"></div></div>
+      <div>
+        <p class="eyebrow" set:html={h(t.dance.eyebrow)} />
+        <h3 class="h3 reveal" lang={t.dance.titleLang}>{t.dance.title}</h3>
+        <p class="prose reveal" set:html={h(t.dance.prose)} />
+        <figure class="photo tilt govend-photo rise">
+          <Picture src={govendWomen} formats={["avif"]} fallbackFormat="webp" widths={[400, 683]} sizes="(max-width: 760px) 90vw, 520px" loading="lazy" decoding="async" alt={t.dance.alt} />
+          <figcaption>{t.dance.cap}</figcaption>
+        </figure>
+      </div>
+    </div>
+    <template id="dancer"><div class="dancer"><svg viewBox="0 0 60 120"><circle cx="30" cy="14" r="9"/><path class="dress" d="M22 28h16l8 72H14z"/><path d="M22 32 2 54M38 32l20 22M24 100v16M36 100v16" fill="none"/><path class="kerchief" d="m58 54 9-15 5 11z"/></svg></div></template>
+  </section>
+
+  <section class="craft pad" id="craft" aria-labelledby="craft-h">
+    <div class="split">
+      <div>
+        <p class="eyebrow" set:html={h(t.craft.eyebrow)} />
+        <h2 id="craft-h" class="reveal" set:html={h(t.craft.title)} />
+        {t.craft.prose.map(p => <p class="prose reveal">{p}</p>)}
+      </div>
+      <svg class="kilim tilt" viewBox="0 0 480 768" role="img" aria-label={t.craft.kilim}>
+        <defs>
+          <pattern id="loz" x="48" y="96" width="96" height="96" patternUnits="userSpaceOnUse">
+            <rect width="96" height="96" fill="#1d2147"/>
+            <path d="M48 4 92 48 48 92 4 48z" fill="#c8303a"/>
+            <path d="M48 18 78 48 48 78 18 48z" fill="#f2b632"/>
+            <path d="M48 32 64 48 48 64 32 48z" fill="#2f9a52"/>
+            <path d="M48 42 54 48 48 54 42 48z" fill="#f4ead8"/>
+            <path d="M0 0h10L0 10zm96 0H86l10 10zM0 96h10L0 86zm96 0H86l10-10z" fill="#f4ead8"/>
+          </pattern>
+          <pattern id="teeth" x="36" y="60" width="24" height="24" patternUnits="userSpaceOnUse">
+            <rect width="24" height="24" fill="#f4ead8"/>
+            <path d="M0 24 12 0l12 24z" fill="#c8303a"/>
+          </pattern>
+          <pattern id="fringe" x="20" width="8" height="40" patternUnits="userSpaceOnUse">
+            <rect x="3" width="2" height="40" fill="#e9dcc4"/>
+          </pattern>
+        </defs>
+        <rect x="20" y="0" width="440" height="40" fill="url(#fringe)"/>
+        <rect x="20" y="728" width="440" height="40" fill="url(#fringe)"/>
+        <rect x="16" y="40" width="448" height="688" fill="#6e1622"/>
+        <rect x="36" y="60" width="408" height="24" fill="url(#teeth)"/>
+        <rect x="36" y="684" width="408" height="24" fill="url(#teeth)"/>
+        <rect x="48" y="96" width="384" height="576" fill="url(#loz)"/>
+      </svg>
+    </div>
+
+    <div class="split attire">
+      <figure class="photo tilt">
+        <Picture src={traditionalDress} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 760px) 90vw, 520px" loading="lazy" decoding="async" alt={t.craft.dressAlt} />
+        <figcaption>{t.craft.dressCap}</figcaption>
+      </figure>
+      <div>
+        <h3 class="h3 reveal" set:html={h(t.craft.dressTitle)} />
+        <div class="garments reveal">
+          {t.craft.garments.map(([name, text]) => <div><b set:html={h(name)} /><p>{text}</p></div>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="bazaar" aria-labelledby="bazaar-h">
+    <div class="bz-pin">
+      <div class="bz-stage">
+        <Picture src={bazaarHall} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000, 1200]} sizes="100vw" class="bz-hall" loading="lazy" decoding="async" alt={t.bazaar.alt} />
+        <div class="bz-copy">
+          <p class="eyebrow" set:html={h(t.bazaar.eyebrow)} />
+          <h2 id="bazaar-h" set:html={h(t.bazaar.title)} />
+          <p class="prose">{t.bazaar.prose}</p>
+        </div>
+      </div>
+      <div class="stalls">
+        {[bazaarKilims, bazaarBeadwork, citadelStreet].map((src, i) => (
+          <figure class={`stall s${i + 1}`}><Picture src={src} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 900]} sizes="(max-width: 760px) 50vw, 320px" loading="lazy" decoding="async" alt={t.bazaar.stalls[i][0]} /><figcaption>{t.bazaar.stalls[i][1]}</figcaption></figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="table pad" id="table" aria-labelledby="table-h">
+    <div class="split">
+      <div>
+        <p class="eyebrow" set:html={h(t.table.eyebrow)} />
+        <h2 id="table-h" class="reveal" set:html={h(t.table.title)} />
+        <p class="prose reveal">{t.table.prose}</p>
+      </div>
+      <figure class="photo">
+        <div class="curtained">
+          <Picture src={coupleTea} formats={["avif"]} fallbackFormat="webp" widths={[400, 700, 1000]} sizes="(max-width: 760px) 90vw, 480px" loading="lazy" decoding="async" alt={t.table.alt} />
+          <span class="curtain l" aria-hidden="true"></span><span class="curtain r" aria-hidden="true"></span>
+        </div>
+        <figcaption>{t.table.cap}</figcaption>
+      </figure>
+    </div>
+    <ul class="dishes">
+      {t.table.dishes.map(([name, text], i) => <li><i>{lang === 'en' ? `0${i + 1}` : `٠${'١٢٣٤'[i]}`}</i><b lang={t.table.dishLang}>{name}</b><p>{text}</p></li>)}
+    </ul>
+  </section>
+
+  <section class="memory pad" id="memory" aria-labelledby="memory-h">
+    <div class="candle" aria-hidden="true"><svg class="spin" data-sun viewBox="-100 -100 200 200"></svg><span class="flame"></span><i></i></div>
+    <p class="eyebrow" set:html={h(t.memory.eyebrow)} />
+    <h2 id="memory-h" class="reveal" set:html={h(t.memory.title)} />
+    <ul class="dates">
+      {t.memory.dates.map(([when, text]) => <li class="recall"><b>{when}</b><span>{text}</span></li>)}
+    </ul>
+    <div class="mem-record reveal">
+      <p class="mem-note">{t.memory.note}</p>
+      <button type="button" class="mem-open" data-open-story="anfal" aria-haspopup="dialog">{t.memory.open} <span aria-hidden="true">→</span></button>
+    </div>
+    <p class="prose reveal">{t.memory.prose}</p>
+  </section>
+
+  <section class="close" aria-labelledby="close-h">
+    <p class="close-text reveal">{t.close.text}</p>
+    <div class="close-flag" role="img" aria-label={t.close.flag}><span class="pole"></span><div class="flag" data-strips="44"></div></div>
+    <h2 id="close-h" class="piroz reveal" set:html={h(t.close.piroz)} />
+  </section>
+</main>
+
+<footer>
+  {t.footer.map(item => <div set:html={h(item)} />)}
+</footer>
+
+<script>
+  import '../scripts/site.js';
+  import '../scripts/life-map.js';
+</script>
+</body>
+</html>

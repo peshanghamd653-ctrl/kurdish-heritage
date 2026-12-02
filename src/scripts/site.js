@@ -1,4 +1,5 @@
 import Lenis from 'lenis';
+import { pageLang, tx, ui } from '../i18n/ui.js';
 
 (() => {
   const root = document.documentElement;
@@ -166,17 +167,17 @@ import Lenis from 'lenis';
   const setPaused = v => {
     paused = v;
     root.classList.toggle('paused', v);
-    btn.textContent = v ? 'Play motion' : 'Pause motion';
+    btn.textContent = v ? ui().playMotion : ui().pauseMotion;
     syncEmbers();
   };
   btn.addEventListener('click', () => setPaused(!paused));
   setPaused(paused);
 
   // Kurdish songs. Put the audio files in public/songs/ and list them here in play order, e.g.
-  // { title: 'Song title', artist: 'Singer', src: '/songs/song-title.mp3' },
-  const SONGS = [
-    { title: 'Newroz', artist: 'Hasan Zirak', src: '/songs/hasan-zirak-newroz.mp3' }, // words by Piramerd; credited in the footer
-  ];
+  // { title: { en: 'Song title', ckb: '…', ar: '…' }, artist: { en: 'Singer', ckb: '…', ar: '…' }, src: '/songs/song-title.mp3' },
+  const SONGS = [ // words by Piramerd; credited in the footer
+    { title: { en: 'Newroz', ckb: 'نەورۆز', ar: 'نوروز' }, artist: { en: 'Hasan Zirak', ckb: 'حەسەن زیرەک', ar: 'حسن زيرك' }, src: '/songs/hasan-zirak-newroz.mp3' },
+  ].map(s => ({ ...s, title: tx(s.title, pageLang()), artist: tx(s.artist, pageLang()) }));
   const player = document.querySelector('.player'), audioEl = document.getElementById('audio'), list = player.querySelector('.tracklist');
   const playBtn = document.getElementById('play'), seek = document.getElementById('seek');
   const npTitle = document.getElementById('np-title'), npArtist = document.getElementById('np-artist');
@@ -200,18 +201,21 @@ import Lenis from 'lenis';
   });
   if (SONGS.length) load(0);
   else {
-    list.innerHTML = '<li class="empty">Songs coming soon.</li>';
+    list.replaceChildren(Object.assign(document.createElement('li'), { className: 'empty', textContent: ui().songsSoon }));
     player.querySelectorAll('button, input').forEach(c => { c.disabled = true; });
   }
   playBtn.addEventListener('click', () => audioEl.paused ? audioEl.play().catch(() => {}) : audioEl.pause());
   document.getElementById('prev').addEventListener('click', () => playAt(cur - 1));
   document.getElementById('next').addEventListener('click', () => playAt(cur + 1));
-  audioEl.addEventListener('play', () => { player.classList.add('playing'); playBtn.setAttribute('aria-label', 'Pause'); });
-  audioEl.addEventListener('pause', () => { player.classList.remove('playing'); playBtn.setAttribute('aria-label', 'Play'); });
+  audioEl.addEventListener('play', () => { player.classList.add('playing'); playBtn.setAttribute('aria-label', ui().pause); });
+  audioEl.addEventListener('pause', () => { player.classList.remove('playing'); playBtn.setAttribute('aria-label', ui().play); });
   audioEl.addEventListener('ended', () => playAt(cur + 1));
   audioEl.addEventListener('timeupdate', () => { if (audioEl.duration) seek.value = audioEl.currentTime / audioEl.duration * 100; });
   seek.addEventListener('input', () => { if (audioEl.duration) audioEl.currentTime = seek.value / 100 * audioEl.duration; });
-  audioEl.addEventListener('error', () => { if (SONGS.length) npArtist.textContent = `Can't find ${SONGS[cur].src}`; });
+  audioEl.addEventListener('error', () => { if (SONGS.length) npArtist.textContent = ui().cantFind(SONGS[cur].src); });
+
+  // The language switcher: the visitor's choice is remembered, and wins over the browser's language (the page head)
+  document.querySelectorAll('.langs a').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('kh-lang', a.dataset.lang); } catch {} }));
 
   // Chapter rail: highlight the chapter crossing the middle of the screen; hidden over the hero.
   const railLinks = [...document.querySelectorAll('.rail a')];

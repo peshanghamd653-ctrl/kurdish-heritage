@@ -21,7 +21,8 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 
 ## Where things are
 
-- `src/pages/index.astro`: all page markup. Sections in order: hero, land, moon, time, language, figures, newroz, music, craft, bazaar, table, memory, close.
+- `src/components/Page.astro`: all page markup. Sections in order: hero, land, moon, time, language, figures, newroz, music, craft, bazaar, table, memory, close. `src/pages/index.astro` (English, `/`), `src/pages/ckb/index.astro` (Sorani, `/ckb/`) and `src/pages/ar/index.astro` (Arabic, `/ar/`) each render it in their language.
+- Languages (`src/i18n/`): every text of the page is in `en.js`, with the same keys in `ckb.js` and `ar.js` (the build stops if one is missing or extra: `index.js`). A value starting `html:` holds markup. Texts the scripts write themselves are in `ui.js`, which also lists the languages. In the data files a text is either a plain string or `{ en, ckb, ar }`, read with `tx()`; a missing language falls back to English. Sorani and Arabic pages are right to left: use logical CSS properties (`inset-inline-start`, `padding-inline-end`, `text-align: start`) or a `html[dir="rtl"]` rule, never only `left`/`right`. A browser set to Sorani or Arabic is sent to that page on its first visit; the switcher's choice is remembered.
 - `src/styles/site.css`: all page styles. Design tokens are in `:root` at the top. Base styles that work everywhere come first; scroll-driven animations come later, inside `@media (prefers-reduced-motion: no-preference)` and `@supports (animation-timeline: view())`.
 - `src/styles/life-map.css`: the life map dialog and its entry buttons.
 - `src/scripts/site.js`: page behaviour (smooth scroll, the figures gallery, songs, section rail).
@@ -57,4 +58,5 @@ The look is bold and cinematic, with Kurdish identity throughout. Claude Code an
 
 - `[Your name]` and the missing photographer credits in the footer of `src/pages/index.astro`.
 - Songs: list them in `SONGS` in `src/scripts/site.js` and put the files in `public/songs/`.
+- Review the Sorani and Arabic drafts (`src/i18n/ckb.js`, `src/i18n/ar.js`, the `ckb`/`ar` texts in `src/data/`): they were written by AI.
 - Portraits: authentic likenesses; where none exists, a later painting or statue marked `portraitKind: 'interpretation'` (labelled on screen). Never AI-generated faces. Put the file in `src/assets/figures/` and set `portrait`, `portraitAlt`, `portraitCredit` and `portraitSource` on the figure in `src/data/figures.js`.

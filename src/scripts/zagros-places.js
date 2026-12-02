@@ -62,26 +62,27 @@ export const houseMaterial = (shared, glsl, night, stone) => new THREE.ShaderMat
 
 // The names shown: found by their OpenStreetMap English name (or name, where it has none), written as Sorani is said,
 // in plain English letters (the owner's list), with the Sorani script below from OSM name:ckb.
-const NAMES = [
-  ['towns', 'Al-Malikiya', { latin: 'Derik' }], ['towns', 'Cizre', { latin: 'Jizir' }], ['towns', 'Zakho', { latin: 'Zakho' }],
-  ['towns', 'Duhok', { latin: 'Duhok' }], ['towns', 'Bardarash', { latin: 'Bardarash', ckb: 'بەردەڕەش' }], ['towns', 'Akre', { latin: 'Akre' }], ['towns', 'Soran', { latin: 'Soran' }], ['towns', 'Erbil', { latin: 'Hawler' }],
-  ['towns', 'Kirkuk', { latin: 'Karkuk' }], ['towns', 'Koy Sanjaq', { latin: 'Koya' }], ['towns', 'Dukan', { latin: 'Dukan' }],
-  ['towns', 'Sulaymaniyah', { latin: 'Slemani' }], ['towns', 'Halabja', { latin: 'Halabja' }], ['towns', 'Marivan', { latin: 'Mariwan' }],
-  ['towns', 'Penjwen', { latin: 'Penjwen' }], ['towns', 'Baneh', { latin: 'Bana' }], ['towns', 'Mahabad', { latin: 'Mahabad' }],
-  ['towns', 'Qaladiza', { latin: 'Qaladze' }], ['towns', 'Ranya', { latin: 'Ranya' }],
+const NAMES = [ // ar: the name in Arabic (a draft, for the owner to review)
+  ['towns', 'Al-Malikiya', { latin: 'Derik', ar: 'ديريك' }], ['towns', 'Cizre', { latin: 'Jizir', ckb: 'جزیر', ar: 'جزيرة' }], ['towns', 'Zakho', { latin: 'Zakho', ar: 'زاخو' }],
+  ['towns', 'Duhok', { latin: 'Duhok', ar: 'دهوك' }], ['towns', 'Bardarash', { latin: 'Bardarash', ckb: 'بەردەڕەش', ar: 'بردرش' }], ['towns', 'Akre', { latin: 'Akre', ar: 'عقرة' }],
+  ['towns', 'Soran', { latin: 'Soran', ar: 'سوران' }], ['towns', 'Erbil', { latin: 'Hawler', ar: 'أربيل' }],
+  ['towns', 'Kirkuk', { latin: 'Karkuk', ar: 'كركوك' }], ['towns', 'Koy Sanjaq', { latin: 'Koya', ar: 'كويه' }], ['towns', 'Dukan', { latin: 'Dukan', ar: 'دوكان' }],
+  ['towns', 'Sulaymaniyah', { latin: 'Slemani', ar: 'السليمانية' }], ['towns', 'Halabja', { latin: 'Halabja', ar: 'حلبجة' }], ['towns', 'Marivan', { latin: 'Mariwan', ar: 'مريوان' }],
+  ['towns', 'Penjwen', { latin: 'Penjwen', ar: 'بنجوين' }], ['towns', 'Baneh', { latin: 'Bana', ar: 'بانه' }], ['towns', 'Mahabad', { latin: 'Mahabad', ar: 'مهاباد' }],
+  ['towns', 'Qaladiza', { latin: 'Qaladze', ar: 'قلعة دزه' }], ['towns', 'Ranya', { latin: 'Ranya', ar: 'رانية' }],
   // OSM's point for the lake is the middle of its bounds, which falls on the shore; Wikipedia's is on the water as drawn
-  ['lakes', 'Lake Dukan', { latin: 'Dukan Lake', lon: 44.9167, lat: 36.1333 }],
-  ['peaks', 'Hallgurd mountain', { latin: 'Halgurd', ckb: 'هەڵگورد' }], // OSM's Sorani name reads "peak of Mount Helgurd"
+  ['lakes', 'Lake Dukan', { latin: 'Dukan Lake', ar: 'بحيرة دوكان', lon: 44.9167, lat: 36.1333 }],
+  ['peaks', 'Hallgurd mountain', { latin: 'Halgurd', ckb: 'هەڵگورد', ar: 'هلكورد' }], // OSM's Sorani name reads "peak of Mount Helgurd"
 ];
 // where a named place stands (x, z), as its name is drawn; the hero's camera aims at the same spots
 export const placeAt = english => {
   const [list, , own] = NAMES.find(n => n[1] === english), pl = PLACES[list].find(x => (x['name:en'] ?? x.name) === english);
   return own?.lon ? toWorld(own.lon, own.lat) : [pl.x, pl.z];
 };
-// a named place's name in Kurdish: { latin, ckb } (Sorani may be empty)
+// a named place's name: { latin, ckb, ar } (Sorani may be empty)
 export const placeName = english => {
   const [list, , own] = NAMES.find(n => n[1] === english), pl = PLACES[list].find(x => (x['name:en'] ?? x.name) === english);
-  return { latin: own.latin, ckb: own.ckb ?? pl['name:ckb'] ?? '' };
+  return { latin: own.latin, ckb: own.ckb ?? pl['name:ckb'] ?? '', ar: own.ar };
 };
 
 // scene: where everything goes; uniforms: the shared light; terrain: from addTerrain; flight: { path, end, look }: points

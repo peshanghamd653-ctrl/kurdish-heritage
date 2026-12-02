@@ -8,6 +8,7 @@ import { addDetail } from './zagros-detail.js';
 import { addSun } from './zagros-sun.js';
 import { addTerrain } from './zagros-terrain.js';
 import { addPlaces, placeAt, placeName } from './zagros-places.js';
+import { pageLang, ui } from '../i18n/ui.js';
 
 // The film: from Derik (Rojava) at night to Jizir (Bakur), Hawler, Slemani and Halabja (Bashur) and Mahabad (Rojhalat)
 // as the sun rises, then over the Qendîl range to rest about 30 km from the highest peak, where the flag flies. Each
@@ -97,16 +98,17 @@ export async function startHero(stage, { reduce }) {
   };
   // each place's name, large, while the camera is there (site.css .film-cap)
   const captions = KEYS.map(({ at, part }) => {
-    const { latin, ckb } = placeName(at), el = Object.assign(document.createElement('div'), { className: 'film-cap' });
+    // the name in the page's language, large, with the Sorani below it on the English and Arabic pages
+    const names = placeName(at), lang = pageLang(), el = Object.assign(document.createElement('div'), { className: 'film-cap' });
     el.setAttribute('aria-hidden', 'true');
-    el.append(Object.assign(document.createElement('b'), { textContent: latin }));
-    if (ckb) el.append(Object.assign(document.createElement('span'), { textContent: ckb, lang: 'ckb', dir: 'rtl' }));
-    el.append(Object.assign(document.createElement('small'), { textContent: part }));
+    el.append(Object.assign(document.createElement('b'), { textContent: lang === 'ckb' ? names.ckb || names.latin : lang === 'ar' ? names.ar : names.latin }));
+    if (names.ckb && lang !== 'ckb') el.append(Object.assign(document.createElement('span'), { textContent: names.ckb, lang: 'ckb', dir: 'rtl' }));
+    el.append(Object.assign(document.createElement('small'), { textContent: ui().parts[part] }));
     stage.append(el);
     return el;
   });
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
-  let aside = 0; // set in resize(): how far the view turns left, so the place it looks at stands right of the title
+  let aside = 0, endTurn = 0; // set in resize(): how far the view turns so the place stands clear of the title, and the last view
   const canvas = renderer.domElement;
   canvas.className = 'terrain';
   canvas.setAttribute('aria-hidden', 'true');
@@ -119,7 +121,8 @@ export async function startHero(stage, { reduce }) {
     route.getPoint(u, camera.position).add(look.set(px * 0.6, swoop + lift[i] + (lift[i + 1] - lift[i]) * (s - i) - py * 0.3, 0));
     turning.getPoint(u, view);
     captions.forEach((el, k) => el.classList.toggle('on', t >= KEYS[k].t - 0.45 && t < Math.min(KEYS[k].t + HOLD + 0.4, TIMES[k + 1] - 0.5)));
-    const heading = view.x - aside * (1 - smooth(TIMES[LAST - 1] + HOLD, END.t, t)); // the final view is framed by END.look alone
+    const settle = smooth(TIMES[LAST - 1] + HOLD, END.t, t); // the final view is framed by END.look (mirrored: endTurn)
+    const heading = view.x - aside * (1 - settle) + endTurn * settle;
     camera.lookAt(look.set(Math.sin(heading) * Math.cos(view.y), Math.sin(view.y), -Math.cos(heading) * Math.cos(view.y)).add(camera.position));
     const elevation = THREE.MathUtils.lerp(-0.07, sunTop, dawn); // radians: below the ridges at night, low at dawn
     uniforms.uSunDir.value.set(SUN_HEADING.x * Math.cos(elevation), Math.sin(elevation), SUN_HEADING.z * Math.cos(elevation));
@@ -142,7 +145,7 @@ export async function startHero(stage, { reduce }) {
     const done = t >= LENGTH - 0.6;
     hero.classList.toggle('film', !done);
     hero.classList.toggle('filmed', done);
-    button.textContent = done ? 'Watch again' : 'Skip';
+    button.textContent = done ? ui().again : ui().skip;
   };
   button.addEventListener('click', () => {
     start = filmTime() >= LENGTH - 0.6 ? performance.now() : performance.now() - (END.t - 0.9) * 1000;
@@ -173,10 +176,14 @@ export async function startHero(stage, { reduce }) {
     camera.fov = narrow ? 58 : 42; // phones: a wider lens keeps the ranges in frame
     camera.updateProjectionMatrix();
     const halfWidth = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-    SUN_HEADING.copy(END_FORWARD).addScaledVector(END_RIGHT, Math.tan(Math.min(0.4, halfWidth * 0.6))).normalize();
+    // right to left (the title on the right): the places stand left of the middle, and the last view turns so the summit
+    // sits at 35% across instead of 65%, the sun to its left
+    const rtl = document.documentElement.dir === 'rtl' && !narrow, summitAngle = Math.atan(0.3 * Math.tan(halfWidth)), sunAngle = Math.min(0.4, halfWidth * 0.6);
+    endTurn = rtl ? 2 * summitAngle : 0;
+    SUN_HEADING.copy(END_FORWARD).addScaledVector(END_RIGHT, Math.tan(rtl ? endTurn - sunAngle : sunAngle)).normalize();
     sunTop = narrow ? 0.03 : 0.065;
     sun.setScale(narrow ? 0.72 : 1);
-    aside = narrow ? 0 : Math.atan(0.35 * Math.tan(halfWidth)); // the place a third of the way right of the middle
+    aside = narrow ? 0 : (rtl ? -1 : 1) * Math.atan(0.35 * Math.tan(halfWidth)); // the place a third of the way from the middle, away from the title
     // the boxes of the title and the proverb's text (the letters, not their full-width lines), in -1..1, for the
     // place names to keep clear of
     const s = stage.getBoundingClientRect(), box = (...sels) => {
