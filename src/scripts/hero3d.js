@@ -1,4 +1,4 @@
-/* 3D Zagros hero: a 12-second film at sunrise over the real land and cities of Kurdistan, to the flag on Halgurd
+/* 3D Zagros hero: an 18-second film at sunrise over the real land and cities of Kurdistan, to the flag on Halgurd
  * (zagros-terrain.js), lit by the same sunrise the page's sky shows, with the 21-ray sun (zagros-sun.js) and the
  * Kurdish flag on the highest peak (zagros-detail.js), all lit by the same shader code. It plays by itself once, after
  * the page's intro; nothing needs scrolling. Loaded only where WebGL 2 works; the drawn SVG mountains stay as the
@@ -12,18 +12,20 @@ import { addPlaces, placeAt, placeName } from './zagros-places.js';
 // The film: from Derik (Rojava) at night to Jizir (Bakur), Hawler, Slemani and Halabja (Bashur) and Mahabad (Rojhalat)
 // as the sun rises, then over the Qendîl range to rest about 30 km from the highest peak, where the flag flies. Each
 // camera spot was chosen on the real elevation (a planner in the session's notes, not kept): beside the route, a few
-// units above the ground, seeing its city over the land between. at: the second the camera reaches it. The other
+// units above the ground, seeing its city over the land between. t: the second the camera reaches it (it rests
+// there HOLD seconds, then moves on). The other
 // towns glow as lights on the way. END.look puts the summit at 65% across, a little below the middle.
 const KEYS = [ // the camera's position, the place it looks at (its OpenStreetMap English name, or name), its part, when
   { pos: [-97.24, 4.33, -53.79], at: 'Al-Malikiya', part: 'Rojava', t: 0 },
-  { pos: [-104.27, 4.42, -62.65], at: 'Cizre', part: 'Bakur', t: 1.7 },
-  { pos: [-18.66, 3.84, -6.24], at: 'Erbil', part: 'Bashur', t: 3.7 },
-  { pos: [52.67, 5.19, 44.29], at: 'Sulaymaniyah', part: 'Bashur', t: 5.6 },
-  { pos: [86.12, 4.84, 70.67], at: 'Halabja', part: 'Bashur', t: 7.2 },
-  { pos: [83.56, 6.96, -37.92], at: 'Mahabad', part: 'Rojhalat', t: 8.9 },
+  { pos: [-104.27, 4.42, -62.65], at: 'Cizre', part: 'Bakur', t: 2.7 },
+  { pos: [-18.66, 3.84, -6.24], at: 'Erbil', part: 'Bashur', t: 5.7 },
+  { pos: [52.67, 5.19, 44.29], at: 'Sulaymaniyah', part: 'Bashur', t: 8.6 },
+  { pos: [86.12, 4.84, 70.67], at: 'Halabja', part: 'Bashur', t: 11.2 },
+  { pos: [83.56, 6.96, -37.92], at: 'Mahabad', part: 'Rojhalat', t: 13.9 },
 ];
-const END = { pos: new THREE.Vector3(44.25, 12.5, -17.6), look: new THREE.Vector3(34.41, 10.31, -32.22), t: 11 };
-const LENGTH = 12; // seconds: the last one rests on the flag
+const END = { pos: new THREE.Vector3(44.25, 12.5, -17.6), look: new THREE.Vector3(34.41, 10.31, -32.22), t: 17 };
+const LENGTH = 18; // seconds: the last one rests on the flag
+const HOLD = 1;    // seconds the camera rests at each place, its name on screen
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };
@@ -79,13 +81,19 @@ export async function startHero(stage, { reduce }) {
   const lift = rise.map((_, i) => { let m = 0; for (let j = Math.max(0, i - 24); j <= Math.min(STEPS, i + 24); j++) m = Math.max(m, rise[j] * (1 - Math.abs(i - j) / 25)); return m; });
   await new Promise(r => setTimeout(r)); // let the page breathe between the heavy steps (no long freeze while it loads)
   const places = await addPlaces(scene, { uniforms, terrain, flight: { path: route.getSpacedPoints(400), end: END.pos, look: END.look }, reduce, fine });
-  // Where the film is at second t: which leg, how far along it (eased: slowing to 0.4× the pace at each place, never
-  // still), and how high it swoops between places (up to 6 units on the long legs)
+  // Where the film is at second t: resting at a place (from its arrival, HOLD seconds), or on the leg to the next one
+  // (eased to a stop at both ends), swooping up to 6 units higher on the long legs
   const LAST = points.length - 1, TIMES = [...KEYS.map(k => k.t), END.t];
   const legAt = t => {
-    const k = Math.min(LAST - 1, Math.max(0, TIMES.findLastIndex(s => s <= t))), x = Math.min(1, Math.max(0, (t - TIMES[k]) / (TIMES[k + 1] - TIMES[k])));
-    const e = x - 0.6 * Math.sin(2 * Math.PI * x) / (2 * Math.PI);
-    return { u: (k + e) / LAST, swoop: Math.sin(Math.PI * e) * Math.min(6, points[k].distanceTo(points[k + 1]) * 0.06) };
+    for (let k = 0; k < LAST; k++) {
+      const leave = TIMES[k] + HOLD;
+      if (t < leave) return { u: k / LAST, swoop: 0 };
+      if (t < TIMES[k + 1]) {
+        const x = (t - leave) / (TIMES[k + 1] - leave), e = x * x * (3 - 2 * x);
+        return { u: (k + e) / LAST, swoop: Math.sin(Math.PI * e) * Math.min(6, points[k].distanceTo(points[k + 1]) * 0.06) };
+      }
+    }
+    return { u: 1, swoop: 0 };
   };
   // each place's name, large, while the camera is there (site.css .film-cap)
   const captions = KEYS.map(({ at, part }) => {
@@ -110,8 +118,8 @@ export async function startHero(stage, { reduce }) {
     const s = u * STEPS, i = Math.min(STEPS - 1, Math.floor(s));
     route.getPoint(u, camera.position).add(look.set(px * 0.6, swoop + lift[i] + (lift[i + 1] - lift[i]) * (s - i) - py * 0.3, 0));
     turning.getPoint(u, view);
-    captions.forEach((el, k) => el.classList.toggle('on', t >= KEYS[k].t - 0.45 && t < Math.min(KEYS[k].t + 1.2, TIMES[k + 1] - 0.5)));
-    const heading = view.x - aside * (1 - smooth(TIMES[LAST - 1], END.t, t)); // the final view is framed by END.look alone
+    captions.forEach((el, k) => el.classList.toggle('on', t >= KEYS[k].t - 0.45 && t < Math.min(KEYS[k].t + HOLD + 0.4, TIMES[k + 1] - 0.5)));
+    const heading = view.x - aside * (1 - smooth(TIMES[LAST - 1] + HOLD, END.t, t)); // the final view is framed by END.look alone
     camera.lookAt(look.set(Math.sin(heading) * Math.cos(view.y), Math.sin(view.y), -Math.cos(heading) * Math.cos(view.y)).add(camera.position));
     const elevation = THREE.MathUtils.lerp(-0.07, sunTop, dawn); // radians: below the ridges at night, low at dawn
     uniforms.uSunDir.value.set(SUN_HEADING.x * Math.cos(elevation), Math.sin(elevation), SUN_HEADING.z * Math.cos(elevation));
