@@ -373,7 +373,7 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     story = STORIES[id];
     if (!story) return;
     if (!dlg.isConnected) document.body.append(dlg);
-    const r = origin?.getBoundingClientRect();
+    const box = origin?.getBoundingClientRect(), r = box && box.bottom > 0 && box.top < innerHeight ? box : null; // the iris opens from the button, if it is in view
     dlg.style.setProperty('--ox', r ? `${r.left + r.width / 2}px` : '50%');
     dlg.style.setProperty('--oy', r ? `${r.top + r.height / 2}px` : '50%');
     stopPlay();
