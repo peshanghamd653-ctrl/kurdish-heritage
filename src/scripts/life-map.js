@@ -3,6 +3,9 @@
  * The same dialog tells the Memory chapter's records (kind 'memory', src/data/memory-stories.js), opened from
  * [data-open-story] buttons: no journey line, lights that dim once their date passes, documented transfers, and
  * soft approximate areas for each stage.
+ * A life plays as a film (class .film; not for a record, nor with reduced motion): a title card, then a 21-ray sun
+ * travels the real map along the life's route, drawing a gold trail, while each chapter is a large caption, held as
+ * long as it takes to read; a closing card offers to watch again or to read the whole story in the panel (.reading).
  * Leaflet is a separate chunk loaded the first time a map opens, so the page itself stays light. */
 import { LIFE_STORIES } from '../data/life-stories.js';
 import { MEMORY_STORIES } from '../data/memory-stories.js';
@@ -13,7 +16,11 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
 
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const STEP_MS = 6500; // guided tour: time on each chapter
+  const STEP_MS = 6500; // guided tour of a record: time on each chapter
+  const CARD_MS = 2800; // a film's title card
+  // a film: time on a chapter, from its words (about 250 a minute), and to travel between two places
+  const holdFor = c => Math.min(13000, Math.max(4500, 1600 + `${c.title} ${c.text}`.split(/\s+/).length * 240));
+  const travelFor = (a, b) => Math.min(3200, Math.max(1400, 1000 + a.distanceTo(b) / 350));
 
   const sun = cls => `<svg class="${cls}" viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 21 }, (_, i) =>
     `<polygon points="-7.2,-50 7.2,-50 0,-96" transform="rotate(${(i * 360 / 21).toFixed(2)})"/>`).join('')}<circle r="52"/></svg>`;
@@ -36,6 +43,7 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     <div class="lm-top">
       <p class="lm-eyebrow">${esc(T.lifeMap)} <span lang="ckb" dir="rtl"></span></p>
       <div class="lm-actions">
+        <button type="button" class="lm-btn lm-read" aria-pressed="false">${esc(T.read)}</button>
         <button type="button" class="lm-btn lm-play" autofocus>${esc(T.play)}</button>
         <button type="button" class="lm-btn lm-close" aria-label="${esc(T.close)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -46,10 +54,14 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
         <h1 id="lm-name"></h1>
         <p class="lm-meta"></p>
         <p class="lm-intro"></p>
+        <p class="lm-card-actions">
+          <button type="button" class="lm-btn lm-play lm-again">${esc(texts().again)}</button>
+          <button type="button" class="lm-btn lm-readall">${esc(T.read)}</button>
+        </p>
       </header>
       <article class="lm-chapter" aria-live="polite">
         <p class="lm-ghost" lang="ckb" dir="rtl" aria-hidden="true"></p>
-        <p class="lm-when"></p>
+        <p class="lm-when"><span class="lm-roll" aria-hidden="true"></span><span class="lm-date" aria-hidden="true"></span><span class="sr-only"></span></p>
         <h2 class="lm-title"></h2>
         <p class="lm-place"></p>
         <p class="lm-text"></p>
@@ -77,11 +89,12 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
   const $ = s => dlg.querySelector(s);
   const ui = {
     mapEl: $('.lm-map'), panel: $('.lm-panel'), timeline: $('.lm-timeline'), chapter: $('.lm-chapter'),
-    play: $('.lm-play'), prev: $('.lm-prev'), next: $('.lm-next'), count: $('.lm-count'),
+    play: $('.lm-top .lm-play'), read: $('.lm-read'), prev: $('.lm-prev'), next: $('.lm-next'), count: $('.lm-count'),
     range: $('.lm-range'), year: $('.lm-year'), ticks: $('.lm-ticks'), ends: dlg.querySelectorAll('.lm-ends span'),
   };
 
   let L, map, story, chapters = [], markers = {}, route, done, active = -1, timer = 0, bounds;
+  let film = false, traveller, travelMs = 0, travelRaf = 0, rollRaf = 0, cardTimer = 0; // a life's film
   let marks = [], lines = [], areas = []; // memory records: { layer, chapter } each
 
   // ---------- data ----------
@@ -116,6 +129,12 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
   // the active place lands in the open part.
   const covered = () => {
     const m = ui.mapEl.getBoundingClientRect(), p = ui.panel.getBoundingClientRect(), t = ui.timeline.getBoundingClientRect();
+    if (film && !dlg.classList.contains('reading')) { // the caption: beside the place on a wide screen, under it on a phone
+      const c = ui.chapter.getBoundingClientRect(), rtl = document.documentElement.dir === 'rtl';
+      return c.width < m.width * 0.7
+        ? { left: rtl ? 0 : c.right - m.left, right: rtl ? m.right - c.left : 0, bottom: m.bottom - t.top }
+        : { left: 0, right: 0, bottom: m.bottom - Math.min(c.top, t.top) };
+    }
     const beside = p.top < m.bottom - 40 && p.width < m.width * 0.7;
     return {
       left: beside && p.right < m.left + m.width * 0.7 ? p.right - m.left : 0,
@@ -124,7 +143,7 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     };
   };
 
-  const fly = c => {
+  const fly = (c, duration) => {
     if (!map) return;
     const cov = covered(), p = c.place && story.places[c.place];
     if (!p) {
@@ -133,7 +152,7 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     }
     const z = p.zoom ?? 7.5;
     const center = map.unproject(map.project(p.at, z).add([(cov.right - cov.left) / 2, cov.bottom / 2]), z);
-    map.flyTo(center, z, { animate: !reduce, duration: reduce ? 0 : undefined });
+    map.flyTo(center, z, { animate: !reduce, duration: reduce ? 0 : duration });
   };
 
   const placesInOrder = upto => {
@@ -145,15 +164,30 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     return pts;
   };
 
-  // Draw the travelled route in, once the camera has arrived.
-  const drawRoute = () => {
-    const path = done?.getElement();
-    if (!path || reduce) return;
-    const len = path.getTotalLength();
-    Object.assign(path.style, { transition: 'none', strokeDasharray: len, strokeDashoffset: len });
-    path.getBoundingClientRect();
-    Object.assign(path.style, { transition: 'stroke-dashoffset 1.4s ease', strokeDashoffset: 0 });
-    setTimeout(() => Object.assign(path.style, { transition: '', strokeDasharray: '', strokeDashoffset: '' }), 1500);
+  // The route between two places: a gentle arc bowing north, as points along it (in the map's own projection)
+  const arc = (a, b, n = 48) => {
+    const P = L.Projection.SphericalMercator, p0 = P.project(L.latLng(a)), p2 = P.project(L.latLng(b));
+    const d = p2.subtract(p0), up = d.x < 0 ? -1 : 1;
+    const c = p0.add(p2).divideBy(2).add(L.point(-d.y * up, d.x * up).multiplyBy(0.18)); // bowed by 0.18 of the distance, northwards
+    return Array.from({ length: n + 1 }, (_, i) => {
+      const t = i / n, u = 1 - t;
+      return P.unproject(L.point(u * u * p0.x + 2 * u * t * c.x + t * t * p2.x, u * u * p0.y + 2 * u * t * c.y + t * t * p2.y));
+    });
+  };
+  const journey = upto => { const pts = placesInOrder(upto); return pts.slice(1).flatMap((b, k) => arc(pts[k], b).slice(k ? 1 : 0)); };
+
+  // The film's sun travels one leg, the trail drawing behind it, eased as Leaflet eases the camera's flight (a frame's
+  // time can fall just before t0, hence the clamp)
+  const travel = (base, leg, ms) => {
+    const t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, Math.max(0, (now - t0) / ms)), k = (1 - (1 - t) ** 1.5) * (leg.length - 1), j = Math.floor(k);
+      const at = j + 1 < leg.length ? L.latLng(leg[j].lat + (leg[j + 1].lat - leg[j].lat) * (k - j), leg[j].lng + (leg[j + 1].lng - leg[j].lng) * (k - j)) : leg[j];
+      traveller.setLatLng(at);
+      done.setLatLngs([...base, ...leg.slice(0, j + 1), at]);
+      if (t < 1) travelRaf = requestAnimationFrame(step);
+    };
+    travelRaf = requestAnimationFrame(step);
   };
 
   const nextChapterAt = pid => {
@@ -162,9 +196,9 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
   };
 
   const buildMapLayers = () => {
-    [...Object.values(markers), route, done, ...[...marks, ...lines, ...areas].map(x => x.layer)].forEach(x => x?.remove());
+    [...Object.values(markers), route, done, traveller, ...[...marks, ...lines, ...areas].map(x => x.layer)].forEach(x => x?.remove());
     markers = {};
-    route = done = null;
+    route = done = traveller = null;
     const memory = story.kind === 'memory';
     const pin = p => L.divIcon({
       className: `lm-pin${p.approx ? ' approx' : ''}${p.site ? ' site' : ''}`, iconSize: [20, 20], iconAnchor: [10, 10],
@@ -197,8 +231,13 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
       return [{ chapter: i, layer: L.circle(centre, { radius, className: 'lm-area', interactive: false }).addTo(map) }];
     });
     if (!memory) { // a life: the whole journey faintly, the travelled part bright
-      route = L.polyline(placesInOrder(chapters.length - 1), { className: 'lm-route', interactive: false }).addTo(map);
+      route = L.polyline(journey(chapters.length - 1), { className: 'lm-route', interactive: false }).addTo(map);
       done = L.polyline([], { className: 'lm-done', interactive: false }).addTo(map);
+      const start = placesInOrder(chapters.length - 1)[0];
+      if (film && start) traveller = L.marker(start, {
+        icon: L.divIcon({ className: 'lm-traveller', iconSize: [64, 64], iconAnchor: [32, 32], html: sun('lm-traveller-sun') }),
+        interactive: false, keyboard: false, zIndexOffset: 2000,
+      }).addTo(map);
     }
     // the whole view: the places of a life, or a record's villages and towns (its camps and graves lie far away)
     const framed = [...new Set([...used, ...(story.marks || []).map(m => m.place)])].filter(pid => !story.places[pid].site);
@@ -242,10 +281,29 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     [...ui.ticks.children].forEach((t, i) => { t.style.left = `${last > first ? (chapters[i].pos - first) / (last - first) * 100 : 50}%`; });
   };
 
-  const fillChapter = (c, i) => {
+  // The date. In the film: the year large, counting up (or down) from the last chapter's, and the date as written in
+  // a small line below it when it says more (or there is no year); screen readers get the date at once.
+  const roll = (text, from) => {
+    const node = $('.lm-roll'), m = text.match(/[0-9٠-٩]{4}/), caption = film && !dlg.classList.contains('reading');
+    cancelAnimationFrame(rollRaf);
+    $('.lm-when .sr-only').textContent = text;
+    node.textContent = caption ? m?.[0] ?? '' : text;
+    $('.lm-date').textContent = caption && text.trim() !== m?.[0] ? text : '';
+    const to = m && +m[0].replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    if (!caption || reduce || !m || from == null || from === to) return;
+    const t0 = performance.now();
+    const step = now => {
+      const t = Math.min(1, Math.max(0, (now - t0) / 900));
+      node.textContent = digits(Math.round(from + (to - from) * (1 - (1 - t) ** 3)), LANG);
+      if (t < 1) rollRaf = requestAnimationFrame(step);
+    };
+    rollRaf = requestAnimationFrame(step);
+  };
+
+  const fillChapter = (c, i, from) => {
     const p = c.place && story.places[c.place];
     $('.lm-ghost').textContent = p?.ku || '';
-    $('.lm-when').textContent = c.when;
+    roll(c.when, from);
     $('.lm-title').textContent = c.title;
     const place = $('.lm-place');
     place.replaceChildren(el('b', { textContent: typeName(c.type, LANG) }), p ? p.name : story.kind === 'memory' ? '' : T.noPlace);
@@ -282,12 +340,13 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
   const go = (i, { fromRange = false } = {}) => {
     i = Math.max(0, Math.min(chapters.length - 1, i));
     if (i === active && !fromRange) return;
+    const before = active;
     active = i;
     const c = chapters[i];
-    fillChapter(c, i);
+    fillChapter(c, i, before >= 0 ? Math.round(chapters[before].pos) : null);
     [...ui.ticks.children].forEach((t, k) => { t.classList.toggle('on', k === i); t.classList.toggle('seen', k < i); });
-    const first = +ui.range.min, last = +ui.range.max;
-    ui.ticks.style.setProperty('--p', `${last > first ? (c.pos - first) / (last - first) * 100 : 0}%`);
+    ui.ticks.style.transition = '';
+    ui.ticks.style.setProperty('--p', pct(c.pos));
     if (!fromRange) ui.range.value = c.pos;
     ui.year.textContent = c.when;
     ui.range.setAttribute('aria-valuetext', `${c.when}: ${c.title}`);
@@ -310,39 +369,84 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     dlg.classList.toggle('lm-names', !!c.names);
     lines.forEach(l => { const path = l.layer.getElement(); path?.classList.toggle('shown', i >= l.chapter); path?.classList.toggle('now', i === l.chapter); });
     areas.forEach(a => { const path = a.layer.getElement(); path?.classList.toggle('shown', i === a.chapter); path?.classList.toggle('past', i > a.chapter); });
-    done?.setLatLngs(placesInOrder(i));
+    cancelAnimationFrame(travelRaf);
+    travelMs = 0;
+    const from = before >= 0 && placesInOrder(before).at(-1), to = placesInOrder(i).at(-1);
+    if (traveller && i === before + 1 && from && to && from !== to) { // the next chapter is somewhere else: travel there
+      travelMs = travelFor(L.latLng(from), L.latLng(to));
+      travel(journey(before), arc(from, to), travelMs);
+      fly(c, travelMs / 1000);
+      return;
+    }
+    done?.setLatLngs(journey(i));
+    if (traveller && to) traveller.setLatLng(to);
     fly(c);
-    map.once('moveend', drawRoute);
   };
+  const pct = pos => { const first = +ui.range.min, last = +ui.range.max; return `${last > first ? (pos - first) / (last - first) * 100 : 0}%`; };
 
-  // ---------- guided tour ----------
+  // ---------- guided tour; a life plays as a film ----------
   const stopPlay = () => {
     clearTimeout(timer);
     timer = 0;
     dlg.classList.remove('playing');
     ui.play.textContent = T.play;
+    if (active >= 0) { ui.ticks.style.transition = ''; ui.ticks.style.setProperty('--p', pct(chapters[active].pos)); }
+  };
+  const finish = () => { // the closing card over the whole journey
+    stopPlay();
+    dlg.classList.add('card', 'ended');
+    if (map) fly({ place: null });
   };
   const playNext = () => {
+    const ms = film ? travelMs + holdFor(chapters[active]) : STEP_MS;
+    if (film && active < chapters.length - 1) { // the timeline fills toward the next chapter while this one holds
+      ui.ticks.style.transition = `--p ${ms}ms linear`;
+      ui.ticks.style.setProperty('--p', pct(chapters[active + 1].pos));
+    }
     timer = setTimeout(() => {
-      if (active >= chapters.length - 1) return stopPlay();
+      if (active >= chapters.length - 1) return film ? finish() : stopPlay();
       go(active + 1);
       playNext();
-    }, STEP_MS);
+    }, ms);
   };
-  ui.play.addEventListener('click', () => {
-    if (timer) return stopPlay();
-    if (active >= chapters.length - 1) go(0);
+  const play = () => {
+    clearTimeout(cardTimer);
+    dlg.classList.remove('card', 'ended');
+    if (active < 0 || active >= chapters.length - 1) { active = -1; go(0); }
     dlg.classList.add('playing');
     ui.play.textContent = T.pause;
     playNext();
-  });
+  };
+  ui.play.addEventListener('click', () => (timer ? stopPlay() : play()));
+  $('.lm-again').addEventListener('click', () => { active = -1; play(); });
 
-  ui.prev.addEventListener('click', () => { stopPlay(); go(active - 1); });
-  ui.next.addEventListener('click', () => { stopPlay(); go(active + 1); });
+  // Reading: the film stops and the whole story returns to the panel, with its works and sources
+  const reading = on => {
+    clearTimeout(cardTimer);
+    if (on) stopPlay();
+    dlg.classList.toggle('reading', on);
+    dlg.classList.remove('card', 'ended');
+    ui.read.setAttribute('aria-pressed', on);
+    ui.read.textContent = on ? T.watch : T.read;
+    if (active < 0) go(0);
+    else {
+      roll(chapters[active].when, null); // the date as the panel or the caption shows it
+      if (map) requestAnimationFrame(() => fly(chapters[active])); // the open part of the map has moved
+    }
+    if (!on && !timer) play();
+  };
+  ui.read.addEventListener('click', () => reading(!dlg.classList.contains('reading')));
+  $('.lm-readall').addEventListener('click', () => reading(true));
+
+  const step = d => { clearTimeout(cardTimer); stopPlay(); dlg.classList.remove('card', 'ended'); go(active + d); };
+  ui.prev.addEventListener('click', () => step(-1));
+  ui.next.addEventListener('click', () => step(1));
 
   // Scrubbing shows the year under the thumb and jumps to the chapter it has reached.
   ui.range.addEventListener('input', () => {
+    clearTimeout(cardTimer);
     stopPlay();
+    dlg.classList.remove('card', 'ended');
     const v = +ui.range.value;
     let i = 0;
     chapters.forEach((c, k) => { if (c.pos <= v + 1e-6) i = k; });
@@ -355,19 +459,20 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
     if (!d) return;
     e.preventDefault();
-    stopPlay();
-    go(active + d);
+    step(d);
   });
 
   // ---------- open / close ----------
   const close = () => {
     stopPlay();
+    clearTimeout(cardTimer);
+    cancelAnimationFrame(travelRaf);
     if (reduce) return dlg.close();
     dlg.classList.add('closing');
     setTimeout(() => dlg.close(), 480); // not animationend: it never fires when motion is reduced
   };
   $('.lm-close').addEventListener('click', close);
-  dlg.addEventListener('close', () => { stopPlay(); dlg.classList.remove('closing'); });
+  dlg.addEventListener('close', () => { stopPlay(); clearTimeout(cardTimer); cancelAnimationFrame(travelRaf); dlg.classList.remove('closing'); });
 
   const open = async (id, origin) => {
     story = STORIES[id];
@@ -377,6 +482,14 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     dlg.style.setProperty('--ox', r ? `${r.left + r.width / 2}px` : '50%');
     dlg.style.setProperty('--oy', r ? `${r.top + r.height / 2}px` : '50%');
     stopPlay();
+    clearTimeout(cardTimer);
+    cancelAnimationFrame(travelRaf);
+    film = !reduce && story.kind !== 'memory';
+    dlg.classList.toggle('film', film);
+    dlg.classList.remove('reading', 'ended');
+    dlg.classList.toggle('card', film); // the title card, until the film starts
+    ui.read.setAttribute('aria-pressed', 'false');
+    ui.read.textContent = T.read;
     chapters = prepare(story.chapters);
     active = -1;
     fillFigure(story);
@@ -397,7 +510,8 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     buildMapLayers();
     const first = active;
     active = -1;
-    setTimeout(() => go(first), reduce ? 0 : 450); // a beat on the whole life, then into the first place
+    if (film) cardTimer = setTimeout(() => { if (dlg.classList.contains('card')) play(); }, CARD_MS); // the title card, then the film
+    else setTimeout(() => go(first), reduce ? 0 : 450); // a beat on the whole life, then into the first place
   };
 
   // ---------- entry points: buttons that open a record ([data-open-story]), and each figure's years line ----------

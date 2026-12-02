@@ -181,6 +181,55 @@ html[dir="rtl"] .lm-ku { text-align: right; }
 .lm-range::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: 4px solid #110d0b; box-shadow: 0 0 0 2px var(--gold); }
 .lm-range:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
 
+/* ---------- a life as a film (.film, life-map.js): the map full screen, a travelling sun, the chapter as a caption;
+   .card: the title card and the closing card; .reading: the whole story back in the panel ---------- */
+.lm-read, .lm-card-actions { display: none; }
+.lm.film .lm-read { display: inline-grid; }
+.lm.film .lm-shade { background: linear-gradient(to top, #0b0907f5 0, #0b0907b8 30%, transparent 62%), radial-gradient(130% 100% at 62% 40%, transparent 52%, #0b0907d8); }
+html[dir="rtl"] .lm.film .lm-shade { background: linear-gradient(to top, #0b0907f5 0, #0b0907b8 30%, transparent 62%), radial-gradient(130% 100% at 38% 40%, transparent 52%, #0b0907d8); }
+.lm.film:not(.reading) .lm-panel { display: contents; } /* its parts take their own places over the map */
+.lm.film:not(.reading) :is(.lm-works, .lm-sources) { display: none; }
+.lm.film:not(.reading) .lm-map .leaflet-control-zoom { display: none; } /* the film moves the camera; reading brings the buttons back */
+.lm.film:not(.reading) .lm-chapter {
+  position: absolute; z-index: 2; inset-inline-start: clamp(16px, 2.5vw, 36px); bottom: 136px; width: min(640px, 54vw);
+  padding: 0; border: 0; text-shadow: 0 2px 22px #000, 0 1px 3px #000; transition: opacity .5s;
+}
+.lm.film:not(.reading) .lm-when { font-size: clamp(3.4rem, 7.4vw, 6.6rem); line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.lm-date { display: none; }
+.lm.film:not(.reading) .lm-date { display: block; margin-top: .9rem; font: 600 .78rem/1.3 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--cream); }
+.lm.film:not(.reading) .lm-roll:empty { display: none; }
+.lm.film:not(.reading) .lm-roll:empty + .lm-date { margin-top: 0; }
+.lm.film:not(.reading) .lm-title { margin-top: 10px; font-size: clamp(1.5rem, 2.6vw, 2.3rem); }
+.lm.film:not(.reading) .lm-text { max-width: 54ch; font-size: 1.02rem; color: #f1e9db; }
+.lm.film:not(.reading) .lm-ghost { top: auto; bottom: calc(100% - .4em); font-size: clamp(5rem, 12vw, 10.5rem); opacity: .16; }
+.lm.film:not(.reading) .lm-cert { margin-top: 14px; }
+.lm.film:not(.reading) .lm-steps { position: absolute; z-index: 3; inset-inline-end: clamp(16px, 2.5vw, 36px); bottom: 136px; gap: 14px; margin: 0; }
+.lm.film:not(.reading) .lm-offline { position: absolute; z-index: 3; top: 84px; inset-inline-start: clamp(16px, 2.5vw, 36px); max-width: 420px; background: #110d0bf0; }
+/* the title card (and, with .ended, the closing card): the name over the whole journey */
+.lm.film:not(.reading) .lm-who { display: none; }
+.lm.film.card .lm-who {
+  display: grid; position: absolute; z-index: 4; inset: 0; place-content: center; justify-items: center; padding: 24px; text-align: center;
+  background: radial-gradient(70% 60% at 50% 50%, #0b0907e8, #0b0907b0 70%, #0b090760);
+}
+.lm.film.card :is(.lm-chapter, .lm-steps) { opacity: 0; visibility: hidden; }
+.lm.film.card .lm-ku { font-size: clamp(3.4rem, 9vw, 7.4rem); line-height: 1.4; text-align: center; text-shadow: 0 0 40px #f2b63255; }
+.lm.film.card .lm-who h1 { font-size: clamp(2.4rem, 6vw, 4.8rem); letter-spacing: -.02em; }
+.lm.film.card .lm-meta { margin-top: 14px; }
+.lm.film.card .lm-intro { max-width: 46ch; margin-top: 18px; font-size: 1.05rem; }
+.lm.film.ended .lm-card-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+/* the places appear as the journey reaches them; the travelling sun is the current one */
+.lm.film .lm-pin-sun { display: none; }
+.lm.film .lm-pin { transition: opacity .6s; }
+.lm.film .lm-pin:not(.shown) { opacity: 0; pointer-events: none; }
+.lm.film .lm-pin .lm-dot { transition: scale .7s var(--ease); }
+.lm.film .lm-pin:not(.shown) .lm-dot { scale: 0; }
+.lm.film .lm-pin.on .lm-label { left: 42px; font-size: 1.15rem; }
+.lm-traveller { background: none; border: 0; pointer-events: none; }
+.lm-traveller-sun { display: block; width: 64px; height: 64px; fill: var(--gold); filter: drop-shadow(0 0 18px #f2b632cc); }
+.lm.film .lm-route { stroke-opacity: .16; }
+.lm.film .lm-done { stroke: var(--gold); stroke-width: 3; filter: drop-shadow(0 0 7px #f2b632aa); }
+.lm.film.ended .lm-done { stroke-width: 3.5; }
+
 /* ---------- motion: the sun opens the map, chapters arrive, the current place's sun turns ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .lm[data-kind="memory"] .lm-burst { display: none; } /* no sunburst opening a record of loss */
@@ -209,6 +258,14 @@ html[dir="rtl"] .lm-ku { text-align: right; }
   .lm-pin.on .lm-pin-sun { animation: lm-spin 60s linear infinite; }
   @keyframes lm-spin { to { rotate: 360deg; } }
   .playing .lm-play { animation: lm-pulse 2s ease-in-out infinite; }
+  /* the film: the Sorani name writes itself in, right to left; the travelling sun turns */
+  .lm.film .lm-chapter.swap .lm-ghost { animation: lm-write 1.8s var(--ease) both; }
+  .lm.film.card .lm-ku { animation: lm-write 1.6s .2s var(--ease) both; }
+  .lm.film.card .lm-who > :not(.lm-ku) { animation: lm-swap .9s .7s var(--ease) both; }
+  @keyframes lm-write { from { clip-path: inset(0 0 0 100%); opacity: 0; } to { clip-path: inset(0 0 0 0); } }
+  .lm-traveller-sun { animation: lm-spin 24s linear infinite; }
+  .lm.film .lm-chapter.swap .lm-when { animation: lm-rise .8s var(--ease) both; }
+  @keyframes lm-rise { from { opacity: 0; translate: 0 26px; } }
   @keyframes lm-pulse { 50% { box-shadow: 0 0 0 6px #f2b63233; } }
 }
 
@@ -226,6 +283,22 @@ html[dir="rtl"] .lm-ku { text-align: right; }
   .lm-who h1 { font-size: 1.6rem; }
   .lm-when { font-size: 1.9rem; }
   .lm-ghost { font-size: 3.4rem; }
+}
+
+/* a film on a phone: the map full screen, the caption above the timeline, the steps under the top bar */
+@media (max-width: 760px) {
+  .lm.film:not(.reading) :is(.lm-map, .lm-shade) { inset: 0; height: auto; }
+  .lm.film:not(.reading) .lm-timeline { top: auto; bottom: 10px; }
+  .lm.film:not(.reading) .lm-chapter {
+    inset-inline: 16px; bottom: 92px; width: auto; max-height: 50svh; overflow-y: auto; overscroll-behavior: contain;
+    -webkit-mask-image: linear-gradient(transparent, #000 1.5rem); mask-image: linear-gradient(transparent, #000 1.5rem); padding-top: 1.5rem;
+  }
+  .lm.film:not(.reading) .lm-when { font-size: 3rem; }
+  .lm.film:not(.reading) .lm-title { font-size: 1.4rem; }
+  .lm.film:not(.reading) .lm-text { font-size: .95rem; }
+  .lm.film:not(.reading) .lm-ghost { display: none; }
+  .lm.film:not(.reading) .lm-steps { top: 66px; bottom: auto; inset-inline-end: 12px; }
+  .lm.film .lm-read { padding: 0 14px; font-size: .78rem; }
 }
 
 /* right to left (the Sorani and Arabic pages): the panel on the right, the map's open part and its light on the left;
