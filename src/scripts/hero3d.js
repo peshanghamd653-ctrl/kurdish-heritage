@@ -166,7 +166,7 @@ export async function startHero(stage, { reduce }) {
   const request = () => { if (!raf && visible) raf = requestAnimationFrame(draw); };
   const resize = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
-    renderer.setSize(w, h, false);
+    if (!renderer.getSize(new THREE.Vector2()).equals(new THREE.Vector2(w, h))) renderer.setSize(w, h, false); // same size: keep the frame on screen
     camera.aspect = w / h;
     const narrow = w / h < 0.8;
     camera.fov = narrow ? 58 : 42; // phones: a wider lens keeps the ranges in frame
@@ -200,7 +200,12 @@ export async function startHero(stage, { reduce }) {
     for (let k = 0; k < 6; k++) {
       const x0 = Math.min(f.x0, at.x - rx), x1 = Math.max(f.x1, at.x + rx), top = Math.max(f.top, at.y + ry);
       if (side * at.x + rx > 0.94) endTurn += side * Math.atan((side * at.x + rx - 0.9) * Math.tan(halfWidth)); // the sun off the edge: turn it back in
-      else if (x1 > title.x0 && x0 < title.x1 && top > title.y0 - 0.04) endTilt += Math.atan((top - title.y0 + 0.06) * tanV); // flag or sun on the title: tilt up until they stand below it
+      else if (x1 > title.x0 && x0 < title.x1 && top > title.y0 - 0.04) { // flag or sun on the title:
+        const room = side > 0 ? 0.9 - title.x1 : title.x0 + 0.9; // the screen beside the title
+        if (!narrow && x1 - x0 < room) endTurn -= side * Math.atan((side > 0 ? title.x1 + 0.04 - x0 : x1 - title.x0 + 0.04) * Math.tan(halfWidth)); // turn, so they stand beside it
+        else if (narrow && endTilt < 0.3) endTilt = Math.min(endTilt + Math.atan((top - title.y0 + 0.06) * tanV), 0.3); // or, on phones, tilt up until they stand below it
+        else break; // never so far that the land leaves the screen
+      }
       else break;
       place();
     }
@@ -222,6 +227,8 @@ export async function startHero(stage, { reduce }) {
   };
 
   new ResizeObserver(resize).observe(stage);
+  document.fonts.ready.then(resize); // the title measured again once its fonts are in,
+  stage.addEventListener('animationend', resize); // and once its words have risen into place
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; request(); }).observe(stage);
   if (!reduce && fine) {
     stage.addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; request(); });
