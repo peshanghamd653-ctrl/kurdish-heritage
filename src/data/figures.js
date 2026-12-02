@@ -336,6 +336,70 @@ export const FIGURES = [
     }
   },
   {
+    "story": "hemin",
+    "ku": "هێمن موکریانی",
+    "name": {
+      "en": "Hemin Mukriyani",
+      "ckb": "هێمن موکریانی",
+      "ar": "هيمن موكرياني"
+    },
+    "portrait": "hemin-mukriyani.webp",
+    "portraitAlt": {
+      "en": "Hemin in later life, grey-haired, in a suit, striped tie and sweater, smiling slightly.",
+      "ckb": "هێمن لە ساڵانی دوایی تەمەنیدا، بە قژی خۆڵەمێشی، بە قات و بۆینباخی هێڵدار و فانێلەوە، کەمێک زەردەخەنە دەکات.",
+      "ar": "هيمن في سنواته الأخيرة، بشعر رمادي، ببدلة وربطة عنق مخطّطة وكنزة، يبتسم قليلاً."
+    },
+    "portraitCredit": "Photographer and date unknown · public domain",
+    "portraitSource": "https://commons.wikimedia.org/wiki/File:Mamosta_H%C3%AAmin.jpg",
+    "years": {
+      "en": "1921–1986",
+      "ckb": "١٩٢١–١٩٨٦",
+      "ar": "١٩٢١–١٩٨٦"
+    },
+    "role": {
+      "en": "Poet and journalist",
+      "ckb": "شاعیر و ڕۆژنامەنووس",
+      "ar": "شاعر وصحفي"
+    },
+    "text": {
+      "en": "Born near Mahabad, he was named national poet of the Republic of Kurdistan in 1946, and later founded a Kurdish publishing house in Urmia.",
+      "ckb": "لە نزیک مەهاباد لەدایک بوو، لە ساڵی ١٩٤٦ بە شاعیری نەتەوەیی کۆماری کوردستان ناو نرا، و دواتر لە ورمێ دەزگایەکی بڵاوکردنەوەی کوردیی دامەزراند.",
+      "ar": "وُلد قرب مهاباد، وسُمّي عام ١٩٤٦ شاعراً قومياً لجمهورية كردستان، ثم أسّس داراً كردية للنشر في أورمية."
+    }
+  },
+  {
+    "story": "hazhar",
+    "ku": "هەژار موکریانی",
+    "name": {
+      "en": "Hazhar Mukriyani",
+      "ckb": "هەژار موکریانی",
+      "ar": "هژار موكرياني"
+    },
+    "portrait": "hazhar-mukriyani.webp",
+    "portraitAlt": {
+      "en": "Hazhar as a young man, in a fringed, patterned Kurdish turban and a dark jacket.",
+      "ckb": "هەژار لە گەنجیدا، بە جامانەیەکی نەخشداری گوڵنگدار و چاکەتێکی تاریکەوە.",
+      "ar": "هژار شاباً، بعمامة كردية منقوشة ذات أهداب وسترة داكنة."
+    },
+    "portraitCredit": "Photographer unknown, early 1946, from his memoir Chishti Mjewer · public domain",
+    "portraitSource": "https://commons.wikimedia.org/wiki/File:Abdurrahman_Sharafkandi_In_the_early_Republic_of_Mahabad.jpg",
+    "years": {
+      "en": "1921–1991",
+      "ckb": "١٩٢١–١٩٩١",
+      "ar": "١٩٢١–١٩٩١"
+    },
+    "role": {
+      "en": "Poet, translator and lexicographer",
+      "ckb": "شاعیر، وەرگێڕ و فەرهەنگنووس",
+      "ar": "شاعر ومترجم ومعجميّ"
+    },
+    "text": {
+      "en": "Born in Mahabad, he was the Republic of Kurdistan’s poet laureate, and translated Khani’s Mem and Zin into Sorani, as well as the Sharafnama and the Qur’an.",
+      "ckb": "لە مەهاباد لەدایک بوو، شاعیری کۆماری کوردستان بوو، و «مەم و زین»ی خانی بۆ سۆرانی و «شەرەفنامە» و قورئانی وەرگێڕا.",
+      "ar": "وُلد في مهاباد، وكان شاعر جمهورية كردستان، وترجم «مم وزين» لخاني إلى السورانية، و«شرفنامه» والقرآن."
+    }
+  },
+  {
     "ku": "شێرکۆ بێکەس",
     "name": {
       "en": "Sherko Bekas",
