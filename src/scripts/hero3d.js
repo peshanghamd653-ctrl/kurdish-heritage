@@ -30,12 +30,8 @@ const HOLD = 1;    // seconds the camera rests at each place, its name on screen
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };
-// The sun rises just to the right of the summit as seen from where the camera comes to rest, so it is in the frame
-// at the end and lights the land from where it is seen (zagros-sun.js draws it).
-const END_FORWARD = END.look.clone().sub(END.pos).setY(0).normalize();
-const END_RIGHT = new THREE.Vector3(-END_FORWARD.z, 0, END_FORWARD.x);
-const SUN_HEADING = new THREE.Vector3(); // set in resize(): far enough right to clear the title, never off a narrow screen
-let sunTop = 0.1; // the sun's final height in radians; lower on phones, below the title
+const SUN_HEADING = new THREE.Vector3(); // set in resize(): beside the flag in the last view, clear of it
+let sunTop = 0.1; // the sun's final height in radians (set in resize(), with SUN_HEADING)
 const DAWN = { sky: [0.27, 0.21, 0.38], ground: [0.09, 0.06, 0.09], // sky light fills the shadows, as at real dawn
                 sun: [2.1, 1.2, 0.55], fog: [0.50, 0.19, 0.28], glow: [1.0, 0.62, 0.38] };
 
@@ -108,7 +104,7 @@ export async function startHero(stage, { reduce }) {
     return el;
   });
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 300);
-  let aside = 0, endTurn = 0; // set in resize(): how far the view turns so the place stands clear of the title, and the last view
+  let aside = 0, endTurn = 0, endTilt = 0; // set in resize(): how far the view turns so the place stands clear of the title, and the last view
   const canvas = renderer.domElement;
   canvas.className = 'terrain';
   canvas.setAttribute('aria-hidden', 'true');
@@ -122,8 +118,8 @@ export async function startHero(stage, { reduce }) {
     turning.getPoint(u, view);
     captions.forEach((el, k) => el.classList.toggle('on', t >= KEYS[k].t - 0.45 && t < Math.min(KEYS[k].t + HOLD + 0.4, TIMES[k + 1] - 0.5)));
     const settle = smooth(TIMES[LAST - 1] + HOLD, END.t, t); // the final view is framed by END.look (mirrored: endTurn)
-    const heading = view.x - aside * (1 - settle) + endTurn * settle;
-    camera.lookAt(look.set(Math.sin(heading) * Math.cos(view.y), Math.sin(view.y), -Math.cos(heading) * Math.cos(view.y)).add(camera.position));
+    const heading = view.x - aside * (1 - settle) + endTurn * settle, tilt = view.y + endTilt * settle;
+    camera.lookAt(look.set(Math.sin(heading) * Math.cos(tilt), Math.sin(tilt), -Math.cos(heading) * Math.cos(tilt)).add(camera.position));
     const elevation = THREE.MathUtils.lerp(-0.07, sunTop, dawn); // radians: below the ridges at night, low at dawn
     uniforms.uSunDir.value.set(SUN_HEADING.x * Math.cos(elevation), Math.sin(elevation), SUN_HEADING.z * Math.cos(elevation));
     sun.update(camera, uniforms.uSunDir.value, p, dawn);
@@ -176,14 +172,43 @@ export async function startHero(stage, { reduce }) {
     camera.fov = narrow ? 58 : 42; // phones: a wider lens keeps the ranges in frame
     camera.updateProjectionMatrix();
     const halfWidth = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-    // right to left (the title on the right): the places stand left of the middle, and the last view turns so the summit
-    // sits at 35% across instead of 65%, the sun to its left
-    const rtl = document.documentElement.dir === 'rtl' && !narrow, summitAngle = Math.atan(0.3 * Math.tan(halfWidth)), sunAngle = Math.min(0.4, halfWidth * 0.6);
-    endTurn = rtl ? 2 * summitAngle : 0;
-    SUN_HEADING.copy(END_FORWARD).addScaledVector(END_RIGHT, Math.tan(rtl ? endTurn - sunAngle : sunAngle)).normalize();
-    sunTop = narrow ? 0.03 : 0.065;
-    sun.setScale(narrow ? 0.72 : 1);
-    aside = narrow ? 0 : (rtl ? -1 : 1) * Math.atan(0.35 * Math.tan(halfWidth)); // the place a third of the way from the middle, away from the title
+    // The last view, worked out on screen: right to left (the title on the right), it is the mirror of the left-to-right
+    // one, the flag's cloth flying toward the middle; it tilts up until the flag stands below the title wherever the two
+    // would meet; and the sun goes on the open side of the pole, one sun clear of the flag at the height of the cloth,
+    // the view turning further if the sun would leave the screen. Never behind the flag, never on the title.
+    const rtl = document.documentElement.dir === 'rtl', side = rtl ? -1 : 1;
+    detail.mirror(rtl);
+    const scale = narrow ? 0.72 : 1, tanR = Math.tan(sun.radius * scale), tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const rx = tanR / Math.tan(halfWidth), ry = tanR / tanV; // the sun's size on screen, -1..1
+    const stageBox = stage.getBoundingClientRect(), titleBox = [...stage.querySelectorAll('h1 .w > span, .h1-ku')].map(el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); });
+    const title = { x0: Math.min(...titleBox.map(r => r.left - stageBox.left)) / w * 2 - 1, x1: Math.max(...titleBox.map(r => r.right - stageBox.left)) / w * 2 - 1, y0: 1 - Math.max(...titleBox.map(r => r.bottom - stageBox.top)) / h * 2 };
+    const last = new THREE.PerspectiveCamera(camera.fov, camera.aspect, 0.1, 300), lastView = turning.getPoint(1, new THREE.Vector3());
+    endTurn = 0;
+    endTilt = 0;
+    const flagOnScreen = () => {
+      route.getPoint(1, last.position).y += lift[STEPS];
+      const head = lastView.x + endTurn, tilt = lastView.y + endTilt;
+      last.lookAt(look.set(Math.sin(head) * Math.cos(tilt), Math.sin(tilt), -Math.cos(head) * Math.cos(tilt)).add(last.position));
+      last.updateMatrixWorld();
+      const [foot, top, ...cloth] = detail.outline().map(q => q.project(last)), all = [foot, top, ...cloth];
+      return { pole: top.x, x0: Math.min(...all.map(q => q.x)), x1: Math.max(...all.map(q => q.x)), top: Math.max(...all.map(q => q.y)), mid: (cloth[0].y + cloth[2].y) / 2 };
+    };
+    let f, at;
+    const place = () => { f = flagOnScreen(); at = { x: (side > 0 ? f.x1 : f.x0) + side * rx * 1.25, y: f.mid + ry * 0.35 }; };
+    place();
+    if (rtl) { endTurn = 2 * Math.atan(f.pole * Math.tan(halfWidth)); place(); } // the pole where its mirror image stands
+    for (let k = 0; k < 6; k++) {
+      const x0 = Math.min(f.x0, at.x - rx), x1 = Math.max(f.x1, at.x + rx), top = Math.max(f.top, at.y + ry);
+      if (side * at.x + rx > 0.94) endTurn += side * Math.atan((side * at.x + rx - 0.9) * Math.tan(halfWidth)); // the sun off the edge: turn it back in
+      else if (x1 > title.x0 && x0 < title.x1 && top > title.y0 - 0.04) endTilt += Math.atan((top - title.y0 + 0.06) * tanV); // flag or sun on the title: tilt up until they stand below it
+      else break;
+      place();
+    }
+    const dir = new THREE.Vector3(at.x, at.y, 0.5).unproject(last).sub(last.position).normalize();
+    SUN_HEADING.set(dir.x, 0, dir.z).normalize();
+    sunTop = Math.asin(dir.y);
+    sun.setScale(scale);
+    aside = narrow ? 0 : side * Math.atan(0.35 * Math.tan(halfWidth)); // the place a third of the way from the middle, away from the title
     // the boxes of the title and the proverb's text (the letters, not their full-width lines), in -1..1, for the
     // place names to keep clear of
     const s = stage.getBoundingClientRect(), box = (...sels) => {

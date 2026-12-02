@@ -154,5 +154,13 @@ export function addDetail(scene, { uniforms, summit, faceFrom, reduce }) {
       flagUniforms.uTime.value = reduce ? 0 : t;
       return !reduce;
     },
+    // mirrored: the cloth flies to the other side of the pole (right-to-left pages mirror the last view)
+    mirror(on) { cloth.scale.x = on ? -1 : 1; cloth.position.x = on ? -0.03 : 0.03; },
+    // where the flag is, in the world: the pole's foot and top, and the cloth's corners (for keeping the sun clear)
+    outline() {
+      flag.updateMatrixWorld(true);
+      return [[0, 0], [0, POLE + 0.13]].map(([x, y]) => flag.localToWorld(new THREE.Vector3(x, y, 0)))
+        .concat([[0, 0], [W, 0], [W, -H], [0, -H]].map(([x, y]) => cloth.localToWorld(new THREE.Vector3(x, y, 0))));
+    },
   };
 }

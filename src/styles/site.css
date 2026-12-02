@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; }
    above and below; the right-to-left pages (/ckb/, /ar/) mirror through the logical properties used throughout */
 [dir="rtl"], [dir="rtl"] * { letter-spacing: 0 !important; font-style: normal !important; }
 html[dir="rtl"] :is(h1, h2, h3, .big, .piroz, .close-text) { line-height: 1.45; }
-html[dir="rtl"] #title { font-size: clamp(3rem, 9vw, 8.5rem); }
+html[dir="rtl"] #title { font-size: clamp(3rem, min(9vw, 16vh - 36px), 8.5rem); }
 html[dir="rtl"] h1 .w { padding-bottom: .2em; }
 html[dir="rtl"] :is(.fig-steps, .mem-open) [aria-hidden="true"] { display: inline-block; scale: -1 1; } /* arrows point the reading way */
 html[dir="rtl"] .sun-wrap { left: 30%; } /* the drawn hero's sun, clear of the title on the right */
@@ -102,7 +102,8 @@ h1 { font: 800 clamp(3.4rem, 12.5vw, 12.5rem)/.86 var(--serif); letter-spacing: 
 h1 .w { display: block; overflow: clip; padding-bottom: .06em; }
 h1 .w > span { display: inline-block; }
 h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
-.h1-ku { font: 600 clamp(1.6rem, 4vw, 3.2rem)/1.5 var(--serif); color: var(--gold); margin-top: .2em; text-align: left; } /* in another script, aligned as the page reads (right on the right-to-left pages, below) */
+#title { font-size: clamp(3.4rem, min(12.5vw, 26vh - 45px), 12.5rem); } /* on short screens, by the height too: the title stays clear of the proverb below */
+.h1-ku { font: 600 clamp(1.6rem, min(4vw, 6vh), 3.2rem)/1.5 var(--serif); color: var(--gold); margin-top: .2em; text-align: left; } /* in another script, aligned as the page reads (right on the right-to-left pages, below) */
 .lede { max-width: 40ch; margin-top: 1em; color: #efe4d2; font-size: clamp(1rem, 1.4vw, 1.2rem); text-shadow: 0 2px 20px #0009; }
 .proverb { position: absolute; z-index: 2; left: var(--gut); right: var(--gut); bottom: 7%; text-align: center; font: italic 400 clamp(1.25rem, 3vw, 2.4rem)/1.25 var(--serif); }
 .proverb small { display: block; margin-top: .7em; font: normal 500 .72rem var(--sans); letter-spacing: .25em; text-transform: uppercase; color: var(--muted); }

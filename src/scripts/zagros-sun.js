@@ -49,6 +49,7 @@ export function addSun(scene) {
   sun.renderOrder = 1; // after the terrain, so the ridges in front hide it
   scene.add(sun);
   return {
+    radius: RAY_TIP, // angular radius of the ray tips, at scale 1
     setScale(s) { sun.scale.setScalar(s); }, // smaller on narrow screens, where the title fills the sky
     // camera: to keep the sun at infinity and facing it; dir: the sun direction; progress, dawn: 0–1
     update(camera, dir, progress, dawn) {
