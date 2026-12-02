@@ -10,7 +10,7 @@ import { addTerrain } from './zagros-terrain.js';
 import { addPlaces, placeAt, placeName } from './zagros-places.js';
 import { pageLang, ui } from '../i18n/ui.js';
 
-// The film: from Derik (Rojava) at night to Jizir (Bakur), Hawler, Slemani and Halabja (Bashur) and Mahabad (Rojhalat)
+// The film: from Derik (Rojava) at night to Jizir (Bakur), Akre, Hawler, Slemani and Halabja (Bashur) and Mahabad (Rojhalat)
 // as the sun rises, then over the Qendîl range to rest about 30 km from the highest peak, where the flag flies. Each
 // camera spot was chosen on the real elevation (a planner in the session's notes, not kept): beside the route, a few
 // units above the ground, seeing its city over the land between. t: the second the camera reaches it (it rests
@@ -18,15 +18,16 @@ import { pageLang, ui } from '../i18n/ui.js';
 // towns glow as lights on the way. END.look puts the summit at 65% across, a little below the middle.
 const KEYS = [ // the camera's position, the place it looks at (its OpenStreetMap English name, or name), its part, when
   { pos: [-97.24, 4.33, -53.79], at: 'Al-Malikiya', part: 'Rojava', t: 0 },
-  { pos: [-104.27, 4.42, -62.65], at: 'Cizre', part: 'Bakur', t: 2.7 },
-  { pos: [-18.66, 3.84, -6.24], at: 'Erbil', part: 'Bashur', t: 5.7 },
-  { pos: [52.67, 5.19, 44.29], at: 'Sulaymaniyah', part: 'Bashur', t: 8.6 },
-  { pos: [86.12, 4.84, 70.67], at: 'Halabja', part: 'Bashur', t: 11.2 },
-  { pos: [83.56, 6.96, -37.92], at: 'Mahabad', part: 'Rojhalat', t: 13.9 },
+  { pos: [-104.27, 4.42, -62.65], at: 'Cizre', part: 'Bakur', t: 2.45 },
+  { pos: [-19.5, 4.54, -23.04], at: 'Akre', part: 'Bashur', t: 4.8 }, // from the south-west, its mountain behind it
+  { pos: [-18.66, 3.84, -6.24], at: 'Erbil', part: 'Bashur', t: 6.75 },
+  { pos: [52.67, 5.19, 44.29], at: 'Sulaymaniyah', part: 'Bashur', t: 9.4 },
+  { pos: [86.12, 4.84, 70.67], at: 'Halabja', part: 'Bashur', t: 11.75 },
+  { pos: [83.56, 6.96, -37.92], at: 'Mahabad', part: 'Rojhalat', t: 14.2 },
 ];
 const END = { pos: new THREE.Vector3(44.25, 12.5, -17.6), look: new THREE.Vector3(34.41, 10.31, -32.22), t: 17 };
 const LENGTH = 18; // seconds: the last one rests on the flag
-const HOLD = 1;    // seconds the camera rests at each place, its name on screen
+const HOLD = 0.75; // seconds the camera rests at each place, its name on screen
 // Light and haze at night and at dawn, matched to the CSS sky behind the canvas.
 // Golden hour: warm sunlight against cool violet shade.
 const NIGHT = { sky: [0.09, 0.11, 0.24], ground: [0.03, 0.03, 0.06], sun: [0, 0, 0], fog: [0.09, 0.12, 0.27], glow: [0, 0, 0] };
