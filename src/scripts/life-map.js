@@ -6,14 +6,14 @@
  * Leaflet is a separate chunk loaded the first time a map opens, so the page itself stays light. */
 import { LIFE_STORIES } from '../data/life-stories.js';
 import { MEMORY_STORIES } from '../data/memory-stories.js';
+import { digits, localize, pageLang, typeName, ui as texts } from '../i18n/ui.js';
 
-const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
+const LANG = pageLang(), T = texts().map; // the page's language, and the dialog's texts in it
+const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every { en, ckb, ar } as its text in LANG
 
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const STEP_MS = 6500; // guided tour: time on each chapter
-  const CERTAINTY = { documented: 'Documented', approximate: 'Approximate', disputed: 'Disputed' };
-  const KIND = { leader: 'Leader', poet: 'Poet', scholar: 'Writer & thinker' };
 
   const sun = cls => `<svg class="${cls}" viewBox="-100 -100 200 200" aria-hidden="true">${Array.from({ length: 21 }, (_, i) =>
     `<polygon points="-7.2,-50 7.2,-50 0,-96" transform="rotate(${(i * 360 / 21).toFixed(2)})"/>`).join('')}<circle r="52"/></svg>`;
@@ -34,10 +34,10 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     <div class="lm-shade" aria-hidden="true"></div>
     ${sun('lm-burst')}
     <div class="lm-top">
-      <p class="lm-eyebrow">Life map <span lang="ckb" dir="rtl">نەخشەی ژیان</span></p>
+      <p class="lm-eyebrow">${esc(T.lifeMap)} <span lang="ckb" dir="rtl"></span></p>
       <div class="lm-actions">
-        <button type="button" class="lm-btn lm-play" autofocus>Play story</button>
-        <button type="button" class="lm-btn lm-close" aria-label="Close life map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        <button type="button" class="lm-btn lm-play" autofocus>${esc(T.play)}</button>
+        <button type="button" class="lm-btn lm-close" aria-label="${esc(T.close)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
     </div>
     <aside class="lm-panel">
@@ -58,20 +58,20 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
         <p class="lm-cert"></p>
       </article>
       <div class="lm-steps">
-        <button type="button" class="lm-btn lm-prev" aria-label="Previous chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
+        <button type="button" class="lm-btn lm-prev" aria-label="${esc(T.prev)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg></button>
         <span class="lm-count"></span>
-        <button type="button" class="lm-btn lm-next" aria-label="Next chapter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button type="button" class="lm-btn lm-next" aria-label="${esc(T.next)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
-      <details class="lm-works"><summary>Works</summary><ul></ul></details>
+      <details class="lm-works"><summary>${esc(T.works)}</summary><ul></ul></details>
       <p class="lm-sources"></p>
-      <p class="lm-offline" hidden>The map tiles need an internet connection. The story still works: use the chapter buttons and the timeline.</p>
+      <p class="lm-offline" hidden>${esc(T.offline)}</p>
     </aside>
     <div class="lm-timeline">
       <output class="lm-year"></output>
       <div class="lm-track">
         <div class="lm-ticks" aria-hidden="true"></div>
         <div class="lm-ends" aria-hidden="true"><span></span><span></span></div>
-        <input type="range" class="lm-range" aria-label="Move through the years">
+        <input type="range" class="lm-range" aria-label="${esc(T.years)}">
       </div>
     </div>`;
   const $ = s => dlg.querySelector(s);
@@ -104,7 +104,7 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
   // ---------- map ----------
   const setupMap = () => {
     map = L.map(ui.mapEl, { zoomControl: false, minZoom: 3, maxZoom: 13, zoomSnap: 0.25, worldCopyJump: true });
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    L.control.zoom({ position: document.documentElement.dir === 'rtl' ? 'bottomleft' : 'bottomright' }).addTo(map); // clear of the panel
     // OpenTopoMap: relief shading and contours, so the mountains read. Free with attribution, no API key.
     L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
       subdomains: 'abc', maxZoom: 17,
@@ -112,11 +112,14 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     }).on('tileerror', () => { $('.lm-offline').hidden = false; }).addTo(map);
   };
 
-  // How much of the map the panel and timeline cover, so the active place lands in the open part.
+  // How much of the map the panel (on the left, or on the right on right-to-left pages) and the timeline cover, so
+  // the active place lands in the open part.
   const covered = () => {
     const m = ui.mapEl.getBoundingClientRect(), p = ui.panel.getBoundingClientRect(), t = ui.timeline.getBoundingClientRect();
+    const beside = p.top < m.bottom - 40 && p.width < m.width * 0.7;
     return {
-      left: p.top < m.bottom - 40 && p.right < m.left + m.width * 0.7 ? p.right - m.left : 0,
+      left: beside && p.right < m.left + m.width * 0.7 ? p.right - m.left : 0,
+      right: beside && p.left > m.left + m.width * 0.3 ? m.right - p.left : 0,
       bottom: t.top > m.top && t.top < m.bottom ? m.bottom - t.top : 0,
     };
   };
@@ -125,11 +128,11 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     if (!map) return;
     const cov = covered(), p = c.place && story.places[c.place];
     if (!p) {
-      map.flyToBounds(bounds, { paddingTopLeft: [cov.left + 50, 90], paddingBottomRight: [60, cov.bottom + 50], maxZoom: 7, animate: !reduce });
+      map.flyToBounds(bounds, { paddingTopLeft: [cov.left + 50, 90], paddingBottomRight: [cov.right + 60, cov.bottom + 50], maxZoom: 7, animate: !reduce });
       return;
     }
     const z = p.zoom ?? 7.5;
-    const center = map.unproject(map.project(p.at, z).add([-cov.left / 2, cov.bottom / 2]), z);
+    const center = map.unproject(map.project(p.at, z).add([(cov.right - cov.left) / 2, cov.bottom / 2]), z);
     map.flyTo(center, z, { animate: !reduce, duration: reduce ? 0 : undefined });
   };
 
@@ -203,21 +206,21 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
       ? L.latLng(story.places[framed[0]].at).toBounds(400000) // a single place: show 400 km around it
       : L.latLngBounds(framed.map(pid => story.places[pid].at));
     const cov = covered();
-    map.fitBounds(bounds, { paddingTopLeft: [cov.left + 50, 90], paddingBottomRight: [60, cov.bottom + 50], animate: false });
+    map.fitBounds(bounds, { paddingTopLeft: [cov.left + 50, 90], paddingBottomRight: [cov.right + 60, cov.bottom + 50], animate: false });
   };
 
   // ---------- panel + timeline ----------
   const fillFigure = s => {
-    $('.lm-ku').textContent = s.ku || '';
+    $('.lm-ku').textContent = LANG === 'ckb' ? '' : s.ku || ''; // the name in Sorani, unless the page already is
     $('#lm-name').textContent = s.name;
     $('.lm-meta').textContent = [s.native, s.years, s.role].filter(Boolean).join(' · ');
     $('.lm-intro').textContent = s.intro || '';
     dlg.dataset.kind = s.kind || 'poet';
     const memory = s.kind === 'memory';
-    $('.lm-eyebrow').firstChild.textContent = memory ? 'Memory · a record ' : `${KIND[s.kind] || 'Life'} · life map `;
-    $('.lm-eyebrow span').textContent = memory ? 'یادەوەری' : 'نەخشەی ژیان';
-    $('.lm-close').setAttribute('aria-label', memory ? 'Close the record' : 'Close life map');
-    ui.range.setAttribute('aria-label', memory ? 'Move through the record' : 'Move through the years');
+    $('.lm-eyebrow').firstChild.textContent = `${memory ? T.record : T.kindLife(T.kinds[s.kind] || T.kinds.life)} `;
+    $('.lm-eyebrow span').textContent = LANG === 'ckb' ? '' : memory ? 'یادەوەری' : 'نەخشەی ژیان'; // the Sorani beside it, except on the Sorani page
+    $('.lm-close').setAttribute('aria-label', memory ? T.closeRecord : T.close);
+    ui.range.setAttribute('aria-label', memory ? T.recordRange : T.years);
 
     const works = $('.lm-works');
     works.hidden = !s.works?.length;
@@ -225,7 +228,7 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
       el('li', {}, el('b', { textContent: w.title }), w.when ? ` (${w.when})` : '', w.note ? el('span', { textContent: ` ${w.note}` }) : '')));
 
     const sources = $('.lm-sources');
-    sources.replaceChildren('Sources: ');
+    sources.replaceChildren(T.sources);
     s.sources.forEach((src, i) => sources.append(i ? ' · ' : '', el('a', { href: src.url, textContent: src.label, target: '_blank', rel: 'noopener' })));
 
     const first = chapters[0].pos, last = chapters.at(-1).pos;
@@ -245,9 +248,9 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     $('.lm-when').textContent = c.when;
     $('.lm-title').textContent = c.title;
     const place = $('.lm-place');
-    place.replaceChildren(el('b', { textContent: c.type }), p ? p.name : story.kind === 'memory' ? '' : 'Place not recorded');
-    if (p?.approx) place.append(el('span', { className: 'lm-approx', textContent: ' · approximate location' }));
-    if (c.area) place.append(el('span', { className: 'lm-approx', textContent: ' · the glow marks an approximate area' }));
+    place.replaceChildren(el('b', { textContent: typeName(c.type, LANG) }), p ? p.name : story.kind === 'memory' ? '' : T.noPlace);
+    if (p?.approx) place.append(el('span', { className: 'lm-approx', textContent: T.approxPlace }));
+    if (c.area) place.append(el('span', { className: 'lm-approx', textContent: T.approxArea }));
     $('.lm-text').textContent = c.text;
     $('.lm-context').textContent = c.context || '';
 
@@ -262,11 +265,11 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     const cert = $('.lm-cert');
     cert.dataset.c = c.certainty;
     const src = story.sources[c.src ?? 0];
-    cert.replaceChildren(el('b', { textContent: CERTAINTY[c.certainty] }),
+    cert.replaceChildren(el('b', { textContent: T.certainty[c.certainty] }),
       el('span', { textContent: [c.note, p?.note].filter(Boolean).join(' ') }),
       src ? el('a', { href: src.url, textContent: src.label, target: '_blank', rel: 'noopener' }) : '');
 
-    ui.count.textContent = `${i + 1} / ${chapters.length}`;
+    ui.count.textContent = digits(`${i + 1} / ${chapters.length}`, LANG);
     ui.prev.disabled = i === 0;
     ui.next.disabled = i === chapters.length - 1;
 
@@ -317,7 +320,7 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     clearTimeout(timer);
     timer = 0;
     dlg.classList.remove('playing');
-    ui.play.textContent = 'Play story';
+    ui.play.textContent = T.play;
   };
   const playNext = () => {
     timer = setTimeout(() => {
@@ -330,7 +333,7 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     if (timer) return stopPlay();
     if (active >= chapters.length - 1) go(0);
     dlg.classList.add('playing');
-    ui.play.textContent = 'Pause story';
+    ui.play.textContent = T.pause;
     playNext();
   });
 
@@ -344,7 +347,7 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
     let i = 0;
     chapters.forEach((c, k) => { if (c.pos <= v + 1e-6) i = k; });
     go(i, { fromRange: true });
-    if (!chapters[i].undated && !story.even) ui.year.textContent = Math.round(v);
+    if (!chapters[i].undated && !story.even) ui.year.textContent = digits(Math.round(v), LANG);
   });
   ui.range.addEventListener('change', () => { ui.range.value = chapters[active].pos; ui.year.textContent = chapters[active].when; });
   // Arrow keys step chapter by chapter instead of by fractions of a year.
@@ -402,8 +405,8 @@ const STORIES = { ...LIFE_STORIES, ...MEMORY_STORIES };
   document.querySelectorAll('[data-story]').forEach(card => {
     const s = STORIES[card.dataset.story];
     if (!s) return;
-    const btn = el('button', { type: 'button', className: 'fig-enter', innerHTML: `${sun('')}<span>Life map</span>` });
-    btn.setAttribute('aria-label', `Open the life map of ${s.name}`);
+    const btn = el('button', { type: 'button', className: 'fig-enter', innerHTML: `${sun('')}<span>${esc(T.lifeMap)}</span>` });
+    btn.setAttribute('aria-label', T.open(s.name));
     btn.addEventListener('click', e => { e.stopPropagation(); open(card.dataset.story, btn); });
     (card.querySelector('.yrs') || card).append(btn);
     card.classList.add('has-story');

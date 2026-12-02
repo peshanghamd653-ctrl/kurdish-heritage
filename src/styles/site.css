@@ -23,7 +23,7 @@ button { font: inherit; color: inherit; }
    above and below; the right-to-left pages (/ckb/, /ar/) mirror through the logical properties used throughout */
 [dir="rtl"], [dir="rtl"] * { letter-spacing: 0 !important; font-style: normal !important; }
 html[dir="rtl"] :is(h1, h2, h3, .big, .piroz, .close-text) { line-height: 1.45; }
-html[dir="rtl"] h1 { font-size: clamp(3rem, 9vw, 8.5rem); }
+html[dir="rtl"] #title { font-size: clamp(3rem, 9vw, 8.5rem); }
 html[dir="rtl"] h1 .w { padding-bottom: .2em; }
 html[dir="rtl"] :is(.fig-steps, .mem-open) [aria-hidden="true"] { display: inline-block; scale: -1 1; } /* arrows point the reading way */
 html[dir="rtl"] .sun-wrap { left: 30%; } /* the drawn hero's sun, clear of the title on the right */
