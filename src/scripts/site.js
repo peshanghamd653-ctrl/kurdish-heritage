@@ -169,6 +169,7 @@ import { pageLang, tx, ui } from '../i18n/ui.js';
     root.classList.toggle('paused', v);
     btn.textContent = v ? ui().playMotion : ui().pauseMotion;
     syncEmbers();
+    document.dispatchEvent(new Event('motion')); // the 3D hero (hero3d.js) holds still or flies on
   };
   btn.addEventListener('click', () => setPaused(!paused));
   setPaused(paused);

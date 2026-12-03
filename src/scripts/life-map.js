@@ -498,10 +498,12 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     ui.panel.scrollTop = 0;
     go(0);
 
+    const begin = () => { if (dlg.open && dlg.classList.contains('card')) play(); }; // the title card, then the film
     try {
       L = await loadLeaflet();
     } catch {
       $('.lm-offline').hidden = false;
+      if (film) cardTimer = setTimeout(begin, CARD_MS); // no map: the story still plays
       return;
     }
     $('.lm-offline').hidden = true;
@@ -510,7 +512,7 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     buildMapLayers();
     const first = active;
     active = -1;
-    if (film) cardTimer = setTimeout(() => { if (dlg.classList.contains('card')) play(); }, CARD_MS); // the title card, then the film
+    if (film) cardTimer = setTimeout(begin, CARD_MS);
     else setTimeout(() => go(first), reduce ? 0 : 450); // a beat on the whole life, then into the first place
   };
 

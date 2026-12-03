@@ -121,6 +121,7 @@ h1 em { font-style: italic; font-weight: 400; color: var(--gold); }
 .film-cap small { font: 600 .72rem var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--cream); opacity: .8; }
 .film-btn { position: absolute; z-index: 3; inset-inline-end: var(--gut); bottom: 28px; padding: 9px 16px; border: 1px solid #f4ead84d; border-radius: 999px; background: #0b090766; color: var(--cream); font: 600 .66rem var(--sans); letter-spacing: .22em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(6px); }
 .film-btn:hover, .film-btn:focus-visible { border-color: var(--gold); color: var(--gold); }
+.paused .film-btn { visibility: hidden; } /* paused, the film holds its last frame: nothing to skip or replay */
 @media (max-width: 700px) {
   .hero .sun-wrap { left: 66%; top: 64%; width: 50vw; }
   .terrain-note .where { display: none; } /* keeps the note to two lines above the title */

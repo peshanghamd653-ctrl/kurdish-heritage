@@ -149,15 +149,18 @@ export async function startHero(stage, { reduce }) {
     request();
   });
   if (!reduce) stage.append(button);
+  let frozen = 0; // the wind's clock, held while motion is paused
   const draw = () => {
     raf = 0;
+    const paused = document.documentElement.classList.contains('paused'); // "Pause motion" (site.js): the film's last frame, still
+    if (paused) start = -Infinity;
     px += (tx - px) * 0.08;
     py += (ty - py) * 0.08;
     const t = filmTime(), p = t / LENGTH;
     update(t, px, py);
     mark(t);
-    const now = performance.now() / 1000;
-    const waving = detail.update(now);
+    const now = paused ? frozen : (frozen = performance.now() / 1000);
+    const waving = detail.update(now) && !paused;
     // town lights and Newroz fires burn at night and fade at sunrise; hearth smoke rises at dawn; names show mid-flight
     places.update(now, { night: 1 - smooth(0.15, 0.55, p), fire: 1 - smooth(0.25, 0.6, p), smoke: smooth(0.35, 0.75, p), names: 0, quote: smooth(0.9, 0.94, p) }); // the film's captions name the places
     terrain.shade(); // the ridge shadows follow the sun
@@ -231,6 +234,7 @@ export async function startHero(stage, { reduce }) {
   document.fonts.ready.then(resize); // the title measured again once its fonts are in,
   stage.addEventListener('animationend', resize); // and once its words have risen into place
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; request(); }).observe(stage);
+  document.addEventListener('motion', request); // paused or played again (site.js)
   if (!reduce && fine) {
     stage.addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; request(); });
   }
