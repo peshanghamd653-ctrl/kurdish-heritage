@@ -210,6 +210,7 @@ export const FIGURES = [
     }
   },
   {
+    "story": "mahmud",
     "ku": "شێخ مەحمودی حەفید",
     "name": {
       "en": "Sheikh Mahmud Barzanji",
@@ -273,6 +274,7 @@ export const FIGURES = [
     }
   },
   {
+    "story": "barzani",
     "ku": "مستەفا بارزانی",
     "name": {
       "en": "Mustafa Barzani",
@@ -400,6 +402,7 @@ export const FIGURES = [
     }
   },
   {
+    "story": "sherko",
     "ku": "شێرکۆ بێکەس",
     "name": {
       "en": "Sherko Bekas",
