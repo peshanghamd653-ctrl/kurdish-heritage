@@ -152,6 +152,7 @@ export async function startHero(stage, { reduce }) {
   let frozen = 0; // the wind's clock, held while motion is paused
   const draw = () => {
     raf = 0;
+    if (document.querySelector('dialog[open]')) return; // hidden behind a life map: rest until it closes ('motion')
     const paused = document.documentElement.classList.contains('paused'); // "Pause motion" (site.js): the film's last frame, still
     if (paused) start = -Infinity;
     px += (tx - px) * 0.08;
@@ -234,7 +235,7 @@ export async function startHero(stage, { reduce }) {
   document.fonts.ready.then(resize); // the title measured again once its fonts are in,
   stage.addEventListener('animationend', resize); // and once its words have risen into place
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; request(); }).observe(stage);
-  document.addEventListener('motion', request); // paused or played again (site.js)
+  document.addEventListener('motion', request); // paused or played again (site.js), or a life map closed (life-map.js)
   if (!reduce && fine) {
     stage.addEventListener('pointermove', e => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; request(); });
   }

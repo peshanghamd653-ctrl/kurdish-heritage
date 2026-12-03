@@ -150,7 +150,7 @@ import { pageLang, tx, ui } from '../i18n/ui.js';
     }
   };
   const loop = () => { frame(); raf = requestAnimationFrame(loop); };
-  const syncEmbers = () => { cancelAnimationFrame(raf); if (onScreen && !paused) raf = requestAnimationFrame(loop); };
+  const syncEmbers = () => { cancelAnimationFrame(raf); if (onScreen && !paused && !document.querySelector('dialog[open]')) raf = requestAnimationFrame(loop); };
   size();
   for (let i = 0; i < 150; i++) {
     const p = spawn({});
@@ -173,6 +173,7 @@ import { pageLang, tx, ui } from '../i18n/ui.js';
   };
   btn.addEventListener('click', () => setPaused(!paused));
   setPaused(paused);
+  document.addEventListener('motion', syncEmbers); // a life map opened or closed (life-map.js)
 
   // Kurdish songs. Put the audio files in public/songs/ and list them here in play order, e.g.
   // { title: { en: 'Song title', ckb: '…', ar: '…' }, artist: { en: 'Singer', ckb: '…', ar: '…' }, src: '/songs/song-title.mp3' },

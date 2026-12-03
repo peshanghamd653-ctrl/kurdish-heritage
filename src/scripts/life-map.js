@@ -506,6 +506,7 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
     ui.play.focus(); // the button pressed is gone
   });
   dlg.addEventListener('close', () => {
+    document.dispatchEvent(new Event('motion')); // the hero and the embers behind may move again (hero3d.js, site.js)
     stopPlay(); clearTimeout(cardTimer); cancelAnimationFrame(travelRaf); dlg.classList.remove('closing');
     history.replaceState(null, '', location.pathname + location.search); // the address loses the story's link
   });
@@ -530,7 +531,7 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
     active = -1;
     fillFigure(story, id);
     dlg.classList.remove('closing');
-    if (!dlg.open) dlg.showModal(); // already open when one life leads to another
+    if (!dlg.open) { dlg.showModal(); document.dispatchEvent(new Event('motion')); } // already open when one life leads to another; the page behind rests
     history.replaceState(null, '', `#${id}`); // a link to this story, to share (see the end of this file)
     ui.panel.scrollTop = 0;
     go(0);
