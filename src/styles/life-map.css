@@ -30,7 +30,7 @@
 .lm-burst { display: none; }
 
 /* map furniture in the site's colours (selectors one step stronger than leaflet.css, which loads later) */
-.lm .lm-map.leaflet-container { background: #0b0907; font-family: var(--sans); }
+.lm .lm-map.leaflet-container { background: #0a0c0e; font-family: var(--sans); } /* the sea */
 .lm .lm-map .leaflet-bottom { bottom: 118px; }
 .lm .lm-map .leaflet-bar { border: 1px solid #f4ead822; box-shadow: none; }
 .lm .lm-map .leaflet-bar a { background: #120e0ce6; color: var(--cream); border-bottom-color: #f4ead822; }
@@ -58,9 +58,16 @@
 .lm-pin:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; border-radius: 50%; }
 
 /* route: the whole life faintly, the travelled part bright */
-.lm-route { stroke: #f2b632; stroke-opacity: .3; stroke-width: 1.5; stroke-dasharray: 3 7; fill: none; }
+.lm-atlas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; } /* the drawn atlas (life-map.js, paintAtlas), under the map's panes */
+.lm-atlas-label span {
+  position: absolute; translate: -50% -50%; white-space: nowrap; pointer-events: none;
+  font: italic 400 .76rem var(--serif); letter-spacing: .34em; text-transform: uppercase; color: #e8d9b8; opacity: .3;
+}
+.lm-atlas-label.range span { font-size: .68rem; letter-spacing: .42em; color: #f2b632; opacity: .4; }
+html[dir="rtl"] .lm-atlas-label span { letter-spacing: 0; font-style: normal; font-size: .9rem; } /* spaced letters would break the script's joins */
+.lm-map.lm-far .lm-atlas-label.range, .lm-map.lm-near .lm-atlas-label.sea { display: none; }
+.lm[data-kind="memory"] .leaflet-atlas-labels-pane { display: none; } /* the record keeps its tiles */
 .lm-map .leaflet-overlay-pane svg { overflow: visible; } /* the journey lines are unclipped (life-map.js); let them show past the layer's box */
-.lm-done { stroke: var(--accent); stroke-opacity: .95; stroke-width: 2.5; stroke-linecap: round; fill: none; filter: drop-shadow(0 0 6px #0008); }
 
 /* a chapter's picture (licensed, credited) */
 .lm-media { margin: 18px 0 0; }
@@ -212,8 +219,7 @@ html[dir="rtl"] .lm.film .lm-shade { background: linear-gradient(to top, #0b0907
 .lm.film:not(.reading) .lm-text { max-width: 54ch; font-size: 1.02rem; color: #f1e9db; }
 .lm.film:not(.reading) .lm-ghost { top: auto; bottom: calc(100% - .4em); font-size: clamp(5rem, 12vw, 10.5rem); opacity: .16; }
 .lm.film:not(.reading) .lm-cert { margin-top: 14px; }
-.lm.film:not(.reading) .lm-media img { width: auto; max-width: 100%; max-height: min(22vh, 220px); } /* a print beside the words, not over the map */
-@media (min-width: 761px) and (max-height: 820px) { .lm.film:not(.reading) .lm-media { display: none; } } /* no room under the year: the picture waits in the full story */
+.lm.film:not(.reading) .lm-media { display: none; } /* in the film a picture is a print on the map (.lm-print) */
 .lm.film:not(.reading) .lm-steps { position: absolute; z-index: 3; inset-inline-end: clamp(16px, 2.5vw, 36px); bottom: 136px; gap: 14px; margin: 0; }
 .lm.film:not(.reading) .lm-offline { position: absolute; z-index: 3; top: 84px; inset-inline-start: clamp(16px, 2.5vw, 36px); max-width: 420px; background: #110d0bf0; }
 /* the title card (and, with .ended, the closing card): the name over the whole journey */
@@ -233,15 +239,17 @@ html[dir="rtl"] .lm.film .lm-shade { background: linear-gradient(to top, #0b0907
 /* the places appear as the journey reaches them; the travelling sun is the current one */
 .lm.film .lm-pin-sun { display: none; }
 .lm.film .lm-pin { transition: opacity .6s; }
-.lm.film .lm-pin:not(.shown) { opacity: 0; pointer-events: none; }
+.lm.film .lm-pin:not(.shown) { opacity: .45; } /* every stop of the life is there from the start, to tap; the reached ones bright */
 .lm.film .lm-pin .lm-dot { transition: scale .7s var(--ease); }
-.lm.film .lm-pin:not(.shown) .lm-dot { scale: 0; }
+.lm.film .lm-pin:not(.shown) .lm-dot { scale: .7; }
+.lm-visits { font-style: normal; color: var(--gold); font-size: .78em; }
 .lm.film .lm-pin.on .lm-label { left: 42px; font-size: 1.15rem; }
-.lm-traveller { background: none; border: 0; pointer-events: none; }
-.lm-traveller-sun { display: block; width: 64px; height: 64px; fill: var(--gold); filter: drop-shadow(0 0 18px #f2b632cc); }
-.lm.film .lm-route { stroke-opacity: .16; }
-.lm.film .lm-done { stroke: var(--gold); stroke-width: 3; filter: drop-shadow(0 0 7px #f2b632aa); }
-.lm.film.ended .lm-done { stroke-width: 3.5; }
+.lm .lm-map .lm-traveller { background: none; border: 0; pointer-events: auto; cursor: grab; touch-action: none; } /* over leaflet.css, which loads later */
+.lm-traveller::after { content: ''; position: absolute; inset: -7px; border: 1px dashed #f2b63280; border-radius: 50%; } /* a ring to take hold of */
+.lm.dragging .lm-map .lm-traveller { cursor: grabbing; }
+.lm.dragging .lm-traveller-sun { scale: 1.15; }
+.lm-traveller-sun { position: relative; display: block; width: 64px; height: 64px; fill: var(--gold); }
+.lm-traveller::before { content: ''; position: absolute; inset: -16px; border-radius: 50%; background: radial-gradient(closest-side, #f2b63288, #f2b63200); } /* its glow: a gradient, not a filter on a spinning sun, which repainted every frame */
 
 /* ---------- motion: the sun opens the map, chapters arrive, the current place's sun turns ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -310,7 +318,6 @@ html[dir="rtl"] .lm.film .lm-shade { background: linear-gradient(to top, #0b0907
   .lm.film:not(.reading) .lm-title { font-size: 1.4rem; }
   .lm.film:not(.reading) .lm-text { font-size: .95rem; }
   .lm.film:not(.reading) .lm-ghost { display: none; }
-  .lm.film:not(.reading) .lm-media img { max-height: 22svh; }
   .lm.film:not(.reading) .lm-steps { top: 66px; bottom: auto; inset-inline-end: 12px; }
   .lm.film .lm-read { padding: 0 14px; font-size: .78rem; }
 }
@@ -321,3 +328,37 @@ html[dir="rtl"] .lm { --panel-from: 40px; --ghost-from: -30px; }
 html[dir="rtl"] .lm-ghost { right: auto; left: 0; }
 html[dir="rtl"] .lm-shade { background: radial-gradient(130% 100% at 38% 42%, transparent 50%, #0b0907e0); }
 .lm-timeline { direction: ltr; }
+
+/* ---------- a life's pictures as prints on the map, and the picture opened ---------- */
+.lm-print-pin, .lm-meet-pin { background: none; border: 0; }
+.lm-print {
+  position: absolute; left: 20px; bottom: 14px; width: 96px; padding: 5px 5px 15px; border: 0; border-radius: 2px;
+  background: #efe6d2; box-shadow: 0 10px 24px #000a, 0 2px 4px #0008; rotate: var(--r); cursor: zoom-in; pointer-events: auto;
+  opacity: 0; scale: .6; visibility: hidden; transition: opacity .5s, scale .6s var(--ease), visibility 0s .6s;
+}
+.lm-print img { display: block; width: 100%; height: auto; filter: sepia(.25); }
+.lm-print-pin.shown .lm-print { opacity: 1; scale: 1; visibility: visible; transition: opacity .5s, scale .6s var(--ease); }
+.lm-print-pin.shown .lm-print:is(:hover, :focus-visible) { scale: 1.1; outline: 2px solid var(--gold); outline-offset: 3px; }
+.lm-print-view { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 64px 24px; background: #0b0907eb; }
+.lm-print-view[hidden] { display: none; }
+.lm-print-view figure { margin: 0; max-width: min(900px, 100%); padding: 10px 10px 14px; background: #efe6d2; box-shadow: 0 30px 80px #000c; rotate: -1deg; }
+.lm-print-view img { display: block; max-width: 100%; max-height: 68vh; width: auto; height: auto; margin: 0 auto; }
+.lm-print-view figcaption { max-width: 70ch; margin-top: 10px; color: #2a221a; font-size: .82rem; line-height: 1.45; }
+.lm-print-close { position: absolute; top: 18px; inset-inline-end: 18px; }
+
+/* ---------- where a life meets another: that life's sun, to follow it ---------- */
+.lm-meet {
+  position: absolute; left: 30px; top: calc(30px + var(--k) * 44px); display: flex; align-items: center; gap: 8px; /* under the sun's name */
+  padding: 4px 14px 4px 4px; border: 1px solid #f4ead84d; border-radius: 999px; background: #0b0907e0; color: var(--cream);
+  font: 600 .78rem var(--sans); white-space: nowrap; cursor: pointer; pointer-events: auto;
+  opacity: 0; visibility: hidden; translate: 0 8px; transition: opacity .4s, translate .5s var(--ease), visibility 0s .5s;
+}
+.lm-meet span::after { content: ' →'; color: var(--gold); }
+html[dir="rtl"] .lm-meet span::after { content: ' ←'; }
+.lm-meet-pin.shown .lm-meet { opacity: 1; visibility: visible; translate: 0; transition: opacity .5s .5s, translate .6s .5s var(--ease); }
+.lm-meet:is(:hover, :focus-visible) { border-color: var(--gold); color: var(--gold); }
+.lm-meet-sun { width: 30px; height: 30px; flex: none; fill: var(--red); }
+@media (prefers-reduced-motion: no-preference) { .lm-meet-sun { animation: lm-spin 30s linear infinite; } }
+
+/* the page behind a fully open map is hidden: unseen, its effects still cost every frame of a flight (life-map.js) */
+html.lm-covered body > :not(dialog), html.lm-covered body::after { visibility: hidden; }

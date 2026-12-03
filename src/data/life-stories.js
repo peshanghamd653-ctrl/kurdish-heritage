@@ -911,6 +911,8 @@ export const LIFE_STORIES = {
 
 // Related lives: pairs of figures whose stories meet, shown at the end of each life map. Every sentence must come from
 // the two stories' own sources (the same rules as above); a pair is shown from both sides.
+// meet (optional): the chapter of each life, by its English title, where the other's sun appears on the map to follow
+// that life from its own chapter there.
 export const LINKS = [
   { a: 'khani', b: 'haji-qadir', why: T('Haji Qadir Koyi carried on Ahmad Khani’s national message.',
     'حاجی قادری کۆیی پەیامی نەتەوەییی ئەحمەدی خانیی درێژە پێدا.',
@@ -918,25 +920,25 @@ export const LINKS = [
   { a: 'khani', b: 'hazhar', why: T('Hazhar translated Ahmad Khani’s Mem and Zin into Sorani (1958).',
     'هەژار «مەم و زین»ی ئەحمەدی خانیی بۆ سۆرانی وەرگێڕا (١٩٥٨).',
     'ترجم هژار «مم وزين» لأحمد خاني إلى السورانية (١٩٥٨).') },
-  { a: 'hemin', b: 'hazhar', why: T('Friends since the khanaqah of Sharafkand, Hemin and Hazhar were both named national poets of the Republic of Kurdistan in 1946.',
+  { a: 'hemin', b: 'hazhar', meet: { hemin: 'The khanaqah of Sharafkand', hazhar: 'The khanaqah of Sharafkand' }, why: T('Friends since the khanaqah of Sharafkand, Hemin and Hazhar were both named national poets of the Republic of Kurdistan in 1946.',
     'هێمن و هەژار لە خانەقای شەرەفکەندەوە هاوڕێ بوون، و لە ١٩٤٦ هەردووکیان کران بە شاعیری نیشتمانیی کۆماری کوردستان.',
     'جمعت الصداقة هيمن وهژار منذ خانقاه شرفكند، وسُمّي كلاهما شاعراً وطنياً لجمهورية كردستان عام ١٩٤٦.') },
-  { a: 'qazi', b: 'hemin', why: T('Hemin was a national poet of the Republic of Kurdistan, which Qazi Muhammad led.',
+  { a: 'qazi', b: 'hemin', meet: { qazi: 'The Republic is proclaimed', hemin: 'National poet of the Republic' }, why: T('Hemin was a national poet of the Republic of Kurdistan, which Qazi Muhammad led.',
     'هێمن شاعیری نیشتمانیی کۆماری کوردستان بوو، کە قازی محەمەد سەرۆکایەتیی دەکرد.',
     'كان هيمن شاعراً وطنياً لجمهورية كردستان التي قادها قاضي محمد.') },
-  { a: 'qazi', b: 'hazhar', why: T('Hazhar was a national poet of the Republic of Kurdistan, which Qazi Muhammad led.',
+  { a: 'qazi', b: 'hazhar', meet: { qazi: 'The Republic is proclaimed', hazhar: 'Poet laureate of the Republic' }, why: T('Hazhar was a national poet of the Republic of Kurdistan, which Qazi Muhammad led.',
     'هەژار شاعیری نیشتمانیی کۆماری کوردستان بوو، کە قازی محەمەد سەرۆکایەتیی دەکرد.',
     'كان هژار شاعراً وطنياً لجمهورية كردستان التي قادها قاضي محمد.') },
-  { a: 'qazi', b: 'barzani', why: T('Mustafa Barzani led the forces of the Republic of Kurdistan under its president, Qazi Muhammad.',
+  { a: 'qazi', b: 'barzani', meet: { qazi: 'The Kurdistan Democratic Party', barzani: 'Into Iran' }, why: T('Mustafa Barzani led the forces of the Republic of Kurdistan under its president, Qazi Muhammad.',
     'مستەفا بارزانی سەرکردایەتیی هێزەکانی کۆماری کوردستانی کرد لە سەردەمی سەرۆکایەتیی قازی محەمەد.',
     'قاد مصطفى البارزاني قوات جمهورية كردستان في عهد رئيسها قاضي محمد.') },
-  { a: 'hazhar', b: 'barzani', why: T('Hazhar joined Mustafa Barzani’s movement in the 1960s, became his close friend and ran its radio.',
+  { a: 'hazhar', b: 'barzani', meet: { hazhar: 'The voice of the revolution', barzani: 'The September Revolution' }, why: T('Hazhar joined Mustafa Barzani’s movement in the 1960s, became his close friend and ran its radio.',
     'هەژار لە شەستەکاندا چووە ناو بزووتنەوەکەی مستەفا بارزانی، بوو بە هاوڕێی نزیکی و ئێزگەکەی بەڕێوە برد.',
     'انضم هژار في الستينيات إلى حركة مصطفى البارزاني، وصار صديقاً مقرّباً له، وأدار إذاعتها.') },
-  { a: 'mahmud', b: 'barzani', why: T('At sixteen, Mustafa Barzani set out with Barzani fighters to join Sheikh Mahmud’s revolt of 1919.',
+  { a: 'mahmud', b: 'barzani', meet: { mahmud: 'Defeat at Bazyan', barzani: 'To join Sheikh Mahmud' }, why: T('At sixteen, Mustafa Barzani set out with Barzani fighters to join Sheikh Mahmud’s revolt of 1919.',
     'مستەفا بارزانی لە تەمەنی شازدە ساڵیدا لەگەڵ چەکدارانی بارزان بەڕێ کەوت بۆ ئەوەی بگاتە ڕاپەڕینەکەی شێخ مەحمود لە ١٩١٩.',
     'في السادسة عشرة انطلق مصطفى البارزاني مع مقاتلي بارزان للالتحاق بثورة الشيخ محمود عام ١٩١٩.') },
-  { a: 'goran', b: 'sherko', why: T('Sherko Bekas’s first poems appeared in Zhin, the journal Goran edited, and he came to be seen as Goran’s heir.',
+  { a: 'goran', b: 'sherko', meet: { goran: 'A new Kurdish verse', sherko: 'First poems' }, why: T('Sherko Bekas’s first poems appeared in Zhin, the journal Goran edited, and he came to be seen as Goran’s heir.',
     'یەکەم شیعرەکانی شێرکۆ بێکەس لە «ژین» بڵاو بوونەوە، کە گۆران سەرنووسەری بوو، و وەک میراتگری گۆران سەیر کرا.',
     'نُشرت قصائد شيركو بيكس الأولى في «ژين» التي حرّرها گوران، وصار يُعدّ وريثاً له.') },
 ];

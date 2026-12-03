@@ -64,7 +64,10 @@ for (const [id, s] of Object.entries<any>({ ...LIFE_STORIES, ...MEMORY_STORIES }
     if (typeof c.year === 'number') { if (c.year < last) fail('out of date order'); last = c.year; }
   });
 }
-for (const l of LINKS) if (!LIFE_STORIES[l.a] || !LIFE_STORIES[l.b] || !l.why) throw new Error(`related lives ${l.a}–${l.b}: both must be life stories, with a reason`);
+for (const l of LINKS) {
+  if (!LIFE_STORIES[l.a] || !LIFE_STORIES[l.b] || !l.why) throw new Error(`related lives ${l.a}–${l.b}: both must be life stories, with a reason`);
+  for (const id of l.meet ? [l.a, l.b] : []) if (!LIFE_STORIES[id].chapters.some((c: any) => c.title.en === l.meet[id])) throw new Error(`related lives ${l.a}–${l.b}: ${id} has no chapter "${l.meet[id]}"`);
+}
 // II. Through time, as an excavation: the newest layer on top, each one down older. The texts are in t.time.layers, in
 // this order; the years ago are counted from the build year.
 const NOW = new Date().getFullYear();

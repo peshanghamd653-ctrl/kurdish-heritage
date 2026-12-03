@@ -13,7 +13,9 @@ import { digits, localize, pageLang, typeName, ui as texts } from '../i18n/ui.js
 
 const LANG = pageLang(), T = texts().map; // the page's language, and the dialog's texts in it
 const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every { en, ckb, ar } as its text in LANG
-const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
+const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why, meet }
+const BASE = import.meta.env.BASE_URL.replace(/\/$/, ''); // files in public/
+const ARC = 48; // points along each leg of a journey
 
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,6 +83,10 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
       <p class="lm-sources"></p>
       <p class="lm-offline" hidden>${esc(T.offline)}</p>
     </aside>
+    <div class="lm-print-view" hidden>
+      <figure><img alt=""><figcaption></figcaption></figure>
+      <button type="button" class="lm-btn lm-print-close" aria-label="${esc(T.closePicture)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
     <div class="lm-timeline">
       <output class="lm-year"></output>
       <div class="lm-track">
@@ -96,9 +102,13 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
     range: $('.lm-range'), year: $('.lm-year'), ticks: $('.lm-ticks'), ends: dlg.querySelectorAll('.lm-ends span'),
   };
 
-  let L, map, story, chapters = [], markers = {}, route, done, active = -1, timer = 0, bounds;
+  let L, map, story, chapters = [], markers = {}, active = -1, timer = 0, bounds;
   let film = false, traveller, travelMs = 0, travelRaf = 0, rollRaf = 0, cardTimer = 0; // a life's film
   let marks = [], lines = [], areas = []; // memory records: { layer, chapter } each
+  let storyId, tiles, credited = false, way = null, scrubbing = null; // way: a life's whole route; scrubbing: the sun's place on it in a hand
+  let prints = [], meets = []; // a life's pictures on the map, and the suns of the lives it meets: { layer, chapter } each
+  let coverTimer = 0;
+  const root = document.documentElement;
 
   // ---------- data ----------
   // Undated chapters sit evenly between their dated neighbours on the timeline.
@@ -119,14 +129,186 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
 
   // ---------- map ----------
   const setupMap = () => {
-    map = L.map(ui.mapEl, { zoomControl: false, minZoom: 3, maxZoom: 13, zoomSnap: 0.25, worldCopyJump: true });
+    // no CSS zoom animation: the atlas canvas follows the map's own moves, frame by frame
+    map = L.map(ui.mapEl, { zoomControl: false, minZoom: 3, maxZoom: 13, zoomSnap: 0.25, worldCopyJump: true, zoomAnimation: false });
+    map.setView([36.5, 44], 5); // a view at once, so layers draw (and have their elements) as soon as they are added
     L.control.zoom({ position: document.documentElement.dir === 'rtl' ? 'bottomleft' : 'bottomright' }).addTo(map); // clear of the panel
-    // OpenTopoMap: relief shading and contours, so the mountains read. Free with attribution, no API key.
-    L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+    // The record of Anfal: OpenTopoMap's relief and contours, so its villages and valleys read. Free with attribution,
+    // no API key. A life is painted on the atlas instead (paintAtlas), with nothing to download while the camera flies.
+    tiles = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
       subdomains: 'abc', maxZoom: 17,
       attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
-    }).on('tileerror', () => { $('.lm-offline').hidden = false; }).addTo(map);
+    }).on('tileerror', () => { $('.lm-offline').hidden = false; });
+    ui.mapEl.prepend(cv);
+    map.createPane('atlas-labels').style.zIndex = 230; // above tiles, below routes and places
+    loadAtlas().then(drawAtlas, () => { $('.lm-offline').hidden = false; });
+    map.on('move viewreset resize', paintAtlas); // in step with the map: Leaflet moves it once a frame, in flight and in a drag
+    map.on('movestart zoomstart', () => { moving = true; });
+    map.on('moveend', () => { moving = false; paintAtlas(); }); // at rest: the full picture, painted afresh
+    map.on('zoomend', () => { const z = map.getZoom(); ui.mapEl.classList.toggle('lm-far', z < 4); ui.mapEl.classList.toggle('lm-near', z > 6.5); });
   };
+
+  // ---------- the drawn atlas (public/atlas/, built by tools/atlas.py): land, lakes, rivers and mountain ranges from
+  // Natural Earth, the Zagros in relief from the hero's own heightmap, and a life's route and gold trail, all painted on
+  // one canvas whenever the map moves. Not map layers: in flight the camera moves every frame, and the browser redrew
+  // vector layers each time (10 fps); a canvas paints the frame in a few milliseconds.
+  const ATLAS = '<a href="https://www.naturalearthdata.com">Natural Earth</a> · relief: SRTM, AWS Terrain Tiles';
+  const SEAS = { med: [34.6, 18.5], black: [43.3, 34.3], caspian: [41.6, 50.9], red: [20.2, 38.6], atlantic: [37, -38] };
+  const cv = el('canvas', { className: 'lm-atlas' }), ctx = cv.getContext('2d');
+  const relief = new Image();
+  const paint = { route: null, trail: null, len: 0, f: 1, accent: '#f2b632' }; // a life's whole route, and its trail drawn to f of len
+  let atlas, art, paintRaf = 0;
+  const loadAtlas = () => atlas ??= fetch(`${BASE}/atlas/atlas.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+  const unpack = q => { // [lon, lat, dlon, dlat, ...] in hundredths of a degree, to [lat, lon] pairs
+    const pts = [];
+    for (let i = 0, x = 0, y = 0; i < q.length; i += 2) { x += q[i]; y += q[i + 1]; pts.push([y / 100, x / 100]); }
+    return pts;
+  };
+  // A place in the map's own units: Web Mercator, the whole world 0..1 across; times the zoom's scale, a pixel
+  const uOf = (lat, lng) => [lng / 360 + 0.5, 0.5 - Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, lat)) * Math.PI / 360)) / (2 * Math.PI)];
+  const thin = (pts, tol) => { // Douglas-Peucker, for the far views
+    if (!tol || pts.length < 5) return pts;
+    const keep = new Uint8Array(pts.length), stack = [[0, pts.length - 1]];
+    keep[0] = keep[pts.length - 1] = 1;
+    while (stack.length) {
+      const [a, b] = stack.pop(), [x0, y0] = pts[a], [x1, y1] = pts[b], dx = x1 - x0, dy = y1 - y0, n = Math.hypot(dx, dy);
+      let best = 0, at = -1;
+      for (let i = a + 1; i < b; i++) {
+        const d = n > 1e-12 ? Math.abs(dy * (pts[i][0] - x0) - dx * (pts[i][1] - y0)) / n : Math.hypot(pts[i][0] - x0, pts[i][1] - y0); // a closed ring starts where it ends
+        if (d > best) { best = d; at = i; }
+      }
+      if (best > tol) { keep[at] = 1; stack.push([a, at], [at, b]); }
+    }
+    return pts.filter((_, i) => keep[i]);
+  };
+  const shape = (lines, tol = 0, closed = true) => {
+    const p = new Path2D();
+    for (const line of lines) {
+      const q = thin(line, tol);
+      if (q.length < (closed ? 3 : 2)) continue;
+      p.moveTo(q[0][0], q[0][1]);
+      for (let i = 1; i < q.length; i++) p.lineTo(q[i][0], q[i][1]);
+      if (closed) p.closePath();
+    }
+    return p;
+  };
+  const toU = q => unpack(q).map(([lat, lng]) => uOf(lat, lng));
+  const drawAtlas = data => {
+    const land = data.land.flatMap(poly => poly.map(toU)), hatch = document.createElement('canvas');
+    hatch.width = hatch.height = 7;
+    const h = hatch.getContext('2d');
+    h.strokeStyle = 'rgba(232,217,184,.17)';
+    h.beginPath(); h.moveTo(0, 7); h.lineTo(7, 0); h.stroke();
+    const [cx, cy] = uOf(36.9, 44.3), glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 0.019); // Kurdistan, as if in lamplight
+    glow.addColorStop(0, 'rgba(242,182,50,.14)');
+    glow.addColorStop(1, 'rgba(242,182,50,0)');
+    const [rx0, ry0] = uOf(37.45, 41.95), [rx1, ry1] = uOf(35.0, 46.4);
+    art = {
+      land: [shape(land), shape(land, 0.15 / 360), shape(land, 0.5 / 360)], // near, middle and far
+      ranges: shape(data.ranges.flatMap(g => g.poly.flatMap(p => p.map(toU)))),
+      lakes: shape(data.lakes.flatMap(p => p.map(toU))),
+      rivers: shape(data.rivers.map(toU), 0, false),
+      hatch: ctx.createPattern(hatch, 'repeat'), glow, glowBox: [cx - 0.019, cy - 0.019, 0.038, 0.038], reliefBox: [rx0, ry0, rx1 - rx0, ry1 - ry0],
+    };
+    relief.onload = schedule;
+    relief.src = `${BASE}/atlas/relief.webp`;
+    // the land plain, once, as a picture of the lives' part of the world (zoom 4): what shows beyond the full picture in flight
+    const [ux0, uy0] = uOf(72, -100), [ux1, uy1] = uOf(-12, 100), us = 4096;
+    under.width = Math.round((ux1 - ux0) * us);
+    under.height = Math.round((uy1 - uy0) * us);
+    const uc = under.getContext('2d');
+    uc.setTransform(us, 0, 0, us, -ux0 * us, -uy0 * us);
+    uc.fillStyle = '#1f1812'; uc.fill(art.land[1], 'evenodd');
+    uc.fillStyle = '#0a0c0e'; uc.fill(art.lakes, 'evenodd');
+    art.underBox = [ux0, uy0, ux1 - ux0, uy1 - uy0];
+    const label = (at, text, className) => L.marker(at, {
+      pane: 'atlas-labels', interactive: false, keyboard: false,
+      icon: L.divIcon({ className: `lm-atlas-label ${className}`, iconSize: null, html: `<span>${esc(text)}</span>` }),
+    }).addTo(map);
+    Object.entries(SEAS).forEach(([k, at]) => label(at, T.seas[k], 'sea'));
+    data.ranges.filter(g => g.name).forEach(g => label([g.at[1], g.at[0]], g.name[LANG] ?? g.name.en, 'range'));
+    paintAtlas();
+  };
+  const line = pts => { // a route or trail: its path and length, in map units
+    const u = pts.map(q => uOf(q.lat, q.lng));
+    let len = 0;
+    for (let i = 1; i < u.length; i++) len += Math.hypot(u[i][0] - u[i - 1][0], u[i][1] - u[i - 1][1]);
+    return { path: shape([u], 0, false), len };
+  };
+  const setTrail = pts => { const t = line(pts); paint.trail = t.path; paint.len = t.len; schedule(); };
+  const schedule = () => { if (!paintRaf) paintRaf = requestAnimationFrame(paintAtlas); };
+  // The atlas in full detail is painted once whenever the map comes to rest, onto a picture a little larger than the
+  // screen; while the camera moves, that picture is only moved and scaled, over a plain fill of the land that covers
+  // whatever comes into view. Repainting every coast and river in every frame of a flight was too slow.
+  const PAD = 0.35, held = document.createElement('canvas'), hctx = held.getContext('2d'), under = document.createElement('canvas');
+  let rest = null, moving = false; // rest: the view the picture was painted for
+  const drawArt = (c, s, tx, ty, w, h, dpr, full) => { // the land and water, on canvas c, for a view (in screen pixels)
+    const px = v => v / s, land = art.land[Math.min(2, (map.getZoom() < 4 ? 2 : map.getZoom() < 6 ? 1 : 0) + (full ? 0 : 1))];
+    art.hatch.setTransform(new DOMMatrix([1 / s, 0, 0, 1 / s, 0, 0])); // the hatching keeps its size on screen
+    c.lineJoin = c.lineCap = 'round';
+    for (let k = Math.floor(-tx / s); k <= Math.floor((w - tx) / s); k++) { // k: a copy of the world beside this one
+      c.setTransform(s * dpr, 0, 0, s * dpr, (tx + k * s) * dpr, ty * dpr);
+      if (!full) { c.fillStyle = '#1f1812'; c.fill(land, 'evenodd'); c.fillStyle = '#0a0c0e'; c.fill(art.lakes, 'evenodd'); continue; }
+      c.strokeStyle = 'rgba(242,182,50,.06)'; c.lineWidth = px(11); c.stroke(land); // the sea's waterline, half under the land
+      c.fillStyle = '#1f1812'; c.fill(land, 'evenodd');
+      c.strokeStyle = 'rgba(242,182,50,.45)'; c.lineWidth = px(0.9); c.stroke(land);
+      c.globalCompositeOperation = 'source-atop'; // on the land only
+      c.fillStyle = art.glow; c.fillRect(...art.glowBox);
+      c.fillStyle = art.hatch; c.fill(art.ranges);
+      if (relief.naturalWidth) { c.globalAlpha = 0.5; c.globalCompositeOperation = 'screen'; c.drawImage(relief, ...art.reliefBox); c.globalAlpha = 1; }
+      c.globalCompositeOperation = 'source-over';
+      c.fillStyle = '#0a0c0e'; c.fill(art.lakes, 'evenodd');
+      c.strokeStyle = 'rgba(242,182,50,.3)'; c.lineWidth = px(0.7); c.stroke(art.lakes);
+      c.strokeStyle = 'rgba(127,168,187,.4)'; c.lineWidth = px(0.9); c.stroke(art.rivers);
+    }
+  };
+  function paintAtlas() {
+    cancelAnimationFrame(paintRaf);
+    paintRaf = 0;
+    if (!map || cv.hidden) return;
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = moving ? 1 : Math.min(devicePixelRatio || 1, 1.5); // in motion, fewer pixels to fill
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    const s = map.options.crs.scale(map.getZoom()), o = map.getPixelOrigin(), l = map.containerPointToLayerPoint([0, 0]);
+    const tx = -o.x - l.x, ty = -o.y - l.y, px = v => v / s; // the screen is the world, scaled by s and moved by tx, ty
+    if (art) {
+      if (!moving && !(rest && rest.s === s && rest.tx === tx && rest.ty === ty)) { // at rest somewhere new: paint the picture
+        const pw = w * PAD, ph = h * PAD;
+        held.width = Math.round((w + 2 * pw) * dpr);
+        held.height = Math.round((h + 2 * ph) * dpr);
+        drawArt(hctx, s, tx + pw, ty + ph, w + 2 * pw, h + 2 * ph, dpr, true);
+        rest = { s, tx, ty, pw, ph, w, h };
+      }
+      if (rest) {
+        const k = s / rest.s, x = (-rest.pw - rest.tx) * k + tx, y = (-rest.ph - rest.ty) * k + ty; // where the picture lies now
+        const pw = (rest.w + 2 * rest.pw) * k, ph = (rest.h + 2 * rest.ph) * k;
+        if (x > 0 || y > 0 || x + pw < w || y + ph < h) { // part of the screen beyond it: the plain land there
+          ctx.save();
+          ctx.beginPath(); ctx.rect(0, 0, cv.width, cv.height); ctx.rect(x * dpr, y * dpr, pw * dpr, ph * dpr); ctx.clip('evenodd');
+          ctx.setTransform(s * dpr, 0, 0, s * dpr, tx * dpr, ty * dpr);
+          ctx.drawImage(under, ...art.underBox);
+          ctx.restore();
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(held, x * dpr, y * dpr, pw * dpr, ph * dpr);
+      } else drawArt(ctx, s, tx, ty, w, h, dpr, false);
+    }
+    ctx.setTransform(s * dpr, 0, 0, s * dpr, tx * dpr, ty * dpr);
+    ctx.lineJoin = ctx.lineCap = 'round';
+    if (paint.route) {
+      ctx.setLineDash([px(3), px(7)]);
+      ctx.strokeStyle = film ? 'rgba(242,182,50,.18)' : 'rgba(242,182,50,.32)'; ctx.lineWidth = px(1.5); ctx.stroke(paint.route);
+    }
+    if (paint.trail && paint.f > 0) { // drawn up to f of its length; a wide faint stroke under it is its glow
+      const dash = paint.f < 1 ? [paint.len * paint.f, paint.len * 2] : [];
+      ctx.setLineDash(dash);
+      ctx.globalAlpha = 0.22; ctx.strokeStyle = paint.accent; ctx.lineWidth = px(9); ctx.stroke(paint.trail);
+      ctx.globalAlpha = 1; ctx.lineWidth = px(film ? 3 : 2.5); ctx.stroke(paint.trail);
+    }
+    ctx.setLineDash([]);
+  }
+
 
   // How much of the map the panel (on the left, or on the right on right-to-left pages) and the timeline cover, so
   // the active place lands in the open part.
@@ -168,7 +350,7 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
   };
 
   // The route between two places: a gentle arc bowing north, as points along it (in the map's own projection)
-  const arc = (a, b, n = 48) => {
+  const arc = (a, b, n = ARC) => {
     const P = L.Projection.SphericalMercator, p0 = P.project(L.latLng(a)), p2 = P.project(L.latLng(b));
     const d = p2.subtract(p0), up = d.x < 0 ? -1 : 1;
     const c = p0.add(p2).divideBy(2).add(L.point(-d.y * up, d.x * up).multiplyBy(0.18)); // bowed by 0.18 of the distance, northwards
@@ -180,23 +362,16 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
   const journey = upto => { const pts = placesInOrder(upto); return pts.slice(1).flatMap((b, k) => arc(pts[k], b).slice(k ? 1 : 0)); };
 
   // The trail shown up to a fraction f of its length (1: all of it)
-  const drawn = f => {
-    const path = done?.getElement();
-    if (!path) return;
-    path.setAttribute('pathLength', 1);
-    path.style.strokeDasharray = f < 1 ? '1' : '';
-    path.style.strokeDashoffset = f < 1 ? 1 - f : '';
-  };
+  const drawn = f => { paint.f = f; schedule(); };
 
   // The film's sun travels one leg, eased as Leaflet eases the camera's flight (a frame's time can fall just before t0,
-  // hence the clamp). The trail is laid down whole at the start and revealed along its length: Leaflet redraws a line
-  // only when the camera stops, and redrawn mid-flight it drifted from the sun.
+  // hence the clamp). The trail is laid down whole at the start and revealed along its length.
   const travel = (base, leg, ms) => {
     const line = [...base, ...leg], P = L.Projection.SphericalMercator, pts = line.map(q => P.project(L.latLng(q)));
     const len = [0]; // the length along the line to each point
     for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distanceTo(pts[i - 1]));
     const total = len.at(-1) || 1;
-    done.setLatLngs(line);
+    setTrail(line);
     drawn(len[base.length] / total);
     const t0 = performance.now();
     const step = now => {
@@ -215,14 +390,20 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
   };
 
   const buildMapLayers = () => {
-    [...Object.values(markers), route, done, traveller, ...[...marks, ...lines, ...areas].map(x => x.layer)].forEach(x => x?.remove());
+    [...Object.values(markers), traveller, ...[...marks, ...lines, ...areas, ...prints, ...meets].map(x => x.layer)].forEach(x => x?.remove());
     markers = {};
-    route = done = traveller = null;
+    traveller = way = paint.route = paint.trail = null;
+    scrubbing = null;
     const memory = story.kind === 'memory';
+    if (memory) tiles.addTo(map); else tiles.remove();
+    cv.hidden = memory;
+    paint.accent = film ? '#f2b632' : getComputedStyle(dlg).getPropertyValue('--accent').trim() || '#f2b632';
+    if (credited === memory) { map.attributionControl[memory ? 'removeAttribution' : 'addAttribution'](ATLAS); credited = !memory; }
     const pin = p => L.divIcon({
       className: `lm-pin${p.approx ? ' approx' : ''}${p.site ? ' site' : ''}`, iconSize: [20, 20], iconAnchor: [10, 10],
-      html: `<span class="lm-dot">${memory ? '' : sun('lm-pin-sun')}</span><span class="lm-label">${esc(p.name)}</span>`,
+      html: `<span class="lm-dot">${memory ? '' : sun('lm-pin-sun')}</span><span class="lm-label">${esc(p.name)}${visits(p) > 1 ? ` <i class="lm-visits">×${digits(visits(p), LANG)}</i>` : ''}</span>`,
     });
+    const visits = p => (memory ? 1 : chapters.filter(c => story.places[c.place] === p).length); // a life's stops show how often it came back
     const used = [...new Set(chapters.map(c => c.place).filter(Boolean))];
     used.forEach(pid => {
       const p = story.places[pid];
@@ -250,13 +431,55 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
       return [{ chapter: i, layer: L.circle(centre, { radius, className: 'lm-area', interactive: false }).addTo(map) }];
     });
     if (!memory) { // a life: the whole journey faintly, the travelled part bright
-      route = L.polyline(journey(chapters.length - 1), { className: 'lm-route', interactive: false, noClip: true }).addTo(map);
-      done = L.polyline([], { className: 'lm-done', interactive: false, noClip: true }).addTo(map); // unclipped: whole while the camera flies
+      const pts = journey(chapters.length - 1);
+      paint.route = line(pts).path;
+      if (pts.length > 1) { // the route as one line, for the sun in a hand: its points, the length to each, and each chapter's stop on it
+        const P = L.Projection.SphericalMercator, xy = pts.map(q => P.project(q)), len = [0];
+        for (let k = 1; k < xy.length; k++) len.push(len[k - 1] + xy[k].distanceTo(xy[k - 1]));
+        way = { pts, len, total: len.at(-1) || 1, stop: chapters.map((c, k) => Math.max(0, placesInOrder(k).length - 1) * ARC) };
+      }
+      setTrail([]);
       const start = placesInOrder(chapters.length - 1)[0];
-      if (film && start) traveller = L.marker(start, {
-        icon: L.divIcon({ className: 'lm-traveller', iconSize: [64, 64], iconAnchor: [32, 32], html: sun('lm-traveller-sun') }),
-        interactive: false, keyboard: false, zIndexOffset: 2000,
-      }).addTo(map);
+      if (film && start) {
+        traveller = L.marker(start, {
+          icon: L.divIcon({ className: 'lm-traveller', iconSize: [64, 64], iconAnchor: [32, 32], html: sun('lm-traveller-sun') }),
+          interactive: false, keyboard: false, zIndexOffset: 2000,
+        }).addTo(map);
+        grab(traveller.getElement());
+      }
+      // the pictures, as prints at their places, shown once the story reaches them
+      prints = chapters.flatMap((c, i) => {
+        const at = c.media && placesInOrder(i).at(-1);
+        if (!at) return [];
+        const [w, h] = c.media.size;
+        const layer = L.marker(at, {
+          interactive: false, keyboard: false, zIndexOffset: 900,
+          icon: L.divIcon({ className: 'lm-print-pin', iconSize: [0, 0], html: `<button type="button" class="lm-print" style="--r:${(i * 5) % 11 - 5}deg"><img src="${BASE}${c.media.src}" alt="" width="${w}" height="${h}" decoding="async"><span class="sr-only">${esc(T.openPicture)}: ${esc(c.media.caption || c.media.alt)}</span></button>` }),
+        }).addTo(map);
+        const b = layer.getElement().querySelector('button');
+        L.DomEvent.disableClickPropagation(b);
+        b.addEventListener('click', () => showPrint(c.media, b));
+        return [{ layer, chapter: i }];
+      });
+      // where this life meets another (LINKS' meet, in src/data/life-stories.js): that life's sun beside this one, to follow it
+      const shown = {};
+      meets = RELATED.filter(l => l.meet && (l.a === storyId || l.b === storyId)).flatMap(l => {
+        const to = l.a === storyId ? l.b : l.a, other = LIFE_STORIES[to];
+        const here = LIFE_STORIES[storyId].chapters.findIndex(c => c.title.en === l.meet[storyId]);
+        const there = other.chapters.findIndex(c => c.title.en === l.meet[to]);
+        const at = placesInOrder(here).at(-1); // beside this life's own sun, where the camera is
+        if (here < 0 || there < 0 || !at) return [];
+        const k = shown[here] = (shown[here] ?? -1) + 1; // several lives met at once stand one above another
+        const layer = L.marker(at, {
+          interactive: false, keyboard: false, zIndexOffset: 1500,
+          icon: L.divIcon({ className: 'lm-meet-pin', iconSize: [0, 0], html: `<button type="button" class="lm-meet" style="--k:${k}">${sun('lm-meet-sun')}<span>${esc(STORIES[to].name)}</span></button>` }),
+        }).addTo(map);
+        const b = layer.getElement().querySelector('button');
+        b.setAttribute('aria-label', T.follow(STORIES[to].name));
+        L.DomEvent.disableClickPropagation(b);
+        b.addEventListener('click', () => { open(to, b, { at: there }); ui.play.focus(); });
+        return [{ layer, chapter: here }];
+      });
     }
     // the whole view: the places of a life, or a record's villages and towns (its camps and graves lie far away)
     const framed = [...new Set([...used, ...(story.marks || []).map(m => m.place)])].filter(pid => !story.places[pid].site);
@@ -342,7 +565,7 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
     media.hidden = !c.media;
     if (c.media) {
       const [width, height] = c.media.size; // the space is kept before the picture arrives, so the text below stays put
-      Object.assign(media.querySelector('img'), { width, height, src: import.meta.env.BASE_URL.replace(/\/$/, '') + c.media.src, alt: c.media.alt });
+      Object.assign(media.querySelector('img'), { width, height, src: BASE + c.media.src, alt: c.media.alt });
       media.querySelector('figcaption').textContent = [c.media.caption, c.media.credit].filter(Boolean).join(' · ');
     }
 
@@ -363,7 +586,7 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
   };
 
   // One step of the story: map, markers, route, panel and timeline all follow `i`.
-  const go = (i, { fromRange = false } = {}) => {
+  const go = (i, { fromRange = false, still = false } = {}) => { // still: the sun is in a hand; leave it and the camera
     i = Math.max(0, Math.min(chapters.length - 1, i));
     if (i === active && !fromRange) return;
     const before = active;
@@ -395,6 +618,9 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
     dlg.classList.toggle('lm-names', !!c.names);
     lines.forEach(l => { const path = l.layer.getElement(); path?.classList.toggle('shown', i >= l.chapter); path?.classList.toggle('now', i === l.chapter); });
     areas.forEach(a => { const path = a.layer.getElement(); path?.classList.toggle('shown', i === a.chapter); path?.classList.toggle('past', i > a.chapter); });
+    prints.forEach(p => p.layer.getElement()?.classList.toggle('shown', i >= p.chapter));
+    meets.forEach(m => m.layer.getElement()?.classList.toggle('shown', i === m.chapter));
+    if (still) return;
     cancelAnimationFrame(travelRaf);
     travelMs = 0;
     const from = before >= 0 && placesInOrder(before).at(-1), to = placesInOrder(i).at(-1);
@@ -404,12 +630,97 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
       fly(c, travelMs / 1000);
       return;
     }
-    done?.setLatLngs(journey(i));
+    if (story.kind !== 'memory') setTrail(journey(i));
     drawn(1);
     if (traveller && to) traveller.setLatLng(to);
     fly(c);
   };
   const pct = pos => { const first = +ui.range.min, last = +ui.range.max; return `${last > first ? (pos - first) / (last - first) * 100 : 0}%`; };
+
+  // ---------- the sun in a hand: drag it along the route, or move the timeline, and the life follows ----------
+  const pointAt = s => {
+    const j = Math.min(Math.floor(s), way.pts.length - 1), a = way.pts[j], b = way.pts[j + 1] ?? a, f = s - j;
+    return L.latLng(a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f);
+  };
+  const scrub = s => {
+    const j = Math.min(Math.floor(s), way.len.length - 1);
+    traveller.setLatLng(pointAt(s));
+    drawn((way.len[j] + ((way.len[j + 1] ?? way.len[j]) - way.len[j]) * (s - j)) / way.total);
+  };
+  const chapterAt = s => { // the first chapter at the stop nearest the sun
+    const near = way.stop.reduce((a, v) => (Math.abs(v - s) <= Math.abs(a - s) ? v : a), way.stop[0]);
+    return way.stop.indexOf(near);
+  };
+  // the point of the route nearest the pointer, preferring the stretch the sun is already on (a route can cross itself)
+  const nearest = (p, from) => {
+    let best = Infinity, s = from, a = map.latLngToContainerPoint(way.pts[0]);
+    for (let j = 1; j < way.pts.length; j++) {
+      const b = map.latLngToContainerPoint(way.pts[j]), d = b.subtract(a), dd = d.x * d.x + d.y * d.y;
+      const t = dd ? Math.max(0, Math.min(1, ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / dd)) : 0;
+      const cost = a.add(d.multiplyBy(t)).distanceTo(p) + Math.abs(j - 1 + t - from) * 0.25;
+      if (cost < best) { best = cost; s = j - 1 + t; }
+      a = b;
+    }
+    return s;
+  };
+  const startScrub = () => {
+    stopPlay();
+    clearTimeout(cardTimer);
+    cancelAnimationFrame(travelRaf);
+    map.stop();
+    dlg.classList.remove('card', 'ended');
+    dlg.classList.add('dragging');
+    setTrail(way.pts);
+    scrubbing = way.stop[Math.max(active, 0)];
+  };
+  const moveScrub = s => { scrubbing = s; scrub(s); const i = chapterAt(s); if (i !== active) go(i, { still: true }); };
+  const settle = () => { // let go: the sun slides to its chapter's place, and the camera follows
+    const s0 = scrubbing, s1 = way.stop[active], t0 = performance.now();
+    scrubbing = null;
+    dlg.classList.remove('dragging');
+    cancelAnimationFrame(travelRaf);
+    const step = now => {
+      const t = Math.min(1, Math.max(0, (now - t0) / 450));
+      scrub(s0 + (s1 - s0) * (1 - (1 - t) ** 3));
+      if (t < 1) travelRaf = requestAnimationFrame(step);
+      else { setTrail(journey(active)); drawn(1); }
+    };
+    travelRaf = requestAnimationFrame(step);
+    fly(chapters[active]);
+  };
+  const grab = node => {
+    node.title = T.drag;
+    L.DomEvent.disableClickPropagation(node);
+    node.addEventListener('pointerdown', e => {
+      if (!way || e.button > 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      node.setPointerCapture(e.pointerId);
+      map.dragging.disable();
+      startScrub();
+    });
+    node.addEventListener('pointermove', e => { if (scrubbing != null && node.hasPointerCapture(e.pointerId)) moveScrub(nearest(map.mouseEventToContainerPoint(e), scrubbing)); });
+    const end = e => { if (scrubbing == null || !node.hasPointerCapture(e.pointerId)) return; map.dragging.enable(); settle(); };
+    node.addEventListener('pointerup', end);
+    node.addEventListener('pointercancel', end);
+  };
+
+  // ---------- a picture, opened from its print on the map ----------
+  const view = $('.lm-print-view');
+  let printFrom = null;
+  const showPrint = (m, from) => {
+    stopPlay();
+    printFrom = from;
+    const [width, height] = m.size;
+    Object.assign(view.querySelector('img'), { width, height, src: BASE + m.src, alt: m.alt });
+    view.querySelector('figcaption').textContent = [m.caption, m.credit].filter(Boolean).join(' · ');
+    view.hidden = false;
+    view.querySelector('.lm-print-close').focus();
+  };
+  const hidePrint = () => { if (view.hidden) return; view.hidden = true; printFrom?.focus(); printFrom = null; };
+  view.querySelector('.lm-print-close').addEventListener('click', hidePrint);
+  view.addEventListener('click', e => { if (e.target === view) hidePrint(); });
+  dlg.addEventListener('cancel', e => { if (!view.hidden) { e.preventDefault(); hidePrint(); } }); // Esc closes the picture first
 
   // ---------- guided tour; a life plays as a film ----------
   const stopPlay = () => {
@@ -477,10 +788,20 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
     const v = +ui.range.value;
     let i = 0;
     chapters.forEach((c, k) => { if (c.pos <= v + 1e-6) i = k; });
-    go(i, { fromRange: true });
+    if (traveller && way) { // the sun follows the slider along the route, between its chapters' stops
+      if (scrubbing == null) startScrub();
+      const c = chapters[i], n = chapters[i + 1];
+      scrubbing = n && n.pos > c.pos ? way.stop[i] + (way.stop[i + 1] - way.stop[i]) * (v - c.pos) / (n.pos - c.pos) : way.stop[i];
+      scrub(scrubbing);
+      if (i !== active) go(i, { fromRange: true, still: true });
+    } else if (i !== active) go(i, { fromRange: true });
     if (!chapters[i].undated && !story.even) ui.year.textContent = digits(Math.round(v), LANG);
   });
-  ui.range.addEventListener('change', () => { ui.range.value = chapters[active].pos; ui.year.textContent = chapters[active].when; });
+  ui.range.addEventListener('change', () => {
+    ui.range.value = chapters[active].pos;
+    ui.year.textContent = chapters[active].when;
+    if (scrubbing != null) settle();
+  });
   // Arrow keys step chapter by chapter instead of by fractions of a year.
   ui.range.addEventListener('keydown', e => {
     const d = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
@@ -491,6 +812,8 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
 
   // ---------- open / close ----------
   const close = () => {
+    clearTimeout(coverTimer);
+    root.classList.remove('lm-covered'); // the page shows again as the iris closes
     stopPlay();
     clearTimeout(cardTimer);
     cancelAnimationFrame(travelRaf);
@@ -506,14 +829,18 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
     ui.play.focus(); // the button pressed is gone
   });
   dlg.addEventListener('close', () => {
+    clearTimeout(coverTimer);
+    root.classList.remove('lm-covered');
     document.dispatchEvent(new Event('motion')); // the hero and the embers behind may move again (hero3d.js, site.js)
     stopPlay(); clearTimeout(cardTimer); cancelAnimationFrame(travelRaf); dlg.classList.remove('closing');
     history.replaceState(null, '', location.pathname + location.search); // the address loses the story's link
   });
 
-  const open = async (id, origin) => {
+  const open = async (id, origin, { at } = {}) => { // at: a chapter to begin from, coming from another life
     story = STORIES[id];
     if (!story) return;
+    storyId = id;
+    view.hidden = true;
     if (!dlg.isConnected) document.body.append(dlg);
     const box = origin?.getBoundingClientRect(), r = box && box.bottom > 0 && box.top < innerHeight ? box : null; // the iris opens from the button, if it is in view
     dlg.style.setProperty('--ox', r ? `${r.left + r.width / 2}px` : '50%');
@@ -531,7 +858,12 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
     active = -1;
     fillFigure(story, id);
     dlg.classList.remove('closing');
-    if (!dlg.open) { dlg.showModal(); document.dispatchEvent(new Event('motion')); } // already open when one life leads to another; the page behind rests
+    if (!dlg.open) { // (already open when one life leads to another)
+      dlg.showModal();
+      document.dispatchEvent(new Event('motion')); // the page behind rests (hero3d.js, site.js)
+      clearTimeout(coverTimer); // and once the iris has opened over it, it is hidden: even still, its effects cost every frame of a flight
+      coverTimer = setTimeout(() => { if (dlg.open && !dlg.classList.contains('closing')) root.classList.add('lm-covered'); }, reduce ? 0 : 1000);
+    }
     history.replaceState(null, '', `#${id}`); // a link to this story, to share (see the end of this file)
     ui.panel.scrollTop = 0;
     go(0);
@@ -541,6 +873,7 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
       L = await loadLeaflet();
     } catch {
       $('.lm-offline').hidden = false;
+      if (at != null) { dlg.classList.remove('card'); go(at); }
       if (film) cardTimer = setTimeout(begin, CARD_MS); // no map: the story still plays
       return;
     }
@@ -550,7 +883,8 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
     buildMapLayers();
     const first = active;
     active = -1;
-    if (film) cardTimer = setTimeout(begin, CARD_MS);
+    if (at != null) { dlg.classList.remove('card'); go(at); if (film) play(); }
+    else if (film) cardTimer = setTimeout(begin, CARD_MS);
     else setTimeout(() => go(first), reduce ? 0 : 450); // a beat on the whole life, then into the first place
   };
 
