@@ -472,7 +472,10 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     setTimeout(() => dlg.close(), 480); // not animationend: it never fires when motion is reduced
   };
   $('.lm-close').addEventListener('click', close);
-  dlg.addEventListener('close', () => { stopPlay(); clearTimeout(cardTimer); cancelAnimationFrame(travelRaf); dlg.classList.remove('closing'); });
+  dlg.addEventListener('close', () => {
+    stopPlay(); clearTimeout(cardTimer); cancelAnimationFrame(travelRaf); dlg.classList.remove('closing');
+    history.replaceState(null, '', location.pathname + location.search); // the address loses the story's link
+  });
 
   const open = async (id, origin) => {
     story = STORIES[id];
@@ -495,6 +498,7 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     fillFigure(story);
     dlg.classList.remove('closing');
     dlg.showModal();
+    history.replaceState(null, '', `#${id}`); // a link to this story, to share (see the end of this file)
     ui.panel.scrollTop = 0;
     go(0);
 
@@ -528,4 +532,9 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     card.classList.add('has-story');
     card.addEventListener('click', () => open(card.dataset.story, card));
   });
+
+  // a story's own link (/#khani, /ckb/#anfal) opens it
+  const fromLink = () => { const id = decodeURIComponent(location.hash.slice(1)); if (STORIES[id] && !dlg.open) open(id); };
+  addEventListener('hashchange', fromLink);
+  fromLink();
 })();
