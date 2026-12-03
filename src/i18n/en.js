@@ -93,7 +93,7 @@ export default {
     eyebrow: 'html:<span class="n">V</span> The new day <span lang="ckb" dir="rtl">نەورۆز</span>',
     title: 'Newroz', titleLang: 'ckb-Latn',
     prose: [
-      'Legend tells of Zahhak, a tyrant king, and of Kawa the blacksmith, who rose against him. When the tyrant fell, fires were lit on the mountaintops to carry the news from valley to valley. Kurds have lit them every spring since.',
+      'Legend tells of Zahhak, a tyrant king, and of Kawa the blacksmith, who rose against him. When the tyrant fell, fires were lit on the mountaintops to carry the news from valley to valley. Kurds light them every spring.',
       'Newroz means “new day”. In Akre, thousands climb the mountainside with torches until the whole slope glows like a river of fire.',
     ],
     aside: 'The sun at the heart of the Kurdish flag has 21 rays, often said to recall the 21st of March.',
