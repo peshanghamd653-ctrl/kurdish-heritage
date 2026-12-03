@@ -7,12 +7,13 @@
  * travels the real map along the life's route, drawing a gold trail, while each chapter is a large caption, held as
  * long as it takes to read; a closing card offers to watch again or to read the whole story in the panel (.reading).
  * Leaflet is a separate chunk loaded the first time a map opens, so the page itself stays light. */
-import { LIFE_STORIES } from '../data/life-stories.js';
+import { LIFE_STORIES, LINKS } from '../data/life-stories.js';
 import { MEMORY_STORIES } from '../data/memory-stories.js';
 import { digits, localize, pageLang, typeName, ui as texts } from '../i18n/ui.js';
 
 const LANG = pageLang(), T = texts().map; // the page's language, and the dialog's texts in it
 const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every { en, ckb, ar } as its text in LANG
+const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
 
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -58,6 +59,7 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
           <button type="button" class="lm-btn lm-play lm-again">${esc(texts().again)}</button>
           <button type="button" class="lm-btn lm-readall">${esc(T.read)}</button>
         </p>
+        <p class="lm-card-related"><span>${esc(T.related)}</span></p>
       </header>
       <article class="lm-chapter" aria-live="polite">
         <p class="lm-ghost" lang="ckb" dir="rtl" aria-hidden="true"></p>
@@ -75,6 +77,7 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
         <button type="button" class="lm-btn lm-next" aria-label="${esc(T.next)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       <details class="lm-works"><summary>${esc(T.works)}</summary><ul></ul></details>
+      <nav class="lm-related" aria-labelledby="lm-related-h"><h2 id="lm-related-h">${esc(T.related)}</h2><ul></ul></nav>
       <p class="lm-sources"></p>
       <p class="lm-offline" hidden>${esc(T.offline)}</p>
     </aside>
@@ -249,7 +252,7 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
   };
 
   // ---------- panel + timeline ----------
-  const fillFigure = s => {
+  const fillFigure = (s, id) => {
     $('.lm-ku').textContent = LANG === 'ckb' ? '' : s.ku || ''; // the name in Sorani, unless the page already is
     $('#lm-name').textContent = s.name;
     $('.lm-meta').textContent = [s.native, s.years, s.role].filter(Boolean).join(' · ');
@@ -265,6 +268,13 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     works.hidden = !s.works?.length;
     works.querySelector('ul').replaceChildren(...(s.works || []).map(w =>
       el('li', {}, el('b', { textContent: w.title }), w.when ? ` (${w.when})` : '', w.note ? el('span', { textContent: ` ${w.note}` }) : '')));
+
+    // related lives: in the panel with the reason; on the film's closing card, the names only
+    const related = RELATED.filter(l => l.a === id || l.b === id).map(l => ({ to: l.a === id ? l.b : l.a, why: l.why }));
+    const link = r => { const b = el('button', { type: 'button', className: 'lm-goto', textContent: STORIES[r.to].name, title: r.why }); b.dataset.to = r.to; return b; };
+    $('.lm-related').hidden = $('.lm-card-related').hidden = !related.length;
+    $('.lm-related ul').replaceChildren(...related.map(r => el('li', {}, link(r), el('span', { textContent: r.why }))));
+    $('.lm-card-related').replaceChildren($('.lm-card-related span'), ...related.map(link));
 
     const sources = $('.lm-sources');
     sources.replaceChildren(T.sources);
@@ -472,6 +482,12 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     setTimeout(() => dlg.close(), 480); // not animationend: it never fires when motion is reduced
   };
   $('.lm-close').addEventListener('click', close);
+  dlg.addEventListener('click', e => { // a related life opens in its place
+    const b = e.target.closest('.lm-goto');
+    if (!b) return;
+    open(b.dataset.to, b);
+    ui.play.focus(); // the button pressed is gone
+  });
   dlg.addEventListener('close', () => {
     stopPlay(); clearTimeout(cardTimer); cancelAnimationFrame(travelRaf); dlg.classList.remove('closing');
     history.replaceState(null, '', location.pathname + location.search); // the address loses the story's link
@@ -495,9 +511,9 @@ const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every
     ui.read.textContent = T.read;
     chapters = prepare(story.chapters);
     active = -1;
-    fillFigure(story);
+    fillFigure(story, id);
     dlg.classList.remove('closing');
-    dlg.showModal();
+    if (!dlg.open) dlg.showModal(); // already open when one life leads to another
     history.replaceState(null, '', `#${id}`); // a link to this story, to share (see the end of this file)
     ui.panel.scrollTop = 0;
     go(0);

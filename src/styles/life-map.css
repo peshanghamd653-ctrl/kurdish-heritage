@@ -151,6 +151,14 @@ html[dir="rtl"] .lm-ku { text-align: right; }
 .lm-works b { font: 600 1rem var(--serif); }
 .lm-works li { color: #ddd2bf; font-size: .9rem; }
 .lm-works li span { color: var(--muted); }
+/* related lives: each name opens that life; the panel gives the reason, the film's closing card the names only */
+.lm-related h2 { color: var(--gold); font: 500 .72rem var(--sans); letter-spacing: .2em; text-transform: uppercase; }
+.lm-related ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.lm-related li { color: var(--muted); font-size: .86rem; }
+.lm-related li span { display: block; margin-top: 2px; }
+.lm-goto { padding: 0; border: 0; background: none; color: var(--cream); font: 600 1rem var(--serif); text-decoration: underline; text-decoration-color: #f2b63288; text-underline-offset: 4px; cursor: pointer; }
+.lm-goto:hover, .lm-goto:focus-visible { color: var(--gold); }
+.lm-card-related { display: none; }
 .lm-sources, .lm-offline { color: var(--muted); font-size: .76rem; }
 .lm-sources a { color: #e6dccb; }
 .lm-offline { padding: 10px 12px; border: 1px solid #f2b63244; border-radius: 6px; color: var(--cream); }
@@ -188,7 +196,7 @@ html[dir="rtl"] .lm-ku { text-align: right; }
 .lm.film .lm-shade { background: linear-gradient(to top, #0b0907f5 0, #0b0907b8 30%, transparent 62%), radial-gradient(130% 100% at 62% 40%, transparent 52%, #0b0907d8); }
 html[dir="rtl"] .lm.film .lm-shade { background: linear-gradient(to top, #0b0907f5 0, #0b0907b8 30%, transparent 62%), radial-gradient(130% 100% at 38% 40%, transparent 52%, #0b0907d8); }
 .lm.film:not(.reading) .lm-panel { display: contents; } /* its parts take their own places over the map */
-.lm.film:not(.reading) :is(.lm-works, .lm-sources) { display: none; }
+.lm.film:not(.reading) :is(.lm-works, .lm-sources, .lm-related) { display: none; }
 .lm.film:not(.reading) .lm-map .leaflet-control-zoom { display: none; } /* the film moves the camera; reading brings the buttons back */
 .lm.film:not(.reading) .lm-chapter {
   position: absolute; z-index: 2; inset-inline-start: clamp(16px, 2.5vw, 36px); bottom: 136px; width: min(640px, 54vw);
@@ -217,6 +225,8 @@ html[dir="rtl"] .lm.film .lm-shade { background: linear-gradient(to top, #0b0907
 .lm.film.card .lm-meta { margin-top: 14px; }
 .lm.film.card .lm-intro { max-width: 46ch; margin-top: 18px; font-size: 1.05rem; }
 .lm.film.ended .lm-card-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 28px; }
+.lm.film.ended .lm-card-related:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 20px; max-width: 60ch; margin-top: 26px; }
+.lm-card-related span { flex-basis: 100%; color: var(--muted); font: 500 .68rem var(--sans); letter-spacing: .2em; text-transform: uppercase; }
 /* the places appear as the journey reaches them; the travelling sun is the current one */
 .lm.film .lm-pin-sun { display: none; }
 .lm.film .lm-pin { transition: opacity .6s; }

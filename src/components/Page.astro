@@ -11,7 +11,7 @@ import '../styles/site.css';
 import '../styles/life-map.css';
 import { Picture, getImage } from 'astro:assets';
 import { FIGURES } from '../data/figures.js';
-import { LIFE_STORIES } from '../data/life-stories.js';
+import { LIFE_STORIES, LINKS } from '../data/life-stories.js';
 import { MEMORY_STORIES } from '../data/memory-stories.js';
 import { PAGE, h } from '../i18n/index.js';
 import { LANGS, UI, tx } from '../i18n/ui.js';
@@ -64,6 +64,7 @@ for (const [id, s] of Object.entries<any>({ ...LIFE_STORIES, ...MEMORY_STORIES }
     if (typeof c.year === 'number') { if (c.year < last) fail('out of date order'); last = c.year; }
   });
 }
+for (const l of LINKS) if (!LIFE_STORIES[l.a] || !LIFE_STORIES[l.b] || !l.why) throw new Error(`related lives ${l.a}–${l.b}: both must be life stories, with a reason`);
 // II. Through time, as an excavation: the newest layer on top, each one down older. The texts are in t.time.layers, in
 // this order; the years ago are counted from the build year.
 const NOW = new Date().getFullYear();
