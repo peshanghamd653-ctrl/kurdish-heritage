@@ -59,6 +59,7 @@
 
 /* route: the whole life faintly, the travelled part bright */
 .lm-route { stroke: #f2b632; stroke-opacity: .3; stroke-width: 1.5; stroke-dasharray: 3 7; fill: none; }
+.lm-map .leaflet-overlay-pane svg { overflow: visible; } /* the journey lines are unclipped (life-map.js); let them show past the layer's box */
 .lm-done { stroke: var(--accent); stroke-opacity: .95; stroke-width: 2.5; stroke-linecap: round; fill: none; filter: drop-shadow(0 0 6px #0008); }
 
 /* a chapter's picture (licensed, credited) */

@@ -179,15 +179,31 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
   };
   const journey = upto => { const pts = placesInOrder(upto); return pts.slice(1).flatMap((b, k) => arc(pts[k], b).slice(k ? 1 : 0)); };
 
-  // The film's sun travels one leg, the trail drawing behind it, eased as Leaflet eases the camera's flight (a frame's
-  // time can fall just before t0, hence the clamp)
+  // The trail shown up to a fraction f of its length (1: all of it)
+  const drawn = f => {
+    const path = done?.getElement();
+    if (!path) return;
+    path.setAttribute('pathLength', 1);
+    path.style.strokeDasharray = f < 1 ? '1' : '';
+    path.style.strokeDashoffset = f < 1 ? 1 - f : '';
+  };
+
+  // The film's sun travels one leg, eased as Leaflet eases the camera's flight (a frame's time can fall just before t0,
+  // hence the clamp). The trail is laid down whole at the start and revealed along its length: Leaflet redraws a line
+  // only when the camera stops, and redrawn mid-flight it drifted from the sun.
   const travel = (base, leg, ms) => {
+    const line = [...base, ...leg], P = L.Projection.SphericalMercator, pts = line.map(q => P.project(L.latLng(q)));
+    const len = [0]; // the length along the line to each point
+    for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + pts[i].distanceTo(pts[i - 1]));
+    const total = len.at(-1) || 1;
+    done.setLatLngs(line);
+    drawn(len[base.length] / total);
     const t0 = performance.now();
     const step = now => {
-      const t = Math.min(1, Math.max(0, (now - t0) / ms)), k = (1 - (1 - t) ** 1.5) * (leg.length - 1), j = Math.floor(k);
-      const at = j + 1 < leg.length ? L.latLng(leg[j].lat + (leg[j + 1].lat - leg[j].lat) * (k - j), leg[j].lng + (leg[j + 1].lng - leg[j].lng) * (k - j)) : leg[j];
-      traveller.setLatLng(at);
-      done.setLatLngs([...base, ...leg.slice(0, j + 1), at]);
+      const t = Math.min(1, Math.max(0, (now - t0) / ms)), k = (1 - (1 - t) ** 1.5) * (leg.length - 1), j = Math.floor(k), f = k - j;
+      const more = j + 1 < leg.length, i = base.length + j;
+      traveller.setLatLng(more ? L.latLng(leg[j].lat + (leg[j + 1].lat - leg[j].lat) * f, leg[j].lng + (leg[j + 1].lng - leg[j].lng) * f) : leg[j]);
+      drawn((len[i] + (more ? (len[i + 1] - len[i]) * f : 0)) / total);
       if (t < 1) travelRaf = requestAnimationFrame(step);
     };
     travelRaf = requestAnimationFrame(step);
@@ -234,8 +250,8 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
       return [{ chapter: i, layer: L.circle(centre, { radius, className: 'lm-area', interactive: false }).addTo(map) }];
     });
     if (!memory) { // a life: the whole journey faintly, the travelled part bright
-      route = L.polyline(journey(chapters.length - 1), { className: 'lm-route', interactive: false }).addTo(map);
-      done = L.polyline([], { className: 'lm-done', interactive: false }).addTo(map);
+      route = L.polyline(journey(chapters.length - 1), { className: 'lm-route', interactive: false, noClip: true }).addTo(map);
+      done = L.polyline([], { className: 'lm-done', interactive: false, noClip: true }).addTo(map); // unclipped: whole while the camera flies
       const start = placesInOrder(chapters.length - 1)[0];
       if (film && start) traveller = L.marker(start, {
         icon: L.divIcon({ className: 'lm-traveller', iconSize: [64, 64], iconAnchor: [32, 32], html: sun('lm-traveller-sun') }),
@@ -389,6 +405,7 @@ const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why }
       return;
     }
     done?.setLatLngs(journey(i));
+    drawn(1);
     if (traveller && to) traveller.setLatLng(to);
     fly(c);
   };
