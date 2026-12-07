@@ -141,7 +141,6 @@ const ARC = 48; // points along each leg of a journey
     }).on('tileerror', () => { $('.lm-offline').hidden = false; });
     ui.mapEl.prepend(cv);
     map.createPane('atlas-labels').style.zIndex = 230; // above tiles, below routes and places
-    loadAtlas().then(drawAtlas, () => { $('.lm-offline').hidden = false; });
     map.on('move viewreset resize', paintAtlas); // in step with the map: Leaflet moves it once a frame, in flight and in a drag
     map.on('movestart zoomstart', () => { moving = true; });
     map.on('moveend', () => { moving = false; paintAtlas(); }); // at rest: the full picture, painted afresh
@@ -158,7 +157,8 @@ const ARC = 48; // points along each leg of a journey
   const relief = new Image();
   const paint = { route: null, trail: null, len: 0, f: 1, accent: '#f2b632' }; // a life's whole route, and its trail drawn to f of len
   let atlas, art, paintRaf = 0;
-  const loadAtlas = () => atlas ??= fetch(`${BASE}/atlas/atlas.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))));
+  const loadAtlas = () => atlas ??= fetch(`${BASE}/atlas/atlas.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+    .catch(err => { atlas = null; throw err; }); // a failure is not kept: the next map tries again
   const unpack = q => { // [lon, lat, dlon, dlat, ...] in hundredths of a degree, to [lat, lon] pairs
     const pts = [];
     for (let i = 0, x = 0, y = 0; i < q.length; i += 2) { x += q[i]; y += q[i + 1]; pts.push([y / 100, x / 100]); }
@@ -848,7 +848,7 @@ const ARC = 48; // points along each leg of a journey
     stopPlay();
     clearTimeout(cardTimer);
     cancelAnimationFrame(travelRaf);
-    film = !reduce && story.kind !== 'memory';
+    film = !reduce && !root.classList.contains('paused') && story.kind !== 'memory'; // "Pause motion" (site.js) is heeded like reduced motion
     dlg.classList.toggle('film', film);
     dlg.classList.remove('reading', 'ended');
     dlg.classList.toggle('card', film); // the title card, until the film starts
@@ -879,6 +879,7 @@ const ARC = 48; // points along each leg of a journey
     }
     $('.lm-offline').hidden = true;
     if (!map) setupMap();
+    if (!art && story.kind !== 'memory') loadAtlas().then(d => { if (!art) drawAtlas(d); }, () => { $('.lm-offline').hidden = false; }); // the record keeps its tiles
     map.invalidateSize();
     buildMapLayers();
     const first = active;

@@ -359,6 +359,7 @@ html[dir="rtl"] .lm-meet span::after { content: ' ←'; }
 .lm-meet:is(:hover, :focus-visible) { border-color: var(--gold); color: var(--gold); }
 .lm-meet-sun { width: 30px; height: 30px; flex: none; fill: var(--red); }
 @media (prefers-reduced-motion: no-preference) { .lm-meet-sun { animation: lm-spin 30s linear infinite; } }
+.paused .lm :is(.lm-pin-sun, .lm-traveller-sun, .lm-meet-sun) { animation-play-state: paused; } /* "Pause motion" (site.js) */
 
 /* the page behind a fully open map is hidden: unseen, its effects still cost every frame of a flight (life-map.js) */
 html.lm-covered body > :not(dialog), html.lm-covered body::after { visibility: hidden; }
