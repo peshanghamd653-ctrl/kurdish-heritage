@@ -1,8 +1,9 @@
 """Build the life maps' drawn atlas: land, lakes, rivers and mountain ranges from Natural Earth (public domain), and a
 shaded relief of the Zagros from the hero's own heightmap.
 Usage: python3 tools/atlas.py <cache dir> public/atlas   (downloads four Natural Earth files, about 7.6 MB, once)
-Output: public/atlas/atlas.json (simplified lines and rings, each [lon, lat, lon, lat, ...] in hundredths of a degree
-        (about 1 km), the first pair whole and every next one as the difference from the one before)
+Output: public/atlas/atlas.json (simplified lines and rings, each [lon, lat, lon, lat, ...] in 1/SCALE of a degree
+        (1/100, about 1 km), the first pair whole and every next one as the difference from the one before; "scale"
+        gives SCALE, for life-map.js to read them back)
         public/atlas/relief.webp (the heightmap's area, tools/area.py, rows in Web Mercator like the heightmap itself;
         its edges fade out). atlas.json's "relief" gives that area, [lon0, lat0, lon1, lat1], for the life maps to place it."""
 import json
@@ -17,8 +18,10 @@ from area import LAT0, LAT1, LON0, LON1, merc, simplify
 cache, out = Path(sys.argv[1]), Path(sys.argv[2])
 cache.mkdir(parents=True, exist_ok=True)
 out.mkdir(parents=True, exist_ok=True)
-NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
+NE_COMMIT = "ca96624a56bd078437bca8184e78163e5039ad19"  # natural-earth-vector master on 2 June 2022, which the site's atlas was built from
+NE = f"https://raw.githubusercontent.com/nvkelso/natural-earth-vector/{NE_COMMIT}/geojson/"
 NEAR = (-15, 15, 82, 66)  # lon0, lat0, lon1, lat1: where the lives go; rivers, lakes and ranges are kept only here
+SCALE = 100  # coordinates are kept in 1/SCALE of a degree
 TOL_LAND, TOL_NEAR, ISLAND = 0.04, 0.02, 0.35  # degrees: Douglas-Peucker tolerances (the map's closest view is about 1 km a pixel), and the size below which an island is left out
 # the ranges named on the map, with their names in each language (Natural Earth's own name: en, ckb, ar)
 RANGES = {
@@ -39,7 +42,7 @@ def flat(ring, tol, closed=True):
     r = simplify(ring, tol)
     if closed and len(r) < 4:
         return None
-    q = [round(v * 100) for p in r for v in p]
+    q = [round(v * SCALE) for p in r for v in p]
     return q[:2] + [q[i] - q[i - 2] for i in range(2, len(q))]
 
 
@@ -74,10 +77,10 @@ def polygons(geom, tol):  # [[outer, hole, ...], ...], each ring flattened
     return res
 
 
-atlas = {"land": [], "lakes": [], "rivers": [], "ranges": []}
+atlas = {"scale": SCALE, "land": [], "lakes": [], "rivers": [], "ranges": []}
 for f in load("ne_50m_land"):
     for poly in polygons(f["geometry"], TOL_LAND):
-        xs, ys = np.cumsum(poly[0][0::2]) / 100, np.cumsum(poly[0][1::2]) / 100
+        xs, ys = np.cumsum(poly[0][0::2]) / SCALE, np.cumsum(poly[0][1::2]) / SCALE
         if ys.max() > -60 and max(xs.max() - xs.min(), ys.max() - ys.min()) >= ISLAND:  # not Antarctica, nor the smallest islands
             atlas["land"].append(poly)
 for f in load("ne_50m_lakes"):
@@ -96,7 +99,7 @@ for f in load("ne_50m_geography_regions_polys"):
         en, ckb, ar = RANGES[name]
         entry["name"] = {"en": en, "ckb": ckb, "ar": ar}
         outer = max((poly[0] for poly in entry["poly"]), key=len)  # the label at the middle of its largest part
-        entry["at"] = [round(float(np.cumsum(outer[0::2]).mean()) / 100, 2), round(float(np.cumsum(outer[1::2]).mean()) / 100, 2)]
+        entry["at"] = [round(float(np.cumsum(outer[0::2]).mean()) / SCALE, 2), round(float(np.cumsum(outer[1::2]).mean()) / SCALE, 2)]
     atlas["ranges"].append(entry)
 named = sorted(r["name"]["en"] for r in atlas["ranges"] if "name" in r)
 print("ranges:", len(atlas["ranges"]), "named:", named)

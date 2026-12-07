@@ -52,7 +52,7 @@ const ARC = 48; // points along each leg of a journey
     <div class="lm-top">
       <p class="lm-eyebrow">${esc(T.lifeMap)} <span lang="ckb" dir="rtl"></span></p>
       <div class="lm-actions">
-        <button type="button" class="lm-btn lm-read" aria-pressed="false">${esc(T.read)}</button>
+        <button type="button" class="lm-btn lm-read">${esc(T.read)}</button>
         <button type="button" class="lm-btn lm-play" autofocus>${esc(T.play)}</button>
         <button type="button" class="lm-btn lm-close" aria-label="${esc(T.close)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -165,9 +165,9 @@ const ARC = 48; // points along each leg of a journey
   let atlas, art, paintRaf = 0;
   const loadAtlas = () => atlas ??= fetch(`${BASE}/atlas/atlas.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
     .catch(err => { atlas = null; throw err; }); // a failure is not kept: the next map tries again
-  const unpack = q => { // [lon, lat, dlon, dlat, ...] in hundredths of a degree, to [lat, lon] pairs
+  const unpack = (q, scale) => { // [lon, lat, dlon, dlat, ...] in 1/scale of a degree (atlas.json's "scale"), to [lat, lon] pairs
     const pts = [];
-    for (let i = 0, x = 0, y = 0; i < q.length; i += 2) { x += q[i]; y += q[i + 1]; pts.push([y / 100, x / 100]); }
+    for (let i = 0, x = 0, y = 0; i < q.length; i += 2) { x += q[i]; y += q[i + 1]; pts.push([y / scale, x / scale]); }
     return pts;
   };
   // A place in the map's own units: Web Mercator, the whole world 0..1 across; times the zoom's scale, a pixel
@@ -198,8 +198,8 @@ const ARC = 48; // points along each leg of a journey
     }
     return p;
   };
-  const toU = q => unpack(q).map(([lat, lng]) => uOf(lat, lng));
   const drawAtlas = data => {
+    const toU = q => unpack(q, data.scale).map(([lat, lng]) => uOf(lat, lng));
     const land = data.land.flatMap(poly => poly.map(toU)), hatch = document.createElement('canvas');
     hatch.width = hatch.height = 7;
     const h = hatch.getContext('2d');
@@ -770,7 +770,6 @@ const ARC = 48; // points along each leg of a journey
     if (on) stopPlay();
     dlg.classList.toggle('reading', on);
     dlg.classList.remove('card', 'ended');
-    ui.read.setAttribute('aria-pressed', on);
     ui.read.textContent = on ? T.watch : T.read;
     if (active < 0) go(0);
     else {
@@ -859,7 +858,6 @@ const ARC = 48; // points along each leg of a journey
     dlg.classList.toggle('film', film);
     dlg.classList.remove('reading', 'ended');
     dlg.classList.toggle('card', film); // the title card, until the film starts
-    ui.read.setAttribute('aria-pressed', 'false');
     ui.read.textContent = T.read;
     chapters = prepare(story.chapters);
     active = -1;
