@@ -1,6 +1,6 @@
 """Build the 3D hero's terrain from AWS Terrain Tiles (Mapzen 'terrarium' encoding, SRTM-based), zoom 10.
 Usage: python3 tools/heightmap.py <tile cache dir> public/terrain/zagros.webp   (downloads 96 tiles, about 8 MB, once)
-Area: lon 41.95–46.4 E, lat 35.0–37.45 N (Dêrik, Cizîr, Zakho, Duhok, Hewlêr, Kerkûk, Silêmanî, Helebce, Mehabad, Helgurd / Cheekha Dar).
+Area (tools/area.py): lon 41.95–46.4 E, lat 35.0–37.45 N (Dêrik, Cizîr, Zakho, Duhok, Hewlêr, Kerkûk, Silêmanî, Helebce, Mehabad, Helgurd / Cheekha Dar).
 Output: 2048x2048 lossless WebP (cells about 195 m east-west, 135 m north-south). Row 0 = north, column 0 = west.
   R, G: metres as uint16 (R = high byte, G = low byte).
   B: water, 0–255. Lakes are the dead-flat areas of the elevation data (SRTM flattens water: Dukan, Zrêbar);
@@ -13,11 +13,11 @@ import urllib.request
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from area import LAT0, LAT1, LON0, LON1, merc
 
 cache, out = Path(sys.argv[1]), Path(sys.argv[2])
 cache.mkdir(parents=True, exist_ok=True)
 Z, N = 10, 2048
-LON0, LON1, LAT0, LAT1 = 41.95, 46.4, 35.0, 37.45
 RIVER_KM2 = 150  # catchment above which a stream is drawn as a river
 CELL_KM2 = (LON1 - LON0) * 111.32 * math.cos(math.radians((LAT0 + LAT1) / 2)) / (N - 1) * (LAT1 - LAT0) * 110.57 / (N - 1)
 
@@ -118,7 +118,7 @@ Image.fromarray(rgb).save(out, "WEBP", lossless=True, quality=100, method=6)
 
 lon = lambda c: LON0 + (LON1 - LON0) * c / (N - 1)
 lat = lambda r: math.degrees(math.atan(math.sinh(merc1 - (merc1 - merc0) * r / (N - 1))))  # rows are even in Web Mercator
-merc0, merc1 = (math.log(math.tan(math.pi / 4 + math.radians(a) / 2)) for a in (LAT0, LAT1))
+merc0, merc1 = merc(LAT0), merc(LAT1)
 r, c = divmod(int(h.argmax()), N)
 print(f"min {h.min()} m, max {h.max()} m at lon {lon(c):.3f}, lat {lat(r):.3f} "
       f"| lakes {lake.sum()} cells | rivers {(river > 0).sum()} cells | {out.stat().st_size // 1024} KB")

@@ -3,8 +3,8 @@ shaded relief of the Zagros from the hero's own heightmap.
 Usage: python3 tools/atlas.py <cache dir> public/atlas   (downloads four Natural Earth files, about 7.6 MB, once)
 Output: public/atlas/atlas.json (simplified lines and rings, each [lon, lat, lon, lat, ...] in hundredths of a degree
         (about 1 km), the first pair whole and every next one as the difference from the one before)
-        public/atlas/relief.webp (the heightmap's area, lon 41.95–46.4 E, lat 35.0–37.45 N, rows in Web Mercator like
-        the heightmap itself, so a map overlay places it exactly; its edges fade out)."""
+        public/atlas/relief.webp (the heightmap's area, tools/area.py, rows in Web Mercator like the heightmap itself;
+        its edges fade out). atlas.json's "relief" gives that area, [lon0, lat0, lon1, lat1], for the life maps to place it."""
 import json
 import math
 import sys
@@ -12,13 +12,14 @@ import urllib.request
 from pathlib import Path
 import numpy as np
 from PIL import Image
+from area import LAT0, LAT1, LON0, LON1, merc, simplify
 
 cache, out = Path(sys.argv[1]), Path(sys.argv[2])
 cache.mkdir(parents=True, exist_ok=True)
 out.mkdir(parents=True, exist_ok=True)
 NE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
 NEAR = (-15, 15, 82, 66)  # lon0, lat0, lon1, lat1: where the lives go; rivers, lakes and ranges are kept only here
-TOL_LAND, TOL_NEAR, ISLAND = 0.04, 0.02, 0.35  # ISLAND: degrees across, below which land is left out  # degrees: Douglas-Peucker tolerance (the map's closest view is about 1 km a pixel)
+TOL_LAND, TOL_NEAR, ISLAND = 0.04, 0.02, 0.35  # degrees: Douglas-Peucker tolerances (the map's closest view is about 1 km a pixel), and the size below which an island is left out
 # the ranges named on the map, with their names in each language (Natural Earth's own name: en, ckb, ar)
 RANGES = {
     "ZAGROS MOUNTAINS": ("Zagros", "زاگرۆس", "جبال زاغروس"), "CAUCASUS MTS.": ("Caucasus", "قەوقاز", "القوقاز"),
@@ -32,28 +33,6 @@ def load(name):
         req = urllib.request.Request(NE + f.name, headers={"User-Agent": "atlas-builder/1.0"})
         f.write_bytes(urllib.request.urlopen(req, timeout=60).read())
     return json.loads(f.read_text(encoding="utf-8"))["features"]
-
-
-def simplify(pts, tol):  # Douglas-Peucker, iterative
-    if len(pts) < 3:
-        return pts
-    keep = [False] * len(pts)
-    keep[0] = keep[-1] = True
-    stack = [(0, len(pts) - 1)]
-    while stack:
-        a, b = stack.pop()
-        (x0, y0), (x1, y1) = pts[a], pts[b]
-        dx, dy = x1 - x0, y1 - y0
-        n = math.hypot(dx, dy) or 1e-12
-        best, at = 0, None
-        for i in range(a + 1, b):
-            d = abs(dy * (pts[i][0] - x0) - dx * (pts[i][1] - y0)) / n if (dx or dy) else math.hypot(pts[i][0] - x0, pts[i][1] - y0)
-            if d > best:
-                best, at = d, i
-        if at is not None and best > tol:
-            keep[at] = True
-            stack += [(a, at), (at, b)]
-    return [p for p, k in zip(pts, keep) if k]
 
 
 def flat(ring, tol, closed=True):
@@ -122,18 +101,17 @@ for f in load("ne_50m_geography_regions_polys"):
 named = sorted(r["name"]["en"] for r in atlas["ranges"] if "name" in r)
 print("ranges:", len(atlas["ranges"]), "named:", named)
 assert len(named) == len(RANGES), f"a named range is missing from Natural Earth: {set(n[0] for n in RANGES.values()) - set(named)}"
+atlas["relief"] = [LON0, LAT0, LON1, LAT1]  # where relief.webp lies (life-map.js)
 (out / "atlas.json").write_text(json.dumps(atlas, separators=(",", ":")), encoding="utf-8")
 
 # the relief: hillshade of the heightmap, lit from the north-west, its water darker, its edges fading out
 src = np.asarray(Image.open("public/terrain/zagros.webp").convert("RGB")).astype(np.float32)
 h, water = src[..., 0] * 256 + src[..., 1], src[..., 2] / 255
 W = 1400
-lon0, lon1, lat0, lat1 = 41.95, 46.4, 35.0, 37.45
-my = lambda lat: math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
-H = round(W * (my(lat1) - my(lat0)) / math.radians(lon1 - lon0))
+H = round(W * (merc(LAT1) - merc(LAT0)) / math.radians(LON1 - LON0))
 h = np.asarray(Image.fromarray(h, "F").resize((W, H), Image.LANCZOS))
 water = np.asarray(Image.fromarray(water, "F").resize((W, H), Image.LANCZOS))
-cell = (lon1 - lon0) * 111320 * math.cos(math.radians((lat0 + lat1) / 2)) / W  # metres a pixel
+cell = (LON1 - LON0) * 111320 * math.cos(math.radians((LAT0 + LAT1) / 2)) / W  # metres a pixel
 gy, gx = np.gradient(h, cell)
 slope = np.arctan(np.hypot(gx, gy) * 1.6)
 aspect = np.arctan2(-gx, gy)

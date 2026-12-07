@@ -1,7 +1,7 @@
 """Streets of the cities the 3D hero flies over, and the main roads between them, from OpenStreetMap (Overpass API).
 Usage: python3 tools/cities.py public/terrain/cities.bin src/data/zagros-cities.json [Overpass URL]   (downloads about 70 MB once)
        ADD=Akre,Bardarash python3 tools/cities.py ...   adds only those cities' streets to the existing files (a few MB)
-Same area and world units as tools/places.py. Writes:
+Area and world units: tools/area.py, as tools/places.py. Writes:
   cities.bin: the streets, for the hero to load only when the 3D view runs. Little-endian Int16, one record per street:
     [point count, kind, x0, z0, x1, z1, ...], positions in steps of 1/250 world unit (about 7 m). Kind 0: a main road,
     1: a street.
@@ -15,11 +15,8 @@ import struct
 import sys
 import urllib.parse
 import urllib.request
+from area import LAT0, LAT1, LON0, LON1, simplify, world
 
-LON0, LON1, LAT0, LAT1 = 41.95, 46.4, 35.0, 37.45
-SX = (LON1 - LON0) * 50
-merc = lambda lat: math.log(math.tan(math.pi / 4 + math.radians(lat) / 2))
-SZ = SX * (merc(LAT1) - merc(LAT0)) / math.radians(LON1 - LON0)
 STEP = 250  # Int16 steps per world unit
 URL = sys.argv[3] if len(sys.argv) > 3 else "https://overpass-api.de/api/interpreter"
 # OSM English name: how far its streets reach, in km (from the built-up area on the map, generous)
@@ -32,27 +29,11 @@ MAIN = "motorway|trunk|primary|secondary"
 STREET = "tertiary|unclassified|residential|living_street"
 
 
-def world(lat, lon):
-    return ((lon - LON0) / (LON1 - LON0) * SX - SX / 2, (merc(LAT1) - merc(lat)) / (merc(LAT1) - merc(LAT0)) * SZ - SZ / 2)
-
-
 def overpass(query):
     req = urllib.request.Request(URL, data=urllib.parse.urlencode({"data": query}).encode(),
                                  headers={"User-Agent": "KurdishHeritageSiteResearch/1.0 (student project)"})
     raw = urllib.request.urlopen(req, timeout=600).read()
     return len(raw), json.loads(raw)["elements"]
-
-
-def simplify(pts, tol):  # Douglas-Peucker
-    if len(pts) < 3:
-        return pts
-    (ax, az), (bx, bz) = pts[0], pts[-1]
-    L = math.hypot(bx - ax, bz - az) or 1e-9
-    d = [abs((bx - ax) * (az - z) - (ax - x) * (bz - az)) / L for x, z in pts[1:-1]]
-    i = max(range(len(d)), key=d.__getitem__)
-    if d[i] <= tol:
-        return [pts[0], pts[-1]]
-    return simplify(pts[:i + 2], tol)[:-1] + simplify(pts[i + 1:], tol)
 
 
 names = "|".join(WANT)

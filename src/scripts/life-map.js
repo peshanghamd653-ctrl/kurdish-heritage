@@ -208,7 +208,7 @@ const ARC = 48; // points along each leg of a journey
     const [cx, cy] = uOf(36.9, 44.3), glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, 0.019); // Kurdistan, as if in lamplight
     glow.addColorStop(0, 'rgba(242,182,50,.14)');
     glow.addColorStop(1, 'rgba(242,182,50,0)');
-    const [rx0, ry0] = uOf(37.45, 41.95), [rx1, ry1] = uOf(35.0, 46.4);
+    const [lon0, lat0, lon1, lat1] = data.relief, [rx0, ry0] = uOf(lat1, lon0), [rx1, ry1] = uOf(lat0, lon1); // where relief.webp lies, as tools/atlas.py made it
     art = {
       land: [shape(land), shape(land, 0.15 / 360), shape(land, 0.5 / 360)], // near, middle and far
       ranges: shape(data.ranges.flatMap(g => g.poly.flatMap(p => p.map(toU)))),
