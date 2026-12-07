@@ -6,14 +6,20 @@
  * A life plays as a film (class .film; not for a record, nor with reduced motion): a title card, then a 21-ray sun
  * travels the real map along the life's route, drawing a gold trail, while each chapter is a large caption, held as
  * long as it takes to read; a closing card offers to watch again or to read the whole story in the panel (.reading).
- * Leaflet is a separate chunk loaded the first time a map opens, so the page itself stays light. */
-import { LIFE_STORIES, LINKS } from '../data/life-stories.js';
-import { MEMORY_STORIES } from '../data/memory-stories.js';
+ * Leaflet is a separate chunk loaded the first time a map opens, and so are the stories themselves (loadStories),
+ * so the page itself stays light. */
 import { digits, localize, pageLang, typeName, ui as texts } from '../i18n/ui.js';
 
 const LANG = pageLang(), T = texts().map; // the page's language, and the dialog's texts in it
-const STORIES = localize({ ...LIFE_STORIES, ...MEMORY_STORIES }, LANG); // every { en, ckb, ar } as its text in LANG
-const RELATED = localize(LINKS, LANG); // related lives: pairs { a, b, why, meet }
+// The stories, in their own chunk: fetched when the page is idle, or when a map opens first. Most visitors never open one.
+let LIFE_STORIES, STORIES, RELATED, stories; // the lives as written; every story with each { en, ckb, ar } as its text in LANG; related lives { a, b, why, meet }
+const loadStories = () => stories ??= Promise.all([import('../data/life-stories.js'), import('../data/memory-stories.js')])
+  .then(([life, memory]) => {
+    LIFE_STORIES = life.LIFE_STORIES;
+    STORIES = localize({ ...life.LIFE_STORIES, ...memory.MEMORY_STORIES }, LANG);
+    RELATED = localize(life.LINKS, LANG);
+  })
+  .catch(err => { stories = null; throw err; }); // a failure is not kept: the next click tries again
 const BASE = import.meta.env.BASE_URL.replace(/\/$/, ''); // files in public/
 const ARC = 48; // points along each leg of a journey
 
@@ -837,6 +843,7 @@ const ARC = 48; // points along each leg of a journey
   });
 
   const open = async (id, origin, { at } = {}) => { // at: a chapter to begin from, coming from another life
+    try { await loadStories(); } catch { return; }
     story = STORIES[id];
     if (!story) return;
     storyId = id;
@@ -892,10 +899,8 @@ const ARC = 48; // points along each leg of a journey
   // ---------- entry points: buttons that open a record ([data-open-story]), and each figure's years line ----------
   document.querySelectorAll('[data-open-story]').forEach(b => b.addEventListener('click', () => open(b.dataset.openStory, b)));
   document.querySelectorAll('[data-story]').forEach(card => {
-    const s = STORIES[card.dataset.story];
-    if (!s) return;
     const btn = el('button', { type: 'button', className: 'fig-enter', innerHTML: `${sun('')}<span>${esc(T.lifeMap)}</span>` });
-    btn.setAttribute('aria-label', T.open(s.name));
+    btn.setAttribute('aria-label', T.open(card.closest('.about')?.querySelector('h3')?.textContent ?? '')); // the figure's name, as the card shows it
     btn.addEventListener('click', e => { e.stopPropagation(); open(card.dataset.story, btn); });
     (card.querySelector('.yrs') || card).append(btn);
     card.classList.add('has-story');
@@ -903,7 +908,10 @@ const ARC = 48; // points along each leg of a journey
   });
 
   // a story's own link (/#khani, /ckb/#anfal) opens it
-  const fromLink = () => { const id = decodeURIComponent(location.hash.slice(1)); if (STORIES[id] && !dlg.open) open(id); };
+  const known = new Set([...document.querySelectorAll('[data-story], [data-open-story]')].map(e => e.dataset.story ?? e.dataset.openStory));
+  const fromLink = () => { const id = decodeURIComponent(location.hash.slice(1)); if (known.has(id) && !dlg.open) open(id); };
   addEventListener('hashchange', fromLink);
   fromLink();
+  const prefetch = () => loadStories().catch(() => {}); // ready before the first click
+  if ('requestIdleCallback' in window) requestIdleCallback(prefetch); else setTimeout(prefetch, 2000);
 })();

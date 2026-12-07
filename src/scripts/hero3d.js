@@ -135,7 +135,7 @@ export async function startHero(stage, { reduce }) {
 
   // The film plays once, after the page's intro (site.css: about 2.6 s); "Skip" cuts to its last moments, "Watch
   // again" plays it from the start. With reduced motion: its last frame, still.
-  let start = reduce ? -Infinity : Math.max(performance.now(), 2700), raf = 0, visible = true, px = 0, py = 0, tx = 0, ty = 0;
+  let start = reduce ? -Infinity : Math.max(performance.now(), 2700), raf = 0, slow = 0, visible = true, px = 0, py = 0, tx = 0, ty = 0;
   const filmTime = () => Math.min(LENGTH, Math.max(0, (performance.now() - start) / 1000));
   const button = Object.assign(document.createElement('button'), { type: 'button', className: 'film-btn' });
   const mark = t => { // the hero's state for site.css: .film while it plays, .filmed once it rests on the flag
@@ -166,7 +166,8 @@ export async function startHero(stage, { reduce }) {
     places.update(now, { night: 1 - smooth(0.15, 0.55, p), fire: 1 - smooth(0.25, 0.6, p), smoke: smooth(0.35, 0.75, p), names: 0, quote: smooth(0.9, 0.94, p) }); // the film's captions name the places
     terrain.shade(); // the ridge shadows follow the sun
     renderer.render(scene, camera);
-    if (t < LENGTH || waving || Math.abs(tx - px) + Math.abs(ty - py) > 0.002) request(); // the film, then the flag flying
+    if (t < LENGTH || Math.abs(tx - px) + Math.abs(ty - py) > 0.002) request(); // the film, or the view following the pointer
+    else if (waving) { clearTimeout(slow); slow = setTimeout(request, 25); } // then the flag alone: about 30 frames a second, not every one
   };
   const request = () => { if (!raf && visible) raf = requestAnimationFrame(draw); };
   const resize = () => {
