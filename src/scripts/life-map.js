@@ -36,6 +36,38 @@ const ARC = 48; // points along each leg of a journey
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]);
   const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
+  // ---------- a chapter's symbol, by its type: gold line art that draws itself at the chapter's place, and on its card
+  // in the storyboard. Symbols only, never a face; a death, a prison or an execution is shown quietly (a candle, a window).
+  const ART = {
+    sunrise: ['M8 44h44', 'M14 44a16 16 0 0 1 32 0', 'M30 22v-8', 'M18 27l-5-5', 'M42 27l5-5', 'M12 37H5', 'M48 37h7'],
+    house: ['M6 50h48', 'M10 50V32h22v18', 'M28 32V20h20v30', 'M10 32h22', 'M28 20h20', 'M15 38h6v6h-6z', 'M36 50v-10h6v10'],
+    book: ['M30 18C22 12 12 12 6 14v32c6-2 16-2 24 4 8-6 18-6 24-4V14c-6-2-16-2-24 4z', 'M30 18v32', 'M11 23h13', 'M11 29h13', 'M36 23h13', 'M36 29h13'],
+    quill: ['M50 6C34 12 22 26 15 46', 'M50 6c-1 13-11 24-26 29', 'M15 46l-3 8', 'M8 56h22'],
+    steps: ['M18 33c3 0 5 4 5 9s-2 9-5 9-5-4-5-9 2-9 5-9z', 'M38 13c3 0 5 4 5 9s-2 9-5 9-5-4-5-9 2-9 5-9z', 'M8 58h.1', 'M14 56h.1', 'M26 31h.1', 'M30 27h.1', 'M48 7h.1'],
+    banner: ['M16 54V6', 'M16 8h30l-7 9 7 9H16', 'M10 54h12'],
+    flag: ['M12 56V4', 'M12 6h40v27H12z', 'M12 15h40', 'M12 24h40'],
+    peak: ['M4 52l16-26 8 10 10-18 18 34z', 'M38 18V6l9 4-9 4'],
+    scroll: ['M14 12h30a6 6 0 0 1 0 12', 'M14 12a6 6 0 0 0 0 12v24a6 6 0 0 0 6 6h28V24', 'M22 32h20', 'M22 38h14', 'M44 48a4 4 0 1 0-8 0 4 4 0 1 0 8 0z'],
+    laurel: ['M30 52C16 48 10 36 12 20', 'M30 52c14-4 20-16 18-32', 'M13 31c4-1 7 1 8 4', 'M12 22c4 0 6 2 7 5', 'M47 31c-4-1-7 1-8 4', 'M48 22c-4 0-6 2-7 5', 'M30 52v6'],
+    window: ['M10 50h40', 'M14 50V26a16 16 0 0 1 32 0v24', 'M22 50V14', 'M30 50V10', 'M38 50V14'],
+    column: ['M16 54h28', 'M21 54V26', 'M39 54V32', 'M21 26l6 4 5-6 7 8', 'M42 58l10-5 2 4-10 5z'],
+    candle: ['M24 54V28h12v26', 'M18 54h24', 'M30 28v-5', 'M30 23c-5-4-3-10 0-15 3 5 5 11 0 15z'],
+    star: ['M30 8v44', 'M8 30h44', 'M15 15l30 30', 'M45 15 15 45', 'M38 30a8 8 0 1 0-16 0 8 8 0 1 0 16 0z'],
+  };
+  const ART_OF = {
+    Birth: 'sunrise', Family: 'house', 'Later life': 'house', Study: 'book', Teaching: 'book', Ideas: 'book', Work: 'book', Judge: 'book',
+    Poetry: 'quill', Writing: 'quill', Journey: 'steps', Exile: 'steps', Return: 'steps', Campaign: 'steps', Power: 'banner', Court: 'banner',
+    Founding: 'banner', Politics: 'banner', 'Turning point': 'banner', Republic: 'flag', Battle: 'peak', Revolt: 'peak', Treaty: 'scroll',
+    Honour: 'laurel', Prison: 'window', Collapse: 'column', Death: 'candle', Burial: 'candle', 'Death & burial': 'candle', Execution: 'candle',
+  };
+  const glyph = (type, cls = 'lm-glyph') => {
+    const kind = ART_OF[type] || 'star';
+    const fills = kind === 'flag' // the Kurdish flag of the Republic of Kurdistan: red, white and green, the sun at its heart
+      ? '<path class="fill red" d="M12 6h40v9H12z"/><path class="fill white" d="M12 15h40v9H12z"/><path class="fill green" d="M12 24h40v9H12z"/><circle class="fill sun" cx="32" cy="19.5" r="3.5"/>' : '';
+    return `<svg class="${cls} ${kind}" viewBox="0 0 60 60" aria-hidden="true">${fills}${ART[kind].map((d, n) =>
+      `<path d="${d}" pathLength="1" style="--n:${n}"${kind === 'candle' && n === 3 ? ' class="flame"' : ''}/>`).join('')}</svg>`;
+  };
+
   let leaflet;
   const loadLeaflet = () => leaflet ??= Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')])
     .then(([m]) => m.default, err => { leaflet = null; throw err; });
@@ -72,6 +104,7 @@ const ARC = 48; // points along each leg of a journey
       <article class="lm-chapter" aria-live="polite">
         <p class="lm-ghost" lang="ckb" dir="rtl" aria-hidden="true"></p>
         <p class="lm-when"><span class="lm-roll" aria-hidden="true"></span><span class="lm-date" aria-hidden="true"></span><span class="sr-only"></span></p>
+        <p class="lm-age"></p>
         <h2 class="lm-title"></h2>
         <p class="lm-place"></p>
         <p class="lm-text"></p>
@@ -93,6 +126,8 @@ const ARC = 48; // points along each leg of a journey
       <figure><img alt=""><figcaption></figcaption></figure>
       <button type="button" class="lm-btn lm-print-close" aria-label="${esc(T.closePicture)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
+    <ol class="lm-board" aria-label="${esc(T.board)}"></ol>
+    <p class="lm-leg" dir="auto" hidden></p>
     <div class="lm-timeline">
       <output class="lm-year"></output>
       <div class="lm-track">
@@ -105,7 +140,7 @@ const ARC = 48; // points along each leg of a journey
   const ui = {
     mapEl: $('.lm-map'), panel: $('.lm-panel'), timeline: $('.lm-timeline'), chapter: $('.lm-chapter'),
     play: $('.lm-top .lm-play'), read: $('.lm-read'), prev: $('.lm-prev'), next: $('.lm-next'), count: $('.lm-count'),
-    range: $('.lm-range'), year: $('.lm-year'), ticks: $('.lm-ticks'), ends: dlg.querySelectorAll('.lm-ends span'),
+    range: $('.lm-range'), year: $('.lm-year'), ticks: $('.lm-ticks'), ends: dlg.querySelectorAll('.lm-ends span'), board: $('.lm-board'),
   };
 
   let L, map, story, chapters = [], markers = {}, active = -1, timer = 0, bounds;
@@ -114,6 +149,8 @@ const ARC = 48; // points along each leg of a journey
   let storyId, tiles, credited = false, way = null, scrubbing = null; // way: a life's whole route; scrubbing: the sun's place on it in a hand
   let prints = [], meets = []; // a life's pictures on the map, and the suns of the lives it meets: { layer, chapter } each
   let coverTimer = 0;
+  let glyphMark = null, legs = [], otherMarks = [], born = null, deathAt = -1; // the chapter's symbol, the route's legs, other lives' labels, a life's birth and death
+  const pinned = new Set(), routes = new Map(); // other lives whose paths are shown, and their routes
   const root = document.documentElement;
 
   // ---------- data ----------
@@ -146,6 +183,8 @@ const ARC = 48; // points along each leg of a journey
       attribution: 'Map data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, SRTM · Style &copy; <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)',
     }).on('tileerror', () => { $('.lm-offline').hidden = false; });
     ui.mapEl.prepend(cv);
+    ui.mapEl.prepend(hv);
+    ui.mapEl.append(el('div', { className: 'lm-clouds', innerHTML: '<i></i><i></i><i></i>' })); // soft clouds drifting over the land
     map.createPane('atlas-labels').style.zIndex = 230; // above tiles, below routes and places
     map.on('move viewreset resize', paintAtlas); // in step with the map: Leaflet moves it once a frame, in flight and in a drag
     map.on('movestart zoomstart', () => { moving = true; });
@@ -160,8 +199,9 @@ const ARC = 48; // points along each leg of a journey
   const ATLAS = '<a href="https://www.naturalearthdata.com">Natural Earth</a> · relief: SRTM, AWS Terrain Tiles';
   const SEAS = { med: [34.6, 18.5], black: [43.3, 34.3], caspian: [41.6, 50.9], red: [20.2, 38.6], atlantic: [37, -38] };
   const cv = el('canvas', { className: 'lm-atlas' }), ctx = cv.getContext('2d');
+  const hv = el('canvas', { className: 'lm-halo' }), hvctx = hv.getContext('2d'); // the sea's waterline, on its own so it can breathe (life-map.css)
   const relief = new Image();
-  const paint = { route: null, trail: null, len: 0, f: 1, accent: '#f2b632' }; // a life's whole route, and its trail drawn to f of len
+  const paint = { route: null, trail: null, len: 0, f: 1, accent: '#f2b632', others: [], leg: null }; // a life's whole route, its trail drawn to f of len, other lives' paths, a highlighted leg
   let atlas, art, paintRaf = 0;
   const loadAtlas = () => atlas ??= fetch(`${BASE}/atlas/atlas.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
     .catch(err => { atlas = null; throw err; }); // a failure is not kept: the next map tries again
@@ -247,7 +287,9 @@ const ARC = 48; // points along each leg of a journey
   // screen; while the camera moves, that picture is only moved and scaled, over a plain fill of the land that covers
   // whatever comes into view. Repainting every coast and river in every frame of a flight was too slow.
   const PAD = 0.35, held = document.createElement('canvas'), hctx = held.getContext('2d'), under = document.createElement('canvas');
-  let rest = null, moving = false; // rest: the view the picture was painted for
+  const heldHalo = document.createElement('canvas'), hhctx = heldHalo.getContext('2d');
+  let rest = null, moving = false, flowTimer = 0; // rest: the view the picture was painted for
+  const flowing = () => art && dlg.open && !cv.hidden && !reduce && !root.classList.contains('paused') && !document.hidden; // the rivers move
   const drawArt = (c, s, tx, ty, w, h, dpr, full) => { // the land and water, on canvas c, for a view (in screen pixels)
     const px = v => v / s, land = art.land[Math.min(2, (map.getZoom() < 4 ? 2 : map.getZoom() < 6 ? 1 : 0) + (full ? 0 : 1))];
     art.hatch.setTransform(new DOMMatrix([1 / s, 0, 0, 1 / s, 0, 0])); // the hatching keeps its size on screen
@@ -255,7 +297,6 @@ const ARC = 48; // points along each leg of a journey
     for (let k = Math.floor(-tx / s); k <= Math.floor((w - tx) / s); k++) { // k: a copy of the world beside this one
       c.setTransform(s * dpr, 0, 0, s * dpr, (tx + k * s) * dpr, ty * dpr);
       if (!full) { c.fillStyle = '#1f1812'; c.fill(land, 'evenodd'); c.fillStyle = '#0a0c0e'; c.fill(art.lakes, 'evenodd'); continue; }
-      c.strokeStyle = 'rgba(242,182,50,.06)'; c.lineWidth = px(11); c.stroke(land); // the sea's waterline, half under the land
       c.fillStyle = '#1f1812'; c.fill(land, 'evenodd');
       c.strokeStyle = 'rgba(242,182,50,.45)'; c.lineWidth = px(0.9); c.stroke(land);
       c.globalCompositeOperation = 'source-atop'; // on the land only
@@ -268,14 +309,22 @@ const ARC = 48; // points along each leg of a journey
       c.strokeStyle = 'rgba(127,168,187,.4)'; c.lineWidth = px(0.9); c.stroke(art.rivers);
     }
   };
+  const drawHalo = (c, s, tx, ty, w, dpr) => { // the sea's waterline: a wide, soft stroke along the coasts
+    c.lineJoin = 'round';
+    for (let k = Math.floor(-tx / s); k <= Math.floor((w - tx) / s); k++) {
+      c.setTransform(s * dpr, 0, 0, s * dpr, (tx + k * s) * dpr, ty * dpr);
+      c.strokeStyle = 'rgba(242,182,50,.15)'; c.lineWidth = 11 / s; c.stroke(art.land[map.getZoom() < 4 ? 2 : map.getZoom() < 6 ? 1 : 0]);
+    }
+  };
   function paintAtlas() {
     cancelAnimationFrame(paintRaf);
     paintRaf = 0;
     if (!map || cv.hidden) return;
     const w = cv.clientWidth, h = cv.clientHeight, dpr = moving ? 1 : Math.min(devicePixelRatio || 1, 1.5); // in motion, fewer pixels to fill
-    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+    for (const c of [cv, hv]) if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
+    hvctx.clearRect(0, 0, hv.width, hv.height);
     const s = map.options.crs.scale(map.getZoom()), o = map.getPixelOrigin(), l = map.containerPointToLayerPoint([0, 0]);
     const tx = -o.x - l.x, ty = -o.y - l.y, px = v => v / s; // the screen is the world, scaled by s and moved by tx, ty
     if (art) {
@@ -284,6 +333,9 @@ const ARC = 48; // points along each leg of a journey
         held.width = Math.round((w + 2 * pw) * dpr);
         held.height = Math.round((h + 2 * ph) * dpr);
         drawArt(hctx, s, tx + pw, ty + ph, w + 2 * pw, h + 2 * ph, dpr, true);
+        heldHalo.width = held.width;
+        heldHalo.height = held.height;
+        drawHalo(hhctx, s, tx + pw, ty + ph, w + 2 * pw, dpr);
         rest = { s, tx, ty, pw, ph, w, h };
       }
       if (rest) {
@@ -298,7 +350,15 @@ const ARC = 48; // points along each leg of a journey
         }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.drawImage(held, x * dpr, y * dpr, pw * dpr, ph * dpr);
+        hvctx.drawImage(heldHalo, x * dpr, y * dpr, pw * dpr, ph * dpr);
       } else drawArt(ctx, s, tx, ty, w, h, dpr, false);
+      if (!moving && flowing()) { // the rivers flow: light moving down them, a few times a second while the map rests
+        ctx.setTransform(s * dpr, 0, 0, s * dpr, tx * dpr, ty * dpr);
+        ctx.setLineDash([px(2), px(12)]);
+        ctx.lineDashOffset = -performance.now() / 1000 * px(9);
+        ctx.strokeStyle = 'rgba(190,225,240,.5)'; ctx.lineWidth = px(1.3); ctx.lineCap = 'round'; ctx.stroke(art.rivers);
+        ctx.lineDashOffset = 0;
+      }
     }
     ctx.setTransform(s * dpr, 0, 0, s * dpr, tx * dpr, ty * dpr);
     ctx.lineJoin = ctx.lineCap = 'round';
@@ -306,6 +366,9 @@ const ARC = 48; // points along each leg of a journey
       ctx.setLineDash([px(3), px(7)]);
       ctx.strokeStyle = film ? 'rgba(242,182,50,.18)' : 'rgba(242,182,50,.32)'; ctx.lineWidth = px(1.5); ctx.stroke(paint.route);
     }
+    ctx.setLineDash([]);
+    for (const o of paint.others) { ctx.globalAlpha = 0.85; ctx.strokeStyle = o.color; ctx.lineWidth = px(2); ctx.stroke(o.path); ctx.globalAlpha = 1; } // other lives
+    if (paint.leg) { ctx.globalAlpha = 0.9; ctx.strokeStyle = paint.accent; ctx.lineWidth = px(6); ctx.stroke(paint.leg); ctx.globalAlpha = 1; } // the journey under the pointer
     if (paint.trail && paint.f > 0) { // drawn up to f of its length; a wide faint stroke under it is its glow
       const dash = paint.f < 1 ? [paint.len * paint.f, paint.len * 2] : [];
       ctx.setLineDash(dash);
@@ -313,6 +376,8 @@ const ARC = 48; // points along each leg of a journey
       ctx.globalAlpha = 1; ctx.lineWidth = px(film ? 3 : 2.5); ctx.stroke(paint.trail);
     }
     ctx.setLineDash([]);
+    clearTimeout(flowTimer);
+    if (!moving && flowing()) flowTimer = setTimeout(schedule, 70);
   }
 
 
@@ -396,13 +461,16 @@ const ARC = 48; // points along each leg of a journey
   };
 
   const buildMapLayers = () => {
-    [...Object.values(markers), traveller, ...[...marks, ...lines, ...areas, ...prints, ...meets].map(x => x.layer)].forEach(x => x?.remove());
+    [...Object.values(markers), traveller, glyphMark, ...otherMarks, ...[...marks, ...lines, ...areas, ...prints, ...meets].map(x => x.layer)].forEach(x => x?.remove());
+    glyphMark = null;
+    otherMarks = [];
+    legs = [];
     markers = {};
     traveller = way = paint.route = paint.trail = null;
     scrubbing = null;
     const memory = story.kind === 'memory';
     if (memory) tiles.addTo(map); else tiles.remove();
-    cv.hidden = memory;
+    cv.hidden = hv.hidden = memory;
     paint.accent = film ? '#f2b632' : getComputedStyle(dlg).getPropertyValue('--accent').trim() || '#f2b632';
     if (credited === memory) { map.attributionControl[memory ? 'removeAttribution' : 'addAttribution'](ATLAS); credited = !memory; }
     const pin = p => L.divIcon({
@@ -453,6 +521,19 @@ const ARC = 48; // points along each leg of a journey
         }).addTo(map);
         grab(traveller.getElement());
       }
+      if (start) glyphMark = L.marker(start, { // the chapter's symbol, above its place
+        interactive: false, keyboard: false, zIndexOffset: 1800,
+        icon: L.divIcon({ className: 'lm-glyph-pin', iconSize: [0, 0], html: '<span class="lm-glyph-box"></span>' }),
+      }).addTo(map);
+      if (way) { // the legs of the route, from one place to the next, for the pointer to explore
+        let prev = null;
+        chapters.forEach((c, i) => {
+          const p = c.place && story.places[c.place];
+          if (!p || (prev && prev.p.at === p.at)) return;
+          if (prev) { const k = legs.length; legs.push({ from: prev, to: { p, i }, path: line(way.pts.slice(k * ARC, (k + 1) * ARC + 1)).path }); }
+          prev = { p, i };
+        });
+      }
       // the pictures, as prints at their places, shown once the story reaches them
       prints = chapters.flatMap((c, i) => {
         const at = c.media && placesInOrder(i).at(-1);
@@ -484,7 +565,7 @@ const ARC = 48; // points along each leg of a journey
         b.setAttribute('aria-label', T.follow(STORIES[to].name));
         L.DomEvent.disableClickPropagation(b);
         b.addEventListener('click', () => { open(to, b, { at: there }); ui.play.focus(); });
-        return [{ layer, chapter: here }];
+        return [{ layer, chapter: here, to }];
       });
     }
     // the whole view: the places of a life, or a record's villages and towns (its camps and graves lie far away)
@@ -518,12 +599,19 @@ const ARC = 48; // points along each leg of a journey
     const related = RELATED.filter(l => l.a === id || l.b === id).map(l => ({ to: l.a === id ? l.b : l.a, why: l.why }));
     const link = r => { const b = el('button', { type: 'button', className: 'lm-goto', textContent: STORIES[r.to].name, title: r.why }); b.dataset.to = r.to; return b; };
     $('.lm-related').hidden = $('.lm-card-related').hidden = !related.length;
-    $('.lm-related ul').replaceChildren(...related.map(r => el('li', {}, link(r), el('span', { textContent: r.why }))));
+    const showPath = r => { const b = el('button', { type: 'button', className: 'lm-path', textContent: T.showPath }); b.dataset.path = r.to; b.setAttribute('aria-pressed', pinned.has(r.to)); return b; };
+    $('.lm-related ul').replaceChildren(...related.map(r => el('li', {}, link(r), showPath(r), el('span', { textContent: r.why }))));
     $('.lm-card-related').replaceChildren($('.lm-card-related span'), ...related.map(link));
 
     const sources = $('.lm-sources');
     sources.replaceChildren(T.sources);
     s.sources.forEach((src, i) => sources.append(i ? ' · ' : '', el('a', { href: src.url, textContent: src.label, target: '_blank', rel: 'noopener' })));
+
+    ui.board.replaceChildren(...(s.kind === 'memory' ? [] : chapters.map((c, i) => { // the storyboard (not for a record)
+      const b = el('button', { type: 'button', className: 'lm-frame', innerHTML: `${glyph(c.type, 'lm-frame-art')}<b>${esc(c.when)}</b><span>${esc(c.title)}</span>` });
+      b.dataset.i = i;
+      return el('li', {}, b);
+    })));
 
     const first = chapters[0].pos, last = chapters.at(-1).pos;
     Object.assign(ui.range, { min: first, max: last, step: 'any' });
@@ -559,6 +647,8 @@ const ARC = 48; // points along each leg of a journey
     const p = c.place && story.places[c.place];
     $('.lm-ghost').textContent = p?.ku || '';
     roll(c.when, from);
+    const age = born && typeof c.year === 'number' && i > born.i && (deathAt < 0 || i <= deathAt) ? Math.floor(c.year) - born.year : 0;
+    $('.lm-age').textContent = age > 0 ? T.age(digits(age, LANG)) : ''; // from the years alone, so 'about'
     $('.lm-title').textContent = c.title;
     const place = $('.lm-place');
     place.replaceChildren(el('b', { textContent: typeName(c.type, LANG) }), p ? p.name : story.kind === 'memory' ? '' : T.noPlace);
@@ -605,6 +695,7 @@ const ARC = 48; // points along each leg of a journey
     if (!fromRange) ui.range.value = c.pos;
     ui.year.textContent = c.when;
     ui.range.setAttribute('aria-valuetext', `${c.when}: ${c.title}`);
+    markBoard(i);
 
     if (!map) return;
     const linked = new Set(lines.filter(l => i >= l.chapter).flatMap(l => l.ends)); // places a drawn transfer reaches
@@ -626,7 +717,8 @@ const ARC = 48; // points along each leg of a journey
     areas.forEach(a => { const path = a.layer.getElement(); path?.classList.toggle('shown', i === a.chapter); path?.classList.toggle('past', i > a.chapter); });
     prints.forEach(p => p.layer.getElement()?.classList.toggle('shown', i >= p.chapter));
     meets.forEach(m => m.layer.getElement()?.classList.toggle('shown', i === m.chapter));
-    if (still) return;
+    refreshOthers();
+    if (still) { showGlyph(c, 0); return; }
     cancelAnimationFrame(travelRaf);
     travelMs = 0;
     const from = before >= 0 && placesInOrder(before).at(-1), to = placesInOrder(i).at(-1);
@@ -634,12 +726,62 @@ const ARC = 48; // points along each leg of a journey
       travelMs = travelFor(L.latLng(from), L.latLng(to));
       travel(journey(before), arc(from, to), travelMs);
       fly(c, travelMs / 1000);
+      showGlyph(c, travelMs); // drawn once the sun arrives
       return;
     }
     if (story.kind !== 'memory') setTrail(journey(i));
     drawn(1);
     if (traveller && to) traveller.setLatLng(to);
     fly(c);
+    showGlyph(c, 0);
+  };
+  // The chapter's symbol draws itself above its place; for a poem or a book, its title is written beside it in Sorani
+  const showGlyph = (c, delay) => {
+    const at = glyphMark && placesInOrder(active).at(-1), box = at && glyphMark.getElement()?.querySelector('.lm-glyph-box');
+    if (!box) return;
+    glyphMark.setLatLng(at);
+    const title = ART_OF[c.type] === 'quill' && LIFE_STORIES[storyId]?.chapters[active]?.title;
+    box.innerHTML = glyph(c.type) + (title ? `<span class="lm-glyph-line" lang="ckb" dir="rtl">${esc(title.ckb ?? title)}</span>` : '');
+    box.style.setProperty('--delay', `${delay}ms`);
+    box.classList.remove('draw');
+    void box.offsetWidth; // start the drawing again
+    box.classList.add('draw');
+  };
+  // The storyboard: a card for every chapter, the present one lit and brought into view
+  const markBoard = i => {
+    [...ui.board.children].forEach((li, k) => {
+      const b = li.firstChild;
+      b.classList.toggle('on', k === i);
+      b.classList.toggle('seen', k < i);
+      if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+    });
+    const cur = ui.board.children[i];
+    if (cur && ui.board.clientWidth) ui.board.scrollTo({ left: cur.offsetLeft - ui.board.clientWidth / 2 + cur.offsetWidth / 2, behavior: reduce ? 'auto' : 'smooth' });
+  };
+  // Other lives' paths beside this one: those asked for (.lm-path), and any this chapter meets
+  const ACCENT = { leader: '#e2574c', scholar: '#4cbf72', poet: '#f2b632' };
+  const routeOf = id => {
+    if (!routes.has(id)) {
+      const o = STORIES[id], pts = [];
+      o.chapters.forEach(c => { const at = c.place && o.places[c.place].at; if (at && pts.at(-1) !== at) pts.push(at); });
+      routes.set(id, { stops: pts, path: line(pts.slice(1).flatMap((b, k) => arc(pts[k], b).slice(k ? 1 : 0))).path });
+    }
+    return routes.get(id);
+  };
+  const refreshOthers = () => {
+    if (!map || story.kind === 'memory') return;
+    otherMarks.forEach(m => m.remove());
+    otherMarks = [];
+    const ids = new Set([...pinned, ...meets.filter(m => m.chapter === active).map(m => m.to)]);
+    paint.others = [...ids].map(id => {
+      const r = routeOf(id), mine = ACCENT[story.kind] ?? ACCENT.poet, color = (ACCENT[STORIES[id].kind] ?? ACCENT.poet) === mine ? '#e8d9b8' : ACCENT[STORIES[id].kind] ?? ACCENT.poet;
+      if (r.stops[0] && pinned.has(id)) otherMarks.push(L.marker(r.stops[0], { // the other life's name, where it began (a met life's sun names it already)
+        interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'lm-other', iconSize: null, html: `<span style="--c:${color}">${esc(STORIES[id].name)}</span>` }),
+      }).addTo(map));
+      return { path: r.path, color };
+    });
+    schedule();
   };
   const pct = pos => { const first = +ui.range.min, last = +ui.range.max; return `${last > first ? (pos - first) / (last - first) * 100 : 0}%`; };
 
@@ -782,6 +924,64 @@ const ARC = 48; // points along each leg of a journey
   $('.lm-readall').addEventListener('click', () => reading(true));
 
   const step = d => { clearTimeout(cardTimer); stopPlay(); dlg.classList.remove('card', 'ended'); go(active + d); };
+  ui.board.addEventListener('click', e => {
+    const b = e.target.closest('.lm-frame');
+    if (!b) return;
+    clearTimeout(cardTimer); stopPlay(); dlg.classList.remove('card', 'ended');
+    go(+b.dataset.i);
+  });
+  const hint = b => Object.entries(markers).forEach(([pid, m]) => m.getElement()?.classList.toggle('hint', !!b && chapters[+b.dataset.i]?.place === pid)); // a card's place, lit
+  ui.board.addEventListener('pointerover', e => hint(e.target.closest('.lm-frame')));
+  ui.board.addEventListener('pointerout', () => hint(null));
+  dlg.addEventListener('click', e => { // show or hide a related life's path
+    const b = e.target.closest('.lm-path');
+    if (!b) return;
+    if (pinned.has(b.dataset.path)) pinned.delete(b.dataset.path); else pinned.add(b.dataset.path);
+    b.setAttribute('aria-pressed', pinned.has(b.dataset.path));
+    refreshOthers();
+  });
+
+  // A journey under the pointer (or a tap): from where to where, and when; the leg lights up
+  const legTip = $('.lm-leg');
+  let legRaf = 0, legTimer = 0;
+  const legNear = p => { // the leg passing within 12 px of p, or -1
+    let best = 12, at = -1;
+    legs.forEach((leg, k) => {
+      let a = map.latLngToContainerPoint(way.pts[k * ARC]);
+      for (let j = k * ARC + 1; j <= (k + 1) * ARC; j++) {
+        const b = map.latLngToContainerPoint(way.pts[j]), d = b.subtract(a), dd = d.x * d.x + d.y * d.y;
+        const t = dd ? Math.max(0, Math.min(1, ((p.x - a.x) * d.x + (p.y - a.y) * d.y) / dd)) : 0;
+        const dist = a.add(d.multiplyBy(t)).distanceTo(p);
+        if (dist < best) { best = dist; at = k; }
+        a = b;
+      }
+    });
+    return at;
+  };
+  const showLeg = (k, x, y) => {
+    paint.leg = k >= 0 ? legs[k].path : null;
+    schedule();
+    legTip.hidden = k < 0;
+    if (k < 0) return;
+    const { from, to } = legs[k], arrow = root.dir === 'rtl' ? '←' : '→';
+    legTip.textContent = `${from.p.name} ${arrow} ${to.p.name} · ${chapters[from.i].when} – ${chapters[to.i].when}`;
+    legTip.style.left = `${Math.min(x + 14, innerWidth - legTip.offsetWidth - 8)}px`;
+    legTip.style.top = `${y + 16}px`;
+  };
+  ui.mapEl.addEventListener('pointermove', e => {
+    if (!map || !legs.length || scrubbing != null || e.pointerType === 'touch' || e.buttons) return;
+    cancelAnimationFrame(legRaf);
+    legRaf = requestAnimationFrame(() => showLeg(legNear(map.mouseEventToContainerPoint(e)), e.clientX, e.clientY));
+  });
+  ui.mapEl.addEventListener('pointerleave', () => { cancelAnimationFrame(legRaf); if (!legTip.hidden) showLeg(-1); });
+  ui.mapEl.addEventListener('click', e => { // a tap on a phone: the leg for three seconds
+    if (!map || !legs.length || e.target.closest('.leaflet-marker-icon')) return;
+    const k = legNear(map.mouseEventToContainerPoint(e));
+    showLeg(k, e.clientX, e.clientY);
+    clearTimeout(legTimer);
+    if (k >= 0) legTimer = setTimeout(() => showLeg(-1), 3000);
+  });
+
   ui.prev.addEventListener('click', () => step(-1));
   ui.next.addEventListener('click', () => step(1));
 
@@ -861,6 +1061,13 @@ const ARC = 48; // points along each leg of a journey
     ui.read.textContent = T.read;
     chapters = prepare(story.chapters);
     active = -1;
+    const b = chapters.findIndex(c => c.type === 'Birth' && typeof c.year === 'number');
+    born = b >= 0 ? { i: b, year: Math.floor(chapters[b].year) } : null;
+    deathAt = chapters.findIndex(c => ['Death', 'Death & burial', 'Execution'].includes(c.type));
+    pinned.clear();
+    paint.others = [];
+    paint.leg = null;
+    legTip.hidden = true;
     fillFigure(story, id);
     dlg.classList.remove('closing');
     if (!dlg.open) { // (already open when one life leads to another)

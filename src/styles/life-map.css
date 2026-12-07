@@ -207,7 +207,7 @@ html[dir="rtl"] .lm.film .lm-shade { background: linear-gradient(to top, #0b0907
 .lm.film:not(.reading) :is(.lm-works, .lm-sources, .lm-related) { display: none; }
 .lm.film:not(.reading) .lm-map .leaflet-control-zoom { display: none; } /* the film moves the camera; reading brings the buttons back */
 .lm.film:not(.reading) .lm-chapter {
-  position: absolute; z-index: 2; inset-inline-start: clamp(16px, 2.5vw, 36px); bottom: 136px; width: min(640px, 54vw);
+  position: absolute; z-index: 2; inset-inline-start: clamp(16px, 2.5vw, 36px); bottom: 204px; width: min(640px, 54vw);
   padding: 0; border: 0; text-shadow: 0 2px 22px #000, 0 1px 3px #000; transition: opacity .5s;
 }
 .lm.film:not(.reading) .lm-when { font-size: clamp(3.4rem, 7.4vw, 6.6rem); line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
@@ -220,7 +220,7 @@ html[dir="rtl"] .lm.film .lm-shade { background: linear-gradient(to top, #0b0907
 .lm.film:not(.reading) .lm-ghost { top: auto; bottom: calc(100% - .4em); font-size: clamp(5rem, 12vw, 10.5rem); opacity: .16; }
 .lm.film:not(.reading) .lm-cert { margin-top: 14px; }
 .lm.film:not(.reading) .lm-media { display: none; } /* in the film a picture is a print on the map (.lm-print) */
-.lm.film:not(.reading) .lm-steps { position: absolute; z-index: 3; inset-inline-end: clamp(16px, 2.5vw, 36px); bottom: 136px; gap: 14px; margin: 0; }
+.lm.film:not(.reading) .lm-steps { position: absolute; z-index: 3; inset-inline-end: clamp(16px, 2.5vw, 36px); bottom: 204px; gap: 14px; margin: 0; }
 .lm.film:not(.reading) .lm-offline { position: absolute; z-index: 3; top: 84px; inset-inline-start: clamp(16px, 2.5vw, 36px); max-width: 420px; background: #110d0bf0; }
 /* the title card (and, with .ended, the closing card): the name over the whole journey */
 .lm.film:not(.reading) .lm-who { display: none; }
@@ -311,7 +311,7 @@ html[dir="rtl"] .lm.film .lm-shade { background: linear-gradient(to top, #0b0907
   .lm.film:not(.reading) :is(.lm-map, .lm-shade) { inset: 0; height: auto; }
   .lm.film:not(.reading) .lm-timeline { top: auto; bottom: 10px; }
   .lm.film:not(.reading) .lm-chapter {
-    inset-inline: 16px; bottom: 92px; width: auto; max-height: 50svh; overflow-y: auto; overscroll-behavior: contain;
+    inset-inline: 16px; bottom: 166px; width: auto; max-height: 44svh; overflow-y: auto; overscroll-behavior: contain;
     -webkit-mask-image: linear-gradient(transparent, #000 1.5rem); mask-image: linear-gradient(transparent, #000 1.5rem); padding-top: 1.5rem;
   }
   .lm.film:not(.reading) .lm-when { font-size: 3rem; }
@@ -336,7 +336,7 @@ html[dir="rtl"] .lm-shade { background: radial-gradient(130% 100% at 38% 42%, tr
   background: #efe6d2; box-shadow: 0 10px 24px #000a, 0 2px 4px #0008; rotate: var(--r); cursor: zoom-in; pointer-events: auto;
   opacity: 0; scale: .6; visibility: hidden; transition: opacity .5s, scale .6s var(--ease), visibility 0s .6s;
 }
-.lm-print img { display: block; width: 100%; height: auto; filter: sepia(.25); }
+.lm .lm-map .lm-print img { display: block; width: 100%; height: auto; filter: sepia(.25); } /* over leaflet.css, which sets marker images to their own size */
 .lm-print-pin.shown .lm-print { opacity: 1; scale: 1; visibility: visible; transition: opacity .5s, scale .6s var(--ease); }
 .lm-print-pin.shown .lm-print:is(:hover, :focus-visible) { scale: 1.1; outline: 2px solid var(--gold); outline-offset: 3px; }
 .lm-print-view { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 64px 24px; background: #0b0907eb; }
@@ -363,3 +363,83 @@ html[dir="rtl"] .lm-meet span::after { content: ' ←'; }
 
 /* the page behind a fully open map is hidden: unseen, its effects still cost every frame of a flight (life-map.js) */
 html.lm-covered body > :not(dialog), html.lm-covered body::after { visibility: hidden; }
+
+/* ---------- the story on the map (life-map.js): each chapter's symbol drawing itself, a storyboard of every chapter,
+   the age beside the year, a journey under the pointer, other lives' paths, and a living map ---------- */
+.lm-glyph-pin, .lm-other { background: none; border: 0; }
+.lm-glyph-box { position: absolute; left: -104px; bottom: 24px; width: 80px; height: 80px; pointer-events: none; } /* up and to the left: the print and the name are to the right */
+.lm-glyph-box::before { content: ''; position: absolute; inset: -14px; border-radius: 50%; background: radial-gradient(closest-side, #0b0907cc, #0b090700); }
+.lm-glyph { position: relative; width: 100%; height: 100%; overflow: visible; }
+.lm-glyph path, .lm-frame-art path { fill: none; stroke: var(--gold); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; }
+.lm-glyph .fill { stroke: none; opacity: .9; }
+.lm-glyph .fill.red { fill: #d63c3c; } .lm-glyph .fill.white { fill: #f4ead8; } .lm-glyph .fill.green { fill: #2f9a55; } .lm-glyph .fill.sun { fill: var(--gold); }
+.lm-glyph-line { position: absolute; left: 50%; bottom: calc(100% + 4px); translate: -50% 0; white-space: nowrap; font: 400 1.5rem/1.6 var(--serif); color: var(--cream); text-shadow: 0 1px 3px #000, 0 0 16px #000; }
+.lm[data-kind="memory"] .lm-glyph-pin { display: none; }
+
+.lm-board { display: none; }
+.lm.film:not(.reading) .lm-board {
+  position: absolute; z-index: 2; left: clamp(16px, 2.5vw, 36px); right: clamp(16px, 2.5vw, 36px); bottom: 122px;
+  display: flex; gap: 8px; margin: 0; padding: 6px 24px; list-style: none; overflow-x: auto; scrollbar-width: none; direction: ltr;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+  transition: opacity .5s;
+}
+.lm.film.card .lm-board { opacity: 0; visibility: hidden; }
+.lm-frame {
+  display: grid; grid-template-columns: 34px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 9px; width: 172px; height: 58px; padding: 6px 12px 6px 8px;
+  border: 1px solid #f4ead826; border-radius: 8px; background: #110d0bdd; color: var(--cream); text-align: start; cursor: pointer;
+  opacity: .55; transition: opacity .3s, border-color .3s, translate .4s var(--ease), box-shadow .4s;
+}
+html[dir="rtl"] .lm-frame { direction: rtl; }
+.lm-frame-art { grid-row: span 2; width: 34px; height: 34px; }
+.lm-frame-art .fill { display: none; }
+.lm-frame b { overflow: hidden; color: var(--gold); font: 700 .72rem/1.2 var(--sans); white-space: nowrap; text-overflow: ellipsis; }
+.lm-frame span { overflow: hidden; font: 600 .8rem/1.2 var(--serif); white-space: nowrap; text-overflow: ellipsis; }
+.lm-frame.seen { opacity: .8; }
+.lm-frame.on { opacity: 1; border-color: var(--gold); translate: 0 -5px; box-shadow: 0 0 0 1px #f2b63255, 0 12px 26px #000b; }
+.lm-frame:is(:hover, :focus-visible) { opacity: 1; border-color: var(--gold); }
+.lm-pin.hint .lm-dot::before { scale: 1.8; background: var(--gold); }
+
+.lm-age { margin-top: .35rem; color: var(--muted); font: 600 .74rem/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.lm-age:empty { display: none; }
+html[dir="rtl"] .lm-age { letter-spacing: 0; text-transform: none; font-size: .85rem; }
+
+.lm-leg { position: fixed; z-index: 7; margin: 0; padding: 6px 11px; border: 1px solid #f2b63266; border-radius: 6px; background: #0b0907eb; color: var(--cream); font: 600 .8rem var(--sans); white-space: nowrap; pointer-events: none; }
+.lm-leg[hidden] { display: none; }
+.lm-path { margin-inline-start: 10px; padding: 1px 9px; border: 1px solid #f4ead84d; border-radius: 999px; background: none; color: var(--muted); font: 500 .72rem var(--sans); cursor: pointer; }
+.lm-path[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.lm-other span { position: absolute; translate: -50% -150%; white-space: nowrap; color: var(--c); font: italic 600 .85rem var(--serif); text-shadow: 0 1px 3px #000, 0 0 12px #000; }
+
+/* a living map: the waterline breathes, clouds drift, the places reached glow like lamps */
+.lm-halo { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
+.lm-clouds { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.lm-clouds i { position: absolute; width: 70vw; height: 34vh; border-radius: 50%; background: radial-gradient(closest-side, #e8d9b814, #e8d9b800); }
+.lm-clouds i:nth-child(1) { top: 6%; left: -10%; }
+.lm-clouds i:nth-child(2) { top: 38%; left: 30%; width: 55vw; }
+.lm-clouds i:nth-child(3) { top: 66%; left: -30%; width: 80vw; }
+.lm[data-kind="memory"] .lm-clouds { display: none; }
+.lm.film .lm-pin.seen .lm-dot::after { content: ''; position: absolute; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(closest-side, #f2b63255, #f2b63200); }
+@media (prefers-reduced-motion: no-preference) {
+  .lm-glyph-box.draw .lm-glyph path { animation: lm-draw 1.4s calc(var(--delay, 0ms) + var(--n) * 110ms) var(--ease) both; }
+  .lm-glyph-box.draw .lm-glyph .fill { animation: lm-fade .8s calc(var(--delay, 0ms) + 900ms) both; }
+  .lm-glyph-box.draw .lm-glyph-line { animation: lm-write 1.8s calc(var(--delay, 0ms) + 500ms) var(--ease) both; }
+  .lm-glyph .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: lm-draw 1.4s calc(var(--delay, 0ms) + 330ms) var(--ease) both, lm-flicker 1.6s calc(var(--delay, 0ms) + 1.8s) ease-in-out infinite alternate; }
+  .lm-halo { animation: lm-breathe 7s ease-in-out infinite alternate; }
+  .lm-clouds i { animation: lm-drift 140s linear infinite; }
+  .lm-clouds i:nth-child(2) { animation-duration: 190s; animation-delay: -70s; }
+  .lm-clouds i:nth-child(3) { animation-duration: 230s; animation-delay: -150s; }
+  .lm.film .lm-pin.seen .lm-dot::after { animation: lm-lamp 3.4s ease-in-out infinite alternate; }
+  @keyframes lm-draw { from { stroke-dashoffset: 1; } }
+  @keyframes lm-flicker { from { scale: 1 1; } to { scale: .86 1.12; } }
+  @keyframes lm-breathe { from { opacity: .3; } to { opacity: 1; } }
+  @keyframes lm-drift { from { translate: -40vw 0; } to { translate: 140vw 0; } }
+  @keyframes lm-lamp { from { opacity: .3; scale: .75; } to { opacity: 1; scale: 1.15; } }
+}
+.paused .lm :is(.lm-halo, .lm-clouds i, .lm-pin .lm-dot::after, .lm-glyph .flame) { animation-play-state: paused; } /* "Pause motion" (site.js) */
+@media (max-width: 760px) { /* the storyboard as a row of symbols above the timeline */
+  .lm.film:not(.reading) .lm-board { bottom: 92px; left: 10px; right: 10px; padding: 6px 16px; }
+  .lm-frame { grid-template-columns: 1fr; width: 50px; height: 50px; padding: 7px; }
+  .lm-frame-art { grid-row: auto; }
+  .lm-frame :is(b, span) { display: none; }
+  .lm-glyph-box { left: -78px; bottom: 22px; width: 60px; height: 60px; }
+  .lm-glyph-line { font-size: 1.15rem; }
+}
